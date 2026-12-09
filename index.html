@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>정미년 정통 명리 · 2027 사주 심층 풀이</title>
-<meta name="description" content="입춘·절기 시각까지 계산하는 정통 만세력. 사주 원국·십성·12운성·납음오행·공망·정미년 이중 세운·월별 기상도까지 한 장에 풉니다." />
-<meta property="og:title" content="정미년 정통 명리 · 2027 사주 심층 풀이" />
-<meta property="og:description" content="입춘·절기 시각까지 계산하는 정통 만세력. 납음오행·공망·정미년 이중 세운까지." />
+<title>사주탐정 2027 · 2027년을 몰래 훔쳐보는 명리 비밀수첩</title>
+<meta name="description" content="입춘·절기 시각까지 계산하는 사주 풀이. 타고난 본질부터 2027년 재물·직장·인간관계·건강, 열두 달 흐름까지 쉬운 한글로 길게 풀어 드려요." />
+<meta property="og:title" content="사주탐정 2027 · 2027년을 몰래 훔쳐보는 명리 비밀수첩" />
+<meta property="og:description" content="타고난 본질부터 2027년 네 가지 운세와 열두 달 흐름까지, 한자 없이 길게 풀어 주는 사주 풀이." />
 <meta property="og:type" content="website" />
 <meta property="og:image" content="./og.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta property="og:locale" content="ko_KR" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23a63f2f'/%3E%3Ctext x='32' y='27' font-size='24' text-anchor='middle' fill='%23f7efdf' font-family='serif'%3E%E4%B8%81%3C/text%3E%3Ctext x='32' y='53' font-size='24' text-anchor='middle' fill='%23f7efdf' font-family='serif'%3E%E6%9C%AA%3C/text%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FFF3E4'/%3E%3Cg fill='%23FFFBF3' stroke='%23E7C4B1' stroke-width='2'%3E%3Ccircle cx='24' cy='36' r='10'/%3E%3Ccircle cx='37' cy='31' r='11'/%3E%3Ccircle cx='46' cy='39' r='9'/%3E%3Ccircle cx='33' cy='45' r='9'/%3E%3C/g%3E%3Cellipse cx='29' cy='45' rx='9' ry='8' fill='%23FDEDE3' stroke='%23E7C4B1' stroke-width='2'/%3E%3Ccircle cx='26' cy='44' r='1.7' fill='%234A3B33'/%3E%3Ccircle cx='32' cy='44' r='1.7' fill='%234A3B33'/%3E%3Cpath d='M17 27c0-6 5-10 12-10s12 4 12 10z' fill='%23C08A6E'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#f6ecd8" />
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#FFF6EA" />
 <link rel="stylesheet" href="./src/style.css" />
 </head>
 <body>
@@ -25,15 +25,15 @@
 
 <header class="cover">
   <div class="cover-inner">
-    <div class="seal" aria-hidden="true"><span>丁</span><span>未</span></div>
-    <p class="cover-kicker">二〇二七 · 丁未年</p>
-    <h1 class="cover-title">정미년 정통 명리</h1>
-    <p class="cover-sub">입춘·절기 시각까지 계산한 만세력 · 2027 정미년 사주 풀이</p>
+    <div class="cover-arts" aria-hidden="true"></div>
+    <p class="cover-kicker">2027 · 붉은 양의 해</p>
+    <h1 class="cover-title">사주탐정 2027</h1>
+    <p class="cover-sub">당신의 2027년을 몰래 훔쳐보는 명리 비밀수첩 — 입춘·절기 시각까지 계산한 사주 풀이</p>
     <ul class="cover-tags">
       <li>입춘 기준</li>
       <li>절기 시각</li>
-      <li>납음 · 공망</li>
-      <li>겉운 · 속운</li>
+      <li>장문 풀이</li>
+      <li>열두 달 흐름</li>
     </ul>
   </div>
 </header>
@@ -43,9 +43,9 @@
   <!-- ── 입력 ───────────────────────────── -->
   <section class="card input-card" id="inputCard">
     <div class="card-head">
-      <span class="num-seal">命</span>
-      <h2>사주 여덟 글자</h2>
-      <p>태어난 날과 태어난 시간을 고르면 바로 풀어 드려요. 시간을 몰라도 괜찮습니다.</p>
+      <span class="num-seal">탐</span>
+      <h2>탐정에게 알려 주세요</h2>
+      <p>태어난 날과 시간만 고르면, 바로 길게 풀어 드려요. 시간을 몰라도 괜찮아요.</p>
     </div>
 
     <div class="seg" role="group" aria-label="달력 구분">
@@ -70,11 +70,11 @@
 
     <label class="check" id="leapWrap" hidden>
       <input type="checkbox" id="fLeap" />
-      <span>윤달(閏月)입니다</span>
+      <span>윤달입니다 — 한 해에 한 번 더 있는 달</span>
     </label>
 
     <label class="field field-wide">
-      <span>태어난 시진</span>
+      <span>태어난 시간</span>
       <select id="fHour" aria-label="출생 시진"></select>
     </label>
 
@@ -83,7 +83,7 @@
       <button class="seg-btn" data-gender="f" type="button">여</button>
     </div>
 
-    <button class="btn-primary" id="btnCalc" type="button">사주 풀기</button>
+    <button class="btn-primary" id="btnCalc" type="button">내 2027년 훔쳐보기</button>
 
     <details class="advanced">
       <summary>세밀 설정 (보통은 그냥 두세요)</summary>
@@ -97,27 +97,27 @@
   </section>
 
   <nav class="quicknav" id="quicknav" hidden>
-    <a href="#sel1">사주표</a><a href="#sel2">세 가지 비법</a><a href="#sel3">올해 처방</a><a href="#sel4">월별 흐름</a><a href="#sel5">10년 대운</a><a href="#sel6">공유</a>
+    <a href="#sel1">타고난 본질</a><a href="#sel2">2027 운세</a><a href="#sel3">세 가지 비법</a><a href="#sel4">열두 달</a><a href="#sel5">처방</a><a href="#sel7">공유</a>
   </nav>
   <div id="result" hidden></div>
 
   <section class="card guide-card">
     <div class="card-head">
-      <span class="num-seal">讀</span>
-      <h2>이 앱은 이렇게 읽어요</h2>
-      <p>보통 만세력이 생략하는 세 가지를 그대로 계산합니다.</p>
+      <span class="num-seal">?</span>
+      <h2>사주탐정은 이렇게 봐요</h2>
+      <p>보통 만세력이 생략하는 세 가지를 그대로 계산하고, 쉬운 말로 길게 풀어요.</p>
     </div>
     <ol class="guide">
       <li><b>입춘·절기 시각</b><span>1월 1일이 아니라 입춘(2027년 2월 4일 10:46)에 해가 바뀌고, 절기 12개가 달을 바꿔요. 그래서 1~2월 초 생일은 해가 하나 앞설 수 있습니다.</span></li>
-      <li><b>납음오행 · 60갑자의 소리</b><span>태어난 날의 간지마다 붙은 고유한 이름으로 타고난 기질의 결을 봐요.</span></li>
-      <li><b>공망과 겉운·속운</b><span>비어 있는 두 글자와, 겉(일·명예)과 속(돈·건강)을 나눈 2027년을 함께 봅니다.</span></li>
+      <li><b>타고난 기질의 소리</b><span>태어난 날의 간지마다 붙은 고유한 이름으로, 그 사람의 결을 읽어요. 물상 비유와 함께 빛나는 순간·조심할 고비까지 짚어 드려요.</span></li>
+      <li><b>빈자리와 겉·속 운</b><span>비어 있는 두 글자와, 겉(일·명예)과 속(돈·건강)을 나눈 2027년을 함께 봅니다. 남들 눈에 보이는 성과와 통장에 남는 실속이 다를 수 있거든요.</span></li>
     </ol>
   </section>
 </main>
 
 <footer class="foot">
-  <p class="foot-seal">丁未</p>
-  <p>모든 계산은 이 브라우저 안에서 이루어져요 · 입력한 생년월일은 서버로 보내지 않습니다.</p>
+  <p class="foot-seal">탐</p>
+  <p>사주탐정 2027 · 모든 계산은 이 브라우저 안에서 이루어져요. 입력한 생년월일은 서버로 보내지 않습니다.</p>
   <p class="tiny">기준: 한국천문연구원 음양력 · 절기 시각은 한국표준시(KST) · 서머타임과 진태양시(경도) 보정은 하지 않았어요</p>
 </footer>
 
