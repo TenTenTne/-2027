@@ -118,8 +118,10 @@ export async function renderCard(reading, chart, url) {
     ctx.fillText(`${p.stem.ko}${p.branch.ko}`, px + pw / 2, py + 210);
     ctx.fillStyle = '#8b7c62'; ctx.font = `400 16px ${SANS}`;
     ctx.fillText(`${p.branch.unsung} · ${p.branch.sip}`, px + pw / 2, py + 234);
+    ctx.fillStyle = '#9a8b70'; ctx.font = `400 15px ${SANS}`;
+    ctx.fillText(p.branch.unsungPlain || '', px + pw / 2, py + 250);
     ctx.fillStyle = '#b08a3e'; ctx.font = `400 15px ${SANS}`;
-    ctx.fillText(p.nayin.ko, px + pw / 2, py + 266);
+    ctx.fillText(p.nayin.ko, px + pw / 2, py + 278);
     px += pw + gap;
   }
 
@@ -187,7 +189,7 @@ export async function renderCard(reading, chart, url) {
   // 문장
   ctx.textAlign = 'left';
   ctx.fillStyle = '#5b513f'; ctx.font = `400 22px ${SERIF}`;
-  wrap(ctx, reading.prescription.why, 92, 1250, W - 184, 34);
+  wrap(ctx, reading.prescription.short, 92, 1250, W - 184, 34);
 
   // 처방
   ctx.fillStyle = '#3b6a58'; ctx.font = `600 22px ${SANS}`;
@@ -199,15 +201,20 @@ export async function renderCard(reading, chart, url) {
     sx += 42;
   });
   ctx.fillStyle = '#6b5d46'; ctx.font = `400 20px ${SANS}`;
-  ctx.fillText(`${reading.prescription.dir} · ${reading.prescription.num} · ${reading.prescription.food[0]}`, sx + 8, 1394);
+  ctx.fillText(`${reading.prescription.dir} · ${reading.prescription.num} · ${reading.prescription.food[0]}`, sx + 8, 1392);
 
   // 푸터
   ctx.textAlign = 'center';
   ctx.fillStyle = '#8b7c62'; ctx.font = `400 18px ${SANS}`;
   const host = url ? url.replace(/^https?:\/\//, '').replace(/\/$/, '') : '정미년 정통 명리';
-  ctx.fillText(host, W / 2, 1406);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#c0b39a'; ctx.font = `400 16px ${SANS}`;
+  ctx.fillText(host, W - 92, 1428);
+  ctx.textAlign = 'center';
   ctx.fillStyle = '#a8987c'; ctx.font = `400 15px ${SANS}`;
-  ctx.fillText('입춘·절기 시각 · 납음오행 · 공망 · 이중 세운', W / 2, 1434);
+  ctx.textAlign = 'left';
+  ctx.fillText('입춘·절기 시각 · 납음오행 · 공망 · 이중 세운', 92, 1428);
+  ctx.textAlign = 'center';
 
   return canvas;
 }

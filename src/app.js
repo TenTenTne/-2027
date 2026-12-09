@@ -23,10 +23,9 @@ function fillSelect(sel, from, to, fmt = v => v, selected) {
 }
 
 function initForm() {
-  const now = new Date();
   fillSelect($('#fYear'), 1900, 2026, v => `${v}년`, 1999);
   fillSelect($('#fMonth'), 1, 12, v => `${v}월`, 3);
-  fillSelect($('#fHour'), 0, HOUR_OPTIONS.length, i => (i === HOUR_OPTIONS.length ? '시간 모름' : HOUR_OPTIONS[i].label), HOUR_OPTIONS.length);
+  fillSelect($('#fHour'), 0, HOUR_OPTIONS.length, i => (i === HOUR_OPTIONS.length ? '시간 모름 (모르면 비워 두세요)' : HOUR_OPTIONS[i].label), HOUR_OPTIONS.length);
   updateDays(4);
 }
 
@@ -55,7 +54,7 @@ function refreshLeap() {
   $('#fLeap').disabled = !leapOk;
   if (!leapOk) $('#fLeap').checked = false;
   const lbl = $('#leapWrap span');
-  if (lbl) lbl.textContent = leapOk ? '윤달(閏月)입니다' : `${y}년 ${m}월에는 윤달이 없습니다`;
+  if (lbl) lbl.textContent = leapOk ? '윤달(閏月)입니다 — 한 해에 한 번 더 있는 달' : `${y}년 ${m}월에는 윤달이 없습니다`;
 }
 
 /* ── 렌더 ─────────────────────────────────── */
@@ -76,15 +75,27 @@ function renderPillars(r) {
       <div class="p-hidden">${p.hidden.map(hd => `${hd.hanja} ${hd.sip}`).join('<br>')}</div>
       <div class="p-nayin">${p.nayin.h} ${p.nayin.ko}</div>
     </div>`).join('');
-  return `<div class="pillar-grid ${r.pillars.length === 3 ? 'three' : ''}">${cards}</div>`;
+
+  const plain = r.pillars.map(p => `
+    <div class="plain-row">
+      <span class="tag">${p.label}</span>
+      <span class="plain-txt"><b>${p.stem.ko}${p.branch.ko}</b> —
+        ${p.stem.sip === '일간(나)' ? '나 자신' : `${p.stem.sip}(${p.stem.plain})`} ·
+        ${p.branch.unsung}(${p.branch.unsungPlain}) ·
+        ${p.branch.sip}(${p.branch.sipPlain}) ·
+        납음 ${p.nayin.ko}(${p.nayin.img})</span>
+    </div>`).join('');
+
+  return `<div class="pillar-grid ${r.pillars.length === 3 ? 'three' : ''}">${cards}</div>
+  <div class="plain-list"><h4>쉬운 말로 다시 읽으면</h4>${plain}</div>`;
 }
 
 function renderGlossary(r) {
   const un = r.pillars.map(p => `<div class="rel"><span class="tag">${p.label}</span><span><b>${p.branch.unsung}</b> — ${r.unsungNote[p.branch.unsung] || ''}</span></div>`).join('');
-  const sip = r.sipLegend.map(x => `<div class="sip-item"><b>${x.hanja} ${x.name}</b><span>${x.def}</span></div>`).join('');
+  const sip = r.sipLegend.map(x => `<div class="sip-item"><b>${x.hanja} ${x.name}</b><span>${x.plain} — ${x.def}</span></div>`).join('');
   return `
   <details class="glossary">
-    <summary>이 글자들의 뜻 펼쳐 보기 — 12운성 · 십성</summary>
+    <summary>모르는 글자가 나오면 여기서 확인하세요 — 12운성 · 십성</summary>
     <div class="glossary-body">
       <h4>12운성 · 기둥마다의 기세</h4>
       <div class="rel-list">${un}</div>
@@ -102,6 +113,7 @@ function renderElements(r) {
       <div class="elem-bar"><i style="width:${Math.round(e.weight / max * 100)}%;background:${e.style.color}"></i></div>
       <div class="elem-count">${e.count}개</div>
     </div>`).join('')}</div>
+  <p class="elem-plain">${r.elements.map(e => `${e.ko}=${e.plain.split(' · ')[0]}`).join(' · ')}</p>
   <div class="elem-note">${r.prescription.why}</div>`;
 }
 
@@ -116,7 +128,7 @@ function renderNayin(r) {
         <h3 class="secret-title">${ny.ko} · ${ny.img}</h3>
       </div>
     </div>
-    <p class="secret-q">태어난 날의 60갑자에 붙은 고유한 ‘소리’ — 일반 만세력은 잘 꺼내지 않는 기질의 결입니다.</p>
+    <p class="secret-q">태어난 날의 간지에 붙은 고유한 ‘소리’예요. 보통 만세력은 여기까지 잘 꺼내 주지 않습니다.</p>
     <div class="secret-body">
       <dl class="kv">
         <dt>납음</dt><dd>${ny.hanja} ${ny.ko} ${elBadge(ny.element)}</dd>
@@ -132,37 +144,56 @@ function renderNayin(r) {
 }
 
 function renderGongmang(r) {
+  const g = r.gongmang;
   return `
   <div class="secret">
     <div class="secret-head">
       <div class="secret-seal">空</div>
       <div>
         <div class="secret-no">비법 二 · 空亡</div>
-        <h3 class="secret-title">공망 ${r.gongmang.branches.join(' · ')} — 비워서 얻는 자리</h3>
+        <h3 class="secret-title">공망 ${g.branches.join(' · ')} — 비어 있는 자리</h3>
       </div>
     </div>
-    <p class="secret-q">일주가 속한 순(旬)에서 짝을 못 지은 두 글자. 채우려 하면 헛되고, 비우면 트이는 자리입니다.</p>
+    <p class="secret-q">${g.q}</p>
     <div class="secret-body">
+      <p class="lead">${g.why}</p>
       <div class="rel-list">
-        ${r.gongmang.hits.map(h => `<div class="rel"><span class="tag">${h.key === 'none' ? '공망 없음' : h.label}</span><span>${h.text}</span></div>`).join('')}
+        ${g.hits.map(h => `<div class="rel"><span class="tag">${h.key === 'none' ? '공망 없음' : h.label}</span><span>${h.text}</span></div>`).join('')}
       </div>
       <div class="two-col" style="margin-top:10px">
         <div class="mini">
           <h4>비워서 얻는 운</h4>
-          ${r.gongmang.gains.map(g => `<p>· ${g}</p>`).join('')}
+          ${g.gains.map(x => `<p>· ${x}</p>`).join('')}
         </div>
         <div class="mini">
           <h4>채워야 할 운</h4>
-          ${r.gongmang.fills.map(g => `<p>· ${g}</p>`).join('')}
+          ${g.fills.map(x => `<p>· ${x}</p>`).join('')}
         </div>
       </div>
-      <p class="tiny">${r.gongmang.note}</p>
+      <div class="act-box">
+        <h4>그래서 실제로 어떻게 하면 되나요</h4>
+        ${g.actions.map(a => `<div class="act-row"><span class="tag">${a[0]}</span><span>${a[1]}</span></div>`).join('')}
+      </div>
+      <p class="tiny">${g.note}</p>
     </div>
   </div>`;
 }
 
 function renderSewoon(r) {
   const s = r.sewoon;
+  const side = (o) => `
+    <div class="mini" style="border-color:${ELEM_STYLE[o.el].color}33">
+      <h4>${o.title}</h4>
+      <div class="big" style="color:${ELEM_STYLE[o.el].color}">${o.hanja} ${o.ko} · ${o.sip}</div>
+      <div class="big-plain">${o.sipPlain}${o.unsung ? ` · 12운성 ${o.unsung}(${o.unsungPlain})` : ''}</div>
+      <div class="chip-row"><span class="chip">${o.domain}</span></div>
+      <p>${o.line}</p>
+      <div class="doavoid">
+        <div class="do"><b>챙길 것</b>${o.do.map(x => `<span>· ${x}</span>`).join('')}</div>
+        <div class="dont"><b>피할 것</b>${o.avoid.map(x => `<span>· ${x}</span>`).join('')}</div>
+      </div>
+    </div>`;
+
   return `
   <div class="secret">
     <div class="secret-head">
@@ -172,23 +203,14 @@ function renderSewoon(r) {
         <h3 class="secret-title">정미년 ${s.ganzhi} — 겉운과 속운</h3>
       </div>
     </div>
-    <p class="secret-q">2027년은 천간 丁火가 겉을, 지지 未土가 속을 맡습니다. 둘을 나눠 봐야 올해의 실속이 보입니다.</p>
+    <p class="secret-q">2027년은 하늘 기운 丁火가 겉을, 땅 기운 未土가 속을 맡아요. 둘을 나눠 봐야 올해 실속이 보입니다.</p>
     <div class="secret-body">
       <div class="two-col">
-        <div class="mini" style="border-color:${ELEM_STYLE[s.stem.el].color}33">
-          <h4>${s.stem.title}</h4>
-          <div class="big" style="color:${ELEM_STYLE[s.stem.el].color}">${s.stem.hanja} ${s.stem.ko} · ${s.stem.sip}</div>
-          <div class="chip-row"><span class="chip">${s.stem.domain}</span></div>
-          <p>${s.stem.line}</p>
-        </div>
-        <div class="mini" style="border-color:${ELEM_STYLE[s.land.el].color}33">
-          <h4>${s.land.title}</h4>
-          <div class="big" style="color:${ELEM_STYLE[s.land.el].color}">${s.land.hanja} ${s.land.ko} · ${s.land.sip}</div>
-          <div class="chip-row"><span class="chip">${s.land.domain}</span><span class="chip">12운성 ${s.land.unsung}</span></div>
-          <p>${s.land.line}</p>
-        </div>
+        ${side(s.stem)}
+        ${side(s.land)}
       </div>
       <div class="hr"></div>
+      <h4 class="sub-h">내 사주와 未가 만나는 자리</h4>
       <div class="rel-list">
         ${s.rels.map(x => `<div class="rel"><span class="tag ${x.type === '충' ? 'chung' : ''}">${x.type}</span><span><b>${x.where} ${x.branch}</b> — ${x.text}</span></div>`).join('')}
       </div>
@@ -201,6 +223,7 @@ function renderSewoon(r) {
 function renderRx(r) {
   const p = r.prescription;
   return `
+  <p class="lead">${p.why}</p>
   <div class="presc-grid">
     <div class="presc">
       <div class="lbl">보완 오행</div>
@@ -211,16 +234,21 @@ function renderRx(r) {
     <div class="presc">
       <div class="lbl">방위 · 시간 · 숫자</div>
       <div class="val">${p.dir}<br>${p.time}<br>${p.num}</div>
+      <div class="sub-note">앉는 자리, 산책 방향, 약속 시간을 여기에 맞춰 보세요.</div>
     </div>
     <div class="presc">
       <div class="lbl">공간 · 소품</div>
       <div class="val">${p.space.join(' · ')}<br><span style="color:var(--ink-3)">${p.item.join(' · ')}</span></div>
+      <div class="sub-note">책상이나 현관에 하나만 놓아도 좋아요.</div>
     </div>
     <div class="presc">
       <div class="lbl">행동 · 음식</div>
       <div class="val">${p.act.join(' · ')}<br><span style="color:var(--ink-3)">${p.food.join(' · ')}</span></div>
+      <div class="sub-note">행동은 일주일에 한 번, 음식은 자주 곁에 두세요.</div>
     </div>
-  </div>`;
+  </div>
+  <p class="tiny">${p.howNote}</p>
+  <p class="tiny">${p.thinNote ? p.thinNote + ' ' : ''}이 처방은 내 기운이 센지 약한지(억부)와 부족한 오행을 함께 본 간이 판단이에요.</p>`;
 }
 
 function weatherIcon(key) {
@@ -248,10 +276,14 @@ function renderMonths(r) {
           <div class="range">${m.range}</div>
         </div>
         <div class="w">${weatherIcon(m.weather.key)}<b style="color:${col}">${m.weather.name} ${m.weather.hanja}</b></div>
-        <div class="sip">${m.stemHanja}${m.stemKo} · ${m.sip}${m.season ? ` · ${m.season}` : ''}</div>
+        <div class="sip">${m.stemHanja}${m.stemKo} · ${m.sip}(${m.sipPlain})${m.season ? ` · ${m.season}` : ''}</div>
         ${m.bnote ? `<div class="bnote">${m.bnote}</div>` : ''}
         <div class="line">${m.line}</div>
-        ${m.notes.length ? `<div class="tip">${m.notes[0]}</div>` : `<div class="tip">${m.tip}</div>`}
+        <div class="mact">
+          <div class="mdo"><b>챙길 것</b>${m.tip}</div>
+          <div class="mno"><b>피할 것</b>${m.caution}</div>
+        </div>
+        ${m.notes.length ? `<div class="tip">${m.notes.slice(0, 2).join(' ')}</div>` : ''}
       </div>`;
     }).join('')}
   </div>`;
@@ -260,6 +292,7 @@ function renderMonths(r) {
 function renderDaewoon(r, chart) {
   const nowAge = new Date().getFullYear() - chart.solar.y;
   return `
+  <p class="section-sub">${r.daewoon.plainNote}</p>
   <p class="section-sub">${r.daewoon.note} 만 ${Math.round(r.daewoon.startAge)}세에 첫 대운이 들고, 10년마다 판이 바뀝니다. 옆으로 넘겨 보세요.</p>
   <div class="dw-scroll"><div class="dw-row">
     ${r.daewoon.list.map(d => {
@@ -267,7 +300,8 @@ function renderDaewoon(r, chart) {
       return `<div class="dw ${on ? 'now' : ''}">
         <div class="age">${Math.round(d.fromAge)}세</div>
         <div class="gz" style="color:${ELEM_STYLE[[0, 0, 1, 1, 2, 2, 3, 3, 4, 4][d.stem]].color}">${d.stemHanja}${d.branchHanja}</div>
-        <div class="sip">${d.sip}</div>
+        <div class="sip">${d.sip} · ${d.unsungKo}</div>
+        <div class="dw-plain">${d.sipPlain}<br>${d.unsungPlain}</div>
       </div>`;
     }).join('')}
   </div></div>`;
@@ -286,46 +320,52 @@ function renderResult(chart, r, scrollMode = 'smooth') {
   <section class="card hero-card" id="sel0">
     <div class="hero-top">
       <div class="hero-day">${r.hero.dayName}</div>
-      <div class="hero-ilgan">일간 ${r.hero.ilgan}</div>
+      <div class="hero-ilgan">일간(나의 기운) ${r.hero.ilgan}</div>
     </div>
     <p class="hero-title">${r.hero.title}</p>
     <p class="hero-sum">${r.hero.summary}</p>
+    <dl class="hero-points">
+      ${r.hero.bullets.map(b => `<div><dt>${b[0]}</dt><dd>${b[1]}</dd></div>`).join('')}
+    </dl>
+    <p class="hero-fit">이런 일이 잘 맞아요 · ${r.hero.fit.join(' · ')}</p>
     <p class="hero-year">${r.hero.yearLine}</p>
     <div class="kw-row">
-      ${r.hero.kw.map(k => `<span class="kw"><b>${k}</b></span>`).join('')}
-      <span class="kw">${c.strong ? '신강' : '신약'} ${c.balance}%</span>
+      ${r.hero.kw.map(k => `<span class="kw"><b>${k}</b>${r.hero.kwPlain[k] ? ` <i>${r.hero.kwPlain[k]}</i>` : ''}</span>`).join('')}
+      <span class="kw"><b>${c.strong ? '신강' : '신약'}</b> <i>${c.strong ? '기운 넉넉' : '기운 보충'}</i> ${c.balance}%</span>
     </div>
+    <p class="tiny">‘신강 · 신약’은 나를 도와주는 기운이 몇 %인지를 나타내요. 50%를 넘으면 내 힘이 넉넉한 편(신강), 모자라면 채워 주는 게 좋은 편(신약)입니다.</p>
     <p class="tiny" style="margin-top:10px">${solarTxt} · ${lunarTxt} · ${hourTxt} · ${c.gender === 'm' ? '남' : '여'}</p>
   </section>
 
   <section class="card">
     <div class="section-title" id="sel1"><span class="no">一</span><h3>사주 원국 · 여덟 글자</h3><span class="rule"></span></div>
+    <p class="section-sub">태어난 해·달·날·시를 네 기둥으로 세운 표예요. 한자는 그대로 두고, 바로 아래에 쉬운 말로 다시 적었어요.</p>
     ${renderPillars(r)}
-    <p class="tiny">위: 십성(나와의 관계) / 아래: 지장간(숨은 기운)과 납음오행 · 지지 옆은 12운성과 지지 십성</p>
-    ${!c.hourKnown ? '<p class="tiny">시간을 모르면 시주를 비우고 세 기둥으로 읽습니다. 말년·자식 영역만 비어 있을 뿐 판단에는 큰 지장이 없습니다.</p>' : ''}
+    <p class="tiny">기둥 위쪽 작은 글씨는 ‘십성(나와의 관계)’, 지지 아래는 ‘12운성과 지지 십성’, 맨 아래 금색 글씨는 ‘납음오행’이에요.</p>
+    ${!c.hourKnown ? '<p class="tiny">시간을 모르면 시주를 비우고 세 기둥으로 읽어요. 말년·자식 영역만 비어 있을 뿐, 나머지 판단에는 큰 지장이 없습니다.</p>' : ''}
     ${renderGlossary(r)}
     <div class="section-title" style="margin-top:16px"><span class="no">·</span><h3>오행의 분포</h3><span class="rule"></span></div>
+    <p class="section-sub">여덟 글자에 목·화·토·금·수가 각각 몇 개씩 들어 있는지 세어 봤어요.</p>
     ${renderElements(r)}
   </section>
 
   <section class="card">
-    <div class="section-title" id="sel2"><span class="no">二</span><h3>일반인이 잘 모르는 명리 세 가지</h3><span class="rule"></span></div>
-    <p class="section-sub">납음 · 공망 · 이중 세운 — 정통 만세력이 계산하지만 좀처럼 설명해 주지 않는 항목입니다.</p>
+    <div class="section-title" id="sel2"><span class="no">二</span><h3>명리에서 잘 안 알려 주는 세 가지</h3><span class="rule"></span></div>
+    <p class="section-sub">납음 · 공망 · 겉운과 속운 — 정통 만세력은 계산하지만 좀처럼 설명해 주지 않는 항목이에요.</p>
     ${renderNayin(r)}
     ${renderGongmang(r)}
     ${renderSewoon(r)}
   </section>
 
   <section class="card">
-    <div class="section-title" id="sel3"><span class="no">三</span><h3>2027년 처방</h3><span class="rule"></span></div>
-    <p class="section-sub">부족한 기운을 색·방위·행동으로 채우는 실천 항목입니다.</p>
+    <div class="section-title" id="sel3"><span class="no">三</span><h3>2027년 처방 — 부족한 기운 채우기</h3><span class="rule"></span></div>
+    <p class="section-sub">명리에서는 부족한 기운을 색·방위·행동으로 채우라고 했어요. 오늘부터 해 볼 수 있는 것만 골랐습니다.</p>
     ${renderRx(r)}
-    ${r.prescription.thinNote ? `<p class="tiny">${r.prescription.thinNote} 이 처방은 억부(抑扶)와 부족한 오행을 함께 본 간이 판단입니다.</p>` : '<p class="tiny">이 처방은 억부(抑扶)와 부족한 오행을 함께 본 간이 판단입니다.</p>'}
   </section>
 
   <section class="card">
     <div class="section-title" id="sel4"><span class="no">四</span><h3>정미년 월별 기상도</h3><span class="rule"></span></div>
-    <p class="section-sub">절입 시각으로 나눈 12달의 흐름 — 맑은 달에 일을 벌리고, 흐린 달에 정비하십시오.</p>
+    <p class="section-sub">절기(계절이 바뀌는 날) 기준으로 나눈 12달이에요. 맑은 달엔 일을 벌이고, 흐린 달엔 정리하세요.</p>
     ${renderMonths(r)}
   </section>
 
@@ -342,7 +382,7 @@ function renderResult(chart, r, scrollMode = 'smooth') {
       <button class="btn-ghost" id="btnText">글로 복사</button>
       <button class="btn-ghost" id="btnPrint">인쇄하기</button>
     </div>
-    <p class="tiny">입력한 생년월일은 서버로 보내지 않습니다. 모든 계산은 이 브라우저에서 끝납니다.</p>
+    <p class="tiny">입력한 생년월일은 서버로 보내지 않아요. 모든 계산은 이 브라우저 안에서 끝납니다.</p>
   </section>
   `;
 
