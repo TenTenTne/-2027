@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>정미년 정통 명리 · 2027 사주 심층 풀이</title>
+<meta name="description" content="입춘·절기 시각까지 계산하는 정통 만세력. 사주 원국·십성·12운성·납음오행·공망·정미년 이중 세운·월별 기상도까지 한 장에 풉니다." />
+<meta property="og:title" content="정미년 정통 명리 · 2027 사주 심층 풀이" />
+<meta property="og:description" content="입춘·절기 시각까지 계산하는 정통 만세력. 납음오행·공망·정미년 이중 세운까지." />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="./og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="og:locale" content="ko_KR" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23a63f2f'/%3E%3Ctext x='32' y='27' font-size='24' text-anchor='middle' fill='%23f7efdf' font-family='serif'%3E%E4%B8%81%3C/text%3E%3Ctext x='32' y='53' font-size='24' text-anchor='middle' fill='%23f7efdf' font-family='serif'%3E%E6%9C%AA%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#f6ecd8" />
+<link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="cover">
+  <div class="cover-inner">
+    <div class="seal" aria-hidden="true"><span>丁</span><span>未</span></div>
+    <p class="cover-kicker">二〇二七 · 丁未年</p>
+    <h1 class="cover-title">정미년 정통 명리</h1>
+    <p class="cover-sub">입춘과 절기 시각까지 계산하는 만세력 · 사주 심층 풀이</p>
+    <ul class="cover-tags">
+      <li>입춘 기준 연주</li>
+      <li>절입 시각 월주</li>
+      <li>납음 · 공망</li>
+      <li>정미년 이중 세운</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ── 입력 ───────────────────────────── -->
+  <section class="card input-card" id="inputCard">
+    <div class="card-head">
+      <span class="num-seal">命</span>
+      <h2>사주 여덟 글자</h2>
+      <p>태어난 날과 시진을 고르면 바로 풀어 드립니다.</p>
+    </div>
+
+    <div class="seg" role="group" aria-label="달력 구분">
+      <button class="seg-btn is-on" data-cal="solar" type="button">양력</button>
+      <button class="seg-btn" data-cal="lunar" type="button">음력</button>
+    </div>
+
+    <div class="field-row">
+      <label class="field">
+        <span>년</span>
+        <select id="fYear" aria-label="출생 연도"></select>
+      </label>
+      <label class="field">
+        <span>월</span>
+        <select id="fMonth" aria-label="출생 월"></select>
+      </label>
+      <label class="field">
+        <span>일</span>
+        <select id="fDay" aria-label="출생 일"></select>
+      </label>
+    </div>
+
+    <label class="check" id="leapWrap" hidden>
+      <input type="checkbox" id="fLeap" />
+      <span>윤달(閏月)입니다</span>
+    </label>
+
+    <label class="field field-wide">
+      <span>태어난 시진</span>
+      <select id="fHour" aria-label="출생 시진"></select>
+    </label>
+
+    <div class="seg seg-gender" role="group" aria-label="성별">
+      <button class="seg-btn is-on" data-gender="m" type="button">남</button>
+      <button class="seg-btn" data-gender="f" type="button">여</button>
+    </div>
+
+    <button class="btn-primary" id="btnCalc" type="button">사주 풀기</button>
+
+    <details class="advanced">
+      <summary>세밀 설정</summary>
+      <label class="check">
+        <input type="checkbox" id="fJo" />
+        <span>23시 출생을 다음날 일진으로 계산 (조자시설)</span>
+      </label>
+      <p class="tiny">기본값은 야자시설 — 23시는 당일 일진을 두고 시주만 다음날 일간으로 세웁니다.</p>
+    </details>
+    <p class="tiny center">1900 ~ 2026년 출생 지원 · 음력은 한국천문연구원 월력 기준</p>
+  </section>
+
+  <nav class="quicknav" id="quicknav" hidden>
+    <a href="#sel1">원국</a><a href="#sel2">비법 셋</a><a href="#sel3">처방</a><a href="#sel4">월별</a><a href="#sel5">대운</a><a href="#sel6">공유</a>
+  </nav>
+  <div id="result" hidden></div>
+
+  <section class="card guide-card">
+    <div class="card-head">
+      <span class="num-seal">讀</span>
+      <h2>이 앱은 이렇게 읽습니다</h2>
+      <p>일반 만세력이 생략하는 세 가지를 그대로 계산합니다.</p>
+    </div>
+    <ol class="guide">
+      <li><b>입춘·절입 시각</b><span>1월 1일이 아니라 입춘(2027년 2월 4일 10:46)에 해가 바뀌고, 절기 12개가 달을 바꿉니다.</span></li>
+      <li><b>납음오행</b><span>60갑자 고유의 소리(納音)로 타고난 기질의 결을 봅니다.</span></li>
+      <li><b>공망과 이중 세운</b><span>비어 있는 두 글자와, 천간(겉)·지지(속)를 나눈 정미년을 함께 봅니다.</span></li>
+    </ol>
+  </section>
+</main>
+
+<footer class="foot">
+  <p class="foot-seal">丁未</p>
+  <p>모든 계산은 이 브라우저 안에서 이루어집니다 · 입력한 생년월일은 서버로 전송되지 않습니다.</p>
+  <p class="tiny">기준: 한국천문연구원 음양력 · 절기 시각은 한국표준시(KST) · 서머타임 미보정 · 진태양시(경도 보정) 미적용</p>
+</footer>
+
+<script type="module" src="./src/app.js"></script>
+</body>
+</html>
