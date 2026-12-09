@@ -120,4 +120,6 @@ solar→lunar→solar     894건  실패 0
 - 저장소: `TenTenTne/-2027` (GitHub Pages, branch `main`, root)
 - 배포 폴더: `작업/2027-정통명리-운세-deploy/` — `index.html`, `single.html`, `og.png`, `src/`, `README.md`, `VERIFY.md`, `.nojekyll`
 - 2차 개편분까지 원격 `main`에 반영(커밋 `8cc0e68`).
-- 3차(사주탐정 2027) 배포 커밋: 푸시 후 이 문서 마지막 줄에 기입.
+- 3차(사주탐정 2027) 배포 커밋: **`62ef65f`** (2026-12-10) · `origin/main`과 로컬 `diff` 0건 · `git ls-remote` 해시 일치.
+- GitHub Pages: API 조회 결과 **404(미설정)** — 설정하지 않았습니다(계획대로 Pages API 미접근). 공개 주소 https://tententne.github.io/-2027/ 도 현재 404이므로, 라이브 공개는 사용자가 저장소 Settings → Pages에서 branch `main` / root를 켜야 합니다.
+- 원격 파일 확인: `raw.githubusercontent.com/.../index.html` 의 `<title>`이 `사주탐정 2027 · 2027년을 몰래 훔쳐보는 명리 비밀수첩`으로 반영됨.
