@@ -568,7 +568,7 @@ async function saveCard(r, c) {
   try {
     const canvas = await renderCard(r, c, location.href.split('?')[0]);
     const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-    const name = `정미년-사주-${c.solar.y}${String(c.solar.m).padStart(2, '0')}${String(c.solar.d).padStart(2, '0')}.png`;
+    const name = `사주탐정-2027-${c.solar.y}${String(c.solar.m).padStart(2, '0')}${String(c.solar.d).padStart(2, '0')}.png`;
     if (navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: 'image/png' })] })) {
       try {
         await navigator.share({ files: [new File([blob], name, { type: 'image/png' })], title: '사주탐정 2027' });
