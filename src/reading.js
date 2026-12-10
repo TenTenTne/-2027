@@ -9,6 +9,7 @@ import {
   WEATHER, ELEM_STYLE, SIP_PLAIN, UNSUNG_PLAIN, ELEM_PLAIN,
 } from './content.js';
 import { STEM_ESSAY, SPOUSE_PALACE, YEAR_GROUP, YEAR_DOMAIN, OUTER_NAME, INNER_NAME, MONTH_EXTRA, SIP_YEAR_NOTE } from './essay.js';
+import { STAMP, ROAD, ROAD_MOVE, RELATION, CONCERN_QUESTION, SABOTAGE_FIX, CONCERN_PLAN } from './essence.js';
 import {
   STEM_ONELINE, YEAR_ONELINE, TRAP, CONCERN_MAP, CONCERN_TAKE, CONCERN_DO,
   DOMAIN_LINE, DOMAIN_KW, GROUP_WORD, TIMING_NOTE, RX_NOTE,
@@ -208,7 +209,9 @@ export function buildReading(chart, opts = {}) {
       concernScore,
       tag: weather.desc,
       line: stars <= 2 ? info.caution : info.tip,
-      extra: firstSentence(MONTH_EXTRA[BRANCHES[mo.branch]] || ''),
+      extra: MONTH_EXTRA[BRANCHES[mo.branch]] || '',
+      act: stars <= 2 ? info.tip : info.caution,
+      todo: stars <= 2 ? `대신 이 달엔 ${info.tip}` : `이 달엔 ${info.caution}`,
       do: info.tip,
       avoid: info.caution,
       notes: [],
@@ -256,6 +259,7 @@ export function buildReading(chart, opts = {}) {
   const hourAnimal = chart.hourKnown ? ANIMAL_LOCAL[chart.pillars.find(p => p.key === 'hour').branch] : null;
   const hero = {
     dayTitle: ilgan.title,
+    el: chart.dayMaster.el,
     dayName: `${dayAnimal}의 날`,
     animals: [`${ANIMAL_LOCAL[chart.pillars[0].branch]}의 해`, `${dayAnimal}의 날`, hourAnimal ? `${hourAnimal}의 때` : null].filter(Boolean).join(' · '),
     oneLine: STEM_ONELINE[chart.dayStem],
@@ -268,19 +272,42 @@ export function buildReading(chart, opts = {}) {
     hourTxt: chart.hourKnown ? hourLabel(chart.solar.hour) : '시간 모름',
     gender: chart.gender === 'm' ? '남' : '여',
     concern: concernInfo,
+    tip: '잠금 안에서는 당신이 어디서 새는지, 어디서 두 배로 나가는지를 순서대로 짚어요.',
   };
 
-  // ── 무료로 보여 주는 부분 ─────────────────────
+  // ── 본질 부검 — 태어난 날의 기질을 일상 비유로 ─────────
+  const st = STAMP[chart.dayStem];
+  const road = ROAD[group];
   const trap = TRAP[group];
+  const identity = {
+    tag: st.tag,
+    title: chart.strong ? st.title : st.titleLow,
+    sub: chart.strong ? st.sub : st.subLow,
+    tank: chart.strong ? st.tankFull : st.tankLow,
+    balance: chart.balance,
+    fuel: '이 차의 연료는 칭찬이 아니라 ‘해냈다는 느낌’이에요. 하루에 작은 완료를 하나씩 만들면 연비가 확 올라가요.',
+  };
+  const mask = {
+    outer: st.mask.outer, inner: st.mask.inner,
+    bridge: '이 두 사람이 하루에도 몇 번씩 오가요. 밖에서 웃느라 쓴 힘을 집에서 되찾지 못하면 다음 날 가면이 더 두꺼워지고, 그만큼 혼자 있을 때 더 지쳐요.',
+    clash: (RELATION[chart.dayStem] || {}).clash || '',
+    breakAt: (RELATION[chart.dayStem] || {}).breakAt || '',
+  };
+  const fixes = SABOTAGE_FIX[chart.dayStem] || [];
+  const sabotage = st.sabotage.map((x, i) => ({ k: x.k, h: x.h, t: x.t, fix: fixes[i] || '' }));
+  const cheat = st.cheat.map(x => ({ k: x.k, h: x.h, t: x.t }));
+
+  // ── 무료로 보여 주는 부분 ───────────────
   const free = {
     yearLine: YEAR_ONELINE[group],
-    yinYang: `남들 눈에 보이는 성과는 ‘${OUTER_NAME[sw.sip]}’, 통장과 가정에 남는 실속은 ‘${INNER_NAME[sw.branchSip]}’이에요.`,
+    outer: `2027년 남들 눈에 보이는 건 ‘${OUTER_NAME[sw.sip]}’, 통장과 가정에 남는 건 ‘${INNER_NAME[sw.branchSip]}’이에요.`,
     trap: {
       title: trap.title,
       text: `${trap.text} 특히 ${worst[0].m}월(${worst[0].range})에 이 함정이 크게 열려요.`,
       month: `${worst[0].m}월`,
     },
     concern: concernInfo,
+    tip: '잠금 안에서는 당신이 어디서 새는지, 어디서 두 배로 나가는지를 순서대로 짚어요.',
   };
 
   // ── ① 내 고민 맞춤 ───────────────────────────
@@ -293,8 +320,12 @@ export function buildReading(chart, opts = {}) {
     kw: [GROUP_WORD[group][concernKey === 'love' ? 'people' : concernKey], ...(DOMAIN_KW[concernKey === 'love' ? 'people' : concernKey] || [])].slice(0, 3),
     headline: `${concernInfo.emoji} ${concernInfo.label} — ${DOMAIN_LINE[group][concernKey === 'love' ? 'people' : concernKey]}.`,
     take: CONCERN_TAKE[group][concernKey],
+    why: chart.strong
+      ? `기운이 넉넉한 편이라 ${concernInfo.label} 문제도 ‘내가 하면 되지’로 밀어붙이다가, 한 번에 크게 새는 쪽이에요.`
+      : `기운을 아껴 쓰는 편이라 ${concernInfo.label} 문제에서 먼저 지치는 쪽이에요. 작게 자주 확인하는 게 맞아요.`,
     do: CONCERN_DO[concernKey].do,
     avoid: CONCERN_DO[concernKey].avoid,
+    plan: CONCERN_PLAN[concernKey],
     timing: {
       best: cBest,
       worst: cWorst,
@@ -313,25 +344,33 @@ export function buildReading(chart, opts = {}) {
     line: `${worst.map(m => `${m.m}월`).join('·')}은 피하고, ${best.map(m => `${m.m}월`).join('·')}에 움직이세요.`,
   };
 
-  // ── ③ 네 가지 운세 ───────────────────────────
-  const domainParas = (key) => {
-    const d = dom[key];
-    const p0 = (d.paras[0] || '');
-    const p1 = (d.paras[1] || '');
-    const extra = key === 'money'
-      ? (jaeCount === 0 ? '올해는 돈이 보이는 곳으로 들어오니, 들어온 즉시 자산으로 바꿔 두세요.' : '올해 번 돈을 어떻게 붙잡느냐가 핵심이에요.')
-      : key === 'health'
-        ? (relTypes.includes('충') ? '몸에서는 자리가 흔들리는 신호가 먼저 와요. 잠과 허리를 챙기세요.' : chart.strong ? '에너지는 좋지만 그 힘으로 무리하기 쉬워요. 일주일에 하루는 비워 두세요.' : '피로가 쌓이기 쉬운 해예요. 잠을 보약처럼 챙기세요.')
-        : key === 'people'
-          ? `올해 기운은 내 사주와 ${relTypes.map(t => REL_PLAIN_WORD[t] || '').filter(Boolean).join(' · ') || '직접 맞닿지 않는 자리'}에서 만나요.`
-          : '';
-    return [p0, p1, extra].filter(Boolean).join(' ');
+  // ── ③ 2027년 화학반응 — 내 차 × 올해 도로 ────────
+  const chem = {
+    tag: st.tag,
+    roadName: road.name,
+    road: road.text,
+    collide: road.collide,
+    open: `당신의 차는 ‘${st.tag}’. 그 차로 2027년 ‘${road.name}’을 달리면 이렇게 돼요.`,
+    note: SIP_YEAR_NOTE[sw.sip],
+    move: ROAD_MOVE[group],
+    peak: `가속이 잘 먹히는 달이에요. 미뤄 둔 연락과 지원을 이 두 달에 몰아서 하세요. 여기서 건 일이 다음 계절까지 굴러갑니다.`,
+    pit: `브레이크를 밟아야 하는 달이에요. 새로 시작하지 말고, 이미 벌인 일을 정리하는 데만 쓰세요. 큰 지출은 이 두 달을 피하는 게 좋아요.`,
   };
+  chem.first = `상반기는 ${halves.first.phrase}이에요. ${halves.first.phrase.includes('정비') ? '시동을 걸기 전에 정비부터 하세요. 급하게 출발하면 반드시 어딘가에서 다시 멈춰요.' : '이 구간에서는 속도를 조금 올려도 괜찮아요. 다만 앞차와 거리를 두는 건 잊지 마세요.'}`;
+  chem.second = `하반기는 ${halves.second.phrase}이에요. ${halves.advice}`;
+
+  // ── 네 가지 운세 (한 줄 요약) ───────────────────
   const domains = [
-    { key: 'money', name: '재물', icon: 'coin', score: domScores.money, line: DOMAIN_LINE[group].money, kw: [GROUP_WORD[group].money, ...DOMAIN_KW.money], paras: [domainParas('money')], do: dom.money.tip, avoid: dom.money.care },
-    { key: 'work', name: '직장과 사업', icon: 'brief', score: domScores.work, line: DOMAIN_LINE[group].work, kw: [GROUP_WORD[group].work, ...DOMAIN_KW.work], paras: [domainParas('work')], do: dom.work.tip, avoid: dom.work.care },
-    { key: 'people', name: '인간관계', icon: 'people', score: domScores.people, line: DOMAIN_LINE[group].people, kw: [GROUP_WORD[group].people, ...DOMAIN_KW.people], paras: [domainParas('people')], do: dom.people.tip, avoid: dom.people.care },
-    { key: 'health', name: '건강', icon: 'leaf', score: domScores.health, line: DOMAIN_LINE[group].health, kw: [GROUP_WORD[group].health, ...DOMAIN_KW.health], paras: [domainParas('health')], do: dom.health.tip, avoid: dom.health.care },
+    { key: 'money', name: '재물', icon: 'coin', score: domScores.money, line: DOMAIN_LINE[group].money, tip: dom.money.tip },
+    { key: 'work', name: '직장·사업', icon: 'brief', score: domScores.work, line: DOMAIN_LINE[group].work, tip: dom.work.tip },
+    { key: 'people', name: '인간관계', icon: 'people', score: domScores.people, line: DOMAIN_LINE[group].people, tip: dom.people.tip },
+    { key: 'health', name: '건강', icon: 'leaf', score: domScores.health, line: DOMAIN_LINE[group].health, tip: dom.health.tip },
+  ];
+  const manual = [
+    { k: '연애', t: `${firstSentence(stemEssay.love[0])} ${SPOUSE_PALACE[day.branch]}` },
+    { k: '일', t: `잘 맞는 자리는 ${ilgan.fit.join(', ')} 쪽이에요. ${firstSentence(stemEssay.work[0])}` },
+    { k: '돈', t: firstSentence(stemEssay.money[0]) },
+    { k: '몸', t: chart.strong ? '기운이 넘치는 편이라 무리로 버팁니다. 잠을 줄이면 그 힘이 오히려 독이 돼요.' : '기운을 아껴 쓰는 편이라 쉽게 지칩니다. 쉬는 시간을 일정에 먼저 넣으세요.' },
   ];
 
   const year = {
@@ -342,46 +381,27 @@ export function buildReading(chart, opts = {}) {
     inner: INNER_NAME[sw.branchSip],
     halves,
     note: SIP_YEAR_NOTE[sw.sip],
+    move: ROAD_MOVE[group],
   };
 
-  // ── ④ 타고난 본질 (짧게) ──────────────────────
-  const dayElKo = ELEM_PRESC[chart.dayMaster.el].ko;
-  const maxEl = chart.count.indexOf(Math.max(...chart.count));
-  const minEl = chart.count.indexOf(Math.min(...chart.count));
-  const essence = {
-    headline: chart.strong
-      ? `나를 돕는 힘이 ${chart.balance}% — 넘치는 기운을 어디로 풀지가 관건이에요.`
-      : `나를 돕는 힘이 ${chart.balance}% — 모자란 기운을 무엇으로 채울지가 관건이에요.`,
-    kw: [...ilgan.kw].slice(0, 3),
-    score: chart.balance,
-    items: [
-      {
-        key: 'personality', name: '성격과 기질', icon: 'sprout',
-        paras: [pickSentences(stemEssay.story, 2), chart.strong
-          ? '넉넉한 기운은 고집으로 굳기 쉬워요. 내가 맞아도 한 걸음 물러서는 연습이 오래가는 비결입니다.'
-          : '모자란 기운은 몸과 마음의 피로로 먼저 나타나요. 쉬는 것을 일정에 먼저 넣는 게 이 사람의 숙제입니다.'],
-        tip: stemEssay.care,
-      },
-      { key: 'love', name: '연애와 가족', icon: 'heart', paras: [firstSentence(stemEssay.love[0]), SPOUSE_PALACE[day.branch]], tip: LOVE_TIP[day.branchEl] },
-      { key: 'work', name: '일과 직업', icon: 'star', paras: [pickSentences(stemEssay.work, 2)], tip: `잘 맞는 일 · ${ilgan.fit.join(' · ')}` },
-      { key: 'money', name: '돈 모으는 습관', icon: 'coin', paras: [pickSentences(stemEssay.money, 2)], tip: jaeCount >= 2 ? '들어오는 곳마다 통장을 나눠 두세요.' : '잘 되는 한 우물을 깊게 파세요.' },
-    ],
-    elementLine: `${ELEM_NAME[maxEl]} 기운이 ${chart.count[maxEl]}개로 가장 많고, ${ELEM_NAME[minEl]} 기운이 ${chart.count[minEl]}개로 가장 적어요. 많은 쪽은 무기, 적은 쪽은 채울수록 편해지는 자리예요.`,
-  };
-
-  // ── ⑤ 처방 ──────────────────────────────────
+  // ── 처방 (한 줄) ───────────────────────────
   const yp = ELEM_PRESC[chart.yongEl];
   const yongName = ELEM_NAME[chart.yongEl];
   const prescription = {
     el: chart.yongEl,
-    title: `${yongName} 기운을 곁에 두면 좋아요`,
-    short: chart.strong
-      ? `나를 돕는 힘이 ${chart.balance}%로 넉넉해요. 넘치는 ${ELEM_NAME[chart.dayMaster.el]} 기운은 일과 거래로 풀고, 필요한 ${yongName} 기운을 보태면 균형이 맞습니다.`
-      : `나를 돕는 힘이 ${chart.balance}%로 모자라요. ${yongName} 기운을 채워 나를 받쳐 주는 게 처방이에요.`,
     color: yp.color, colorHex: yp.colorHex, dir: yp.dir, time: yp.time, num: yp.num,
     act: yp.act[0], food: yp.food[0], space: yp.space[0], item: yp.item[0],
-    why: `이 사주에 필요한 건 ${yongName} — ${ELEM_MEAN[chart.yongEl]} 기운이에요. ${yp.theme} 쪽으로 하루를 조금씩 옮겨 보세요.`,
+    short: chart.strong
+      ? `기운이 ${chart.balance}%로 넉넉해요. 넘치는 힘은 일로 풀고, ${yongName} 기운을 곁에 두면 균형이 맞아요.`
+      : `기운이 ${chart.balance}%로 모자라요. ${yongName} 기운을 채워 나를 받쳐 주는 게 처방이에요.`,
     note: RX_NOTE,
+  };
+
+  const intro = {
+    bomb: '자폭은 성격이 나빠서가 아니라, 지칠 때마다 같은 순서로 무너지기 때문에 생겨요. 그래서 패턴을 알면 미리 브레이크를 밟을 수 있어요.',
+    cheat: '치트키는 재능이 아니라 조건이에요. 조건이 맞으면 같은 사람이 두 배로 나가고, 안 맞으면 반도 못 내요.',
+    timing: '사고는 예고 없이 오지 않아요. 대개 사람이 지치는 달, 돈이 크게 움직이는 달에 몰려서 와요.',
+    closing: `${stemEssay.care} 이 한 줄만 저장해 두고, 결정이 흔들릴 때 꺼내 보세요. 그리고 달력에 표시한 세 달만 지키면 나머지는 잊어도 괜찮아요.`,
   };
 
   // ── 원국표(접힘) ──────────────────────────────
@@ -409,7 +429,7 @@ export function buildReading(chart, opts = {}) {
   const sipLegend = Object.entries(SIPSEONG).map(([name, v]) => ({ name, hanja: v.hanja, plain: v.plain, def: v.def }));
 
   return {
-    hero, free, concern, timing, year, domains, months, essence, prescription,
+    hero, free, identity, mask, sabotage, cheat, chem, manual, intro, concern, timing, year, domains, months, prescription,
     hanja, chart, unsungNote, sipLegend,
     elements: [0, 1, 2, 3, 4].map(el => ({
       el, ko: ELEMENTS_KO[el], plain: ELEM_PLAIN[el],
@@ -420,7 +440,7 @@ export function buildReading(chart, opts = {}) {
 }
 
 function monthCard(m) {
-  return { m: m.m, range: m.range, stars: m.stars, weather: m.weather, tag: m.tag, line: m.line };
+  return { m: m.m, range: m.range, stars: m.stars, weather: m.weather, tag: m.tag, line: m.line, act: m.act };
 }
 
 const ANIMAL_LOCAL = ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'];

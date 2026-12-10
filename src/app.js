@@ -17,67 +17,56 @@ let lastInput = null;
 
 /* ── 그림(인라인 SVG) ───────────────────────── */
 const ART = {
-  // 2027 붉은 아기 양
-  sheep: `<svg viewBox="0 0 200 176" class="art-sheep" aria-hidden="true">
-    <g class="art-clouds" fill="#FFF1E2">
-      <circle cx="28" cy="44" r="13"/><circle cx="44" cy="38" r="9"/>
-      <circle cx="168" cy="52" r="15"/><circle cx="182" cy="44" r="9"/>
+  // 탐정 캐릭터 (얼굴) — 색은 오행에 따라 입혀요
+  mascotBody: (c) => `<svg viewBox="0 0 160 160" class="mascot-svg" aria-hidden="true">
+    <ellipse class="m-shadow" cx="80" cy="147" rx="40" ry="8"/>
+    <ellipse class="m-foot" cx="62" cy="139" rx="12" ry="8"/>
+    <ellipse class="m-foot" cx="98" cy="139" rx="12" ry="8"/>
+    <path class="m-body" style="fill:${c}" d="M80 26c31 0 51 27 51 62 0 31-22 51-51 51s-51-20-51-51c0-35 20-62 51-62z"/>
+    <g class="m-face">
+      <circle class="m-eye" cx="63" cy="86" r="9.2"/>
+      <circle class="m-eye" cx="97" cy="86" r="9.2"/>
+      <circle class="m-glint" cx="66" cy="82.6" r="3.1"/>
+      <circle class="m-glint" cx="100" cy="82.6" r="3.1"/>
+      <ellipse class="m-blush" cx="50" cy="101" rx="7.6" ry="4.8"/>
+      <ellipse class="m-blush" cx="110" cy="101" rx="7.6" ry="4.8"/>
+      <path class="m-mouth" d="M74.4 103.4c1.8 2.6 4.8 2.6 6.6 0"/>
+      <path class="m-mouth" d="M84.6 103.4c1.8 2.6 4.8 2.6 6.6 0"/>
     </g>
-    <g class="art-sun">
-      <circle cx="163" cy="30" r="13" fill="#FBE3C8"/>
-      <g stroke="#EEBF8E" stroke-width="2.6" stroke-linecap="round">
-        <path d="M163 8v-4M163 56v4M185 30h4M137 30h-4M179 14l3-3M147 14l-3-3M179 46l3 3M147 46l-3 3"/>
-      </g>
+    <g class="m-hat">
+      <path class="m-crown" d="M48 47c0-17 14-27 32-27s32 10 32 27z"/>
+      <rect class="m-band" x="48" y="41.5" width="64" height="7.4" rx="3.7"/>
+      <ellipse class="m-brim" cx="80" cy="49.4" rx="51" ry="9.4"/>
+      <ellipse class="m-brim-top" cx="80" cy="47.6" rx="51" ry="8.6"/>
+      <circle class="m-badge" cx="80" cy="30.5" r="3.4"/>
     </g>
-    <g class="art-legs" fill="#F3D9C9" stroke="#E7C4B1" stroke-width="2">
-      <rect x="80" y="126" width="11" height="26" rx="5.5"/>
-      <rect x="112" y="126" width="11" height="26" rx="5.5"/>
+    <g class="m-glass">
+      <circle class="m-lens" cx="128" cy="112" r="14.5"/>
+      <path class="m-lens-shine" d="M120 105a11 11 0 0 1 7-4"/>
+      <path class="m-handle" d="M138 122l13 13"/>
     </g>
-    <g class="art-wool" fill="#FFFBF3" stroke="#EAD2C0" stroke-width="2.4">
-      <circle cx="66" cy="82" r="19"/><circle cx="86" cy="68" r="21"/><circle cx="110" cy="66" r="20"/>
-      <circle cx="132" cy="76" r="18"/><circle cx="144" cy="94" r="15"/><circle cx="122" cy="112" r="16"/>
-      <circle cx="88" cy="116" r="16"/><circle cx="68" cy="104" r="15"/>
+    <path class="m-spark" d="M28 58l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+    <path class="m-spark sm" d="M132 66l1.5 3.6 3.6 1.5-3.6 1.5-1.5 3.6-1.5-3.6-3.6-1.5 3.6-1.5z"/>
+  </svg>`,
+  detectiveHead: (c) => `<svg viewBox="20 10 120 118" class="head-svg" aria-hidden="true">
+    <path class="m-body" style="fill:${c}" d="M80 26c31 0 51 27 51 62 0 31-22 51-51 51s-51-20-51-51c0-35 20-62 51-62z"/>
+    <g class="m-face">
+      <circle class="m-eye" cx="63" cy="86" r="9.2"/>
+      <circle class="m-eye" cx="97" cy="86" r="9.2"/>
+      <circle class="m-glint" cx="66" cy="82.6" r="3.1"/>
+      <circle class="m-glint" cx="100" cy="82.6" r="3.1"/>
+      <ellipse class="m-blush" cx="50" cy="101" rx="7.6" ry="4.8"/>
+      <ellipse class="m-blush" cx="110" cy="101" rx="7.6" ry="4.8"/>
+      <path class="m-mouth" d="M74.4 103.4c1.8 2.6 4.8 2.6 6.6 0"/>
+      <path class="m-mouth" d="M84.6 103.4c1.8 2.6 4.8 2.6 6.6 0"/>
     </g>
-    <ellipse cx="104" cy="94" rx="43" ry="33" fill="#FFFBF3" stroke="#EAD2C0" stroke-width="2.4"/>
-    <g class="art-horns" stroke="#D9A15B" stroke-width="5.4" fill="none" stroke-linecap="round">
-      <path d="M66 62c-7-9-18-9-21-1-2 6 3 11 9 10"/>
-      <path d="M90 56c3-10 13-14 18-8 4 5 1 11-5 12"/>
-    </g>
-    <g class="art-head">
-      <ellipse cx="72" cy="86" rx="13" ry="9" transform="rotate(-18 72 86)" fill="#F9D9C9" stroke="#E7C4B1" stroke-width="2"/>
-      <ellipse cx="103" cy="80" rx="13" ry="9" transform="rotate(16 103 80)" fill="#F9D9C9" stroke="#E7C4B1" stroke-width="2"/>
-      <ellipse cx="84" cy="90" rx="27" ry="25" fill="#FDEDE3" stroke="#E7C4B1" stroke-width="2.4"/>
-      <circle cx="75" cy="88" r="3.4" fill="#4A3B33"/><circle cx="94" cy="88" r="3.4" fill="#4A3B33"/>
-      <circle cx="76.2" cy="86.8" r="1.1" fill="#fff"/><circle cx="95.2" cy="86.8" r="1.1" fill="#fff"/>
-      <ellipse cx="65" cy="98" rx="5.4" ry="3.4" fill="#F7B8A7" opacity=".75"/>
-      <ellipse cx="104" cy="98" rx="5.4" ry="3.4" fill="#F7B8A7" opacity=".75"/>
-      <path d="M81 100c2 2.4 5 2.4 7 0" stroke="#C98C77" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-      <path d="M84 56c-2-6 2-9 6-8" stroke="#EAD2C0" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    </g>
-    <g class="art-hat">
-      <path d="M57 70c0-12 12-20 27-20s27 8 27 20z" fill="#C08A6E" stroke="#A9745A" stroke-width="2.2" stroke-linejoin="round"/>
-      <path d="M54 70.5h60" stroke="#A9745A" stroke-width="3.4" stroke-linecap="round"/>
-      <path d="M66 58c7-5 29-5 36 0" stroke="#DDB49D" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-      <circle cx="84" cy="49" r="3.6" fill="#E9BE9F" stroke="#C08A6E" stroke-width="1.6"/>
-      <path d="M58 70l-3 6M110 70l3 6" stroke="#A9745A" stroke-width="2.2" stroke-linecap="round"/>
-    </g>
-    <g class="art-glass">
-      <circle cx="151" cy="118" r="12.5" fill="#EAF2F9" fill-opacity=".6" stroke="#7E9CBB" stroke-width="4"/>
-      <path d="M142 108a11 11 0 0 1 8-4" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".85"/>
-      <path d="M160 127l9 9" stroke="#7E9CBB" stroke-width="5.4" stroke-linecap="round"/>
-      <path d="M168 138l4 4" stroke="#C08A6E" stroke-width="6.4" stroke-linecap="round"/>
-    </g>
-    <path d="M120 78c8 2 12 8 12 15" stroke="#E2725B" stroke-width="0" fill="none"/>
-    <g class="art-scarf">
-      <path d="M92 112c8 5 20 6 30 2l3 8c-11 5-25 4-35-2z" fill="#F09C86"/>
-      <path d="M118 120c5 3 8 9 8 15l-8 2c-1-6-4-10-8-13z" fill="#E88C74"/>
-    </g>
-    <g class="art-sparkle" fill="#F0B98A">
-      <path d="M36 96l2.4 5.6L44 104l-5.6 2.4L36 112l-2.4-5.6L28 104l5.6-2.4z" opacity=".8"/>
-      <path d="M158 112l1.9 4.4 4.4 1.9-4.4 1.9-1.9 4.4-1.9-4.4-4.4-1.9 4.4-1.9z" opacity=".7"/>
+    <g class="m-hat">
+      <path class="m-crown" d="M48 47c0-17 14-27 32-27s32 10 32 27z"/>
+      <rect class="m-band" x="48" y="41.5" width="64" height="7.4" rx="3.7"/>
+      <ellipse class="m-brim-top" cx="80" cy="47.6" rx="51" ry="8.6"/>
+      <circle class="m-badge" cx="80" cy="30.5" r="3.4"/>
     </g>
   </svg>`,
-
   sprout: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7"/><path d="M12 14c0-3.3-2.7-6-6-6 0 3.3 2.7 6 6 6z" fill="currentColor" fill-opacity=".14"/><path d="M12 12c0-3.3 2.7-6 6-6 0 3.3-2.7 6-6 6z" fill="currentColor" fill-opacity=".1"/></svg>`,
   flame: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3c1.2 3.2 4.8 4.4 4.8 9a4.8 4.8 0 0 1-9.6 0c0-2 1-3.2 2.4-4.2 0 1.6.7 2.6 1.8 2.6 1 0 1.6-.8 1.6-2.1 0-2-.8-3.6-1-5.3z" fill="currentColor" fill-opacity=".12"/></svg>`,
   pebble: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4.5 13.4c0-3.6 3.3-6.9 7.5-6.9s7.5 2.6 7.5 6.2c0 3.3-2.8 5.3-7.4 5.3-4.2 0-7.6-1.5-7.6-4.6z" fill="currentColor" fill-opacity=".14"/><path d="M9.4 13.2h.01M14.4 13.2h.01"/><path d="M10.6 15.6c.9.8 2 .8 2.9 0"/></svg>`,
@@ -101,6 +90,13 @@ const ART = {
 };
 
 const ELEM_ICON = ['sprout', 'flame', 'pebble', 'bell', 'drop'];
+
+// 오행별 캐릭터 색 — 크림·민트·버터·라일락·스카이 파스텔
+const MASCOT_TINT = { 0: '#D5F2DB', 1: '#FFD8C9', 2: '#FFEDBE', 3: '#E0E3FF', 4: '#CFE8FF' };
+const mascot = (el = 2, cls = '') =>
+  `<span class="mascot ${cls}">${ART.mascotBody(MASCOT_TINT[el] ?? MASCOT_TINT[2])}</span>`;
+const head = (el = 2, cls = '') =>
+  `<span class="mascot head ${cls}">${ART.detectiveHead(MASCOT_TINT[el] ?? MASCOT_TINT[2])}</span>`;
 
 const ico = (name, size = 18) =>
   `<span class="ico" style="width:${size}px;height:${size}px">${ART[name] || ART.sparkle}</span>`;
@@ -135,9 +131,10 @@ function initForm() {
 function renderConcernPick() {
   const box = $('#concernPick');
   if (!box) return;
+  const SHORT = { money: '돈·재물', work: '일·직장', love: '연애·인연', health: '건강·마음' };
   box.innerHTML = CONCERNS.map(c => `
     <button class="pick${c.key === state.concern ? ' is-on' : ''}" type="button" data-concern="${c.key}" aria-pressed="${c.key === state.concern}">
-      <span class="pick-emoji">${c.emoji}</span><span class="pick-label">${c.label}</span>
+      <span class="pick-emoji">${c.emoji}</span><span class="pick-label">${SHORT[c.key] || c.label}</span>
     </button>`).join('');
   $$('.pick', box).forEach(b => {
     b.onclick = () => {
@@ -230,7 +227,7 @@ function renderWonguk(r) {
   <details class="wonguk">
     <summary>
       <span class="w-sum-ico">${ico('book', 18)}</span>
-      <span class="w-sum-txt"><b>만세력 원국표 자세히 보기</b><i>한자 여덟 글자와 옛 용어가 궁금할 때만 열어 보세요</i></span>
+      <span class="w-sum-txt"><b>한자 여덟 글자 펼쳐 보기</b><i>옛 용어가 궁금할 때만 열어 보세요</i></span>
       <span class="w-sum-arrow">▾</span>
     </summary>
     <div class="wonguk-body">
@@ -244,211 +241,250 @@ function renderWonguk(r) {
 }
 
 /* ── 공통 조각 ─────────────────────────────── */
-const secHead = (cls, icon, title, sub) => `
+const secHead = (cls, icon, title, sub, num) => `
   <div class="sec-head">
-    <span class="sec-ico ${cls}">${ico(icon, 20)}</span>
+    <span class="sec-ico ${cls}">${num ? `<b>${num}</b>` : ico(icon, 18)}</span>
     <div><h3>${title}</h3><p>${sub}</p></div>
-  </div>`;
-
-const secLead = (line, score, kw, scoreLabel) => `
-  <div class="sec-lead">
-    <p class="lead-line">${line}</p>
-    <div class="lead-badges">
-      ${score != null ? `<span class="b-score">${scoreLabel || `${score}점`}</span>` : ''}
-      ${(kw || []).slice(0, 3).map(k => `<span class="b-kw">${k}</span>`).join('')}
-    </div>
   </div>`;
 
 const starsOf = n => '★'.repeat(n) + '☆'.repeat(Math.max(0, 5 - n));
 
-/* ── 표지 ─────────────────────────────────── */
+/* ── 표지 · 본질 한 줄 비유 ───────────────── */
 function renderHero(r) {
-  const h = r.hero;
+  const h = r.hero, i = r.identity;
   return `
-  <section class="card hero" id="sel0">
-    <span class="hero-year-badge">2027 · 붉은 양의 해</span>
-    <div class="hero-art">${ART.sheep}</div>
+  <section class="card hero-card" id="sel0">
+    <div class="hero-top">
+      ${mascot(h.el, 'big')}
+      <div class="bubble hero-bubble">
+        <b>이 사주, 제가 다 훑어봤어요</b>
+        <span>먼저 딱 한 줄만. 당신은 <em>&lsquo;${i.tag}&rsquo;</em>이에요.</span>
+      </div>
+    </div>
     <p class="hero-anim">${h.animals}</p>
     <h2 class="hero-day">${h.dayTitle}</h2>
-    <p class="hero-lead">${h.oneLine}</p>
-    <div class="hero-kw">
-      ${h.kw.map(k => `<span class="kw">${k}</span>`).join('')}
-      <span class="kw strong">올해 ${h.score}점</span>
+    <p class="hero-quote">${i.title}</p>
+    <p class="hero-sub">${i.sub}</p>
+    <div class="chip-row">
+      ${h.kw.map(k => `<span class="chip">${k}</span>`).join('')}
+      <span class="chip score">2027년 ${h.score}점</span>
     </div>
-    <p class="hero-meta">${h.solarTxt}${h.lunarTxt ? ' · ' + h.lunarTxt : ''} · ${h.hourTxt} · ${h.gender}</p>
+    <p class="hero-date">${h.solarTxt}${h.lunarTxt ? ' · ' + h.lunarTxt : ''} · ${h.hourTxt} · ${h.gender}</p>
   </section>`;
 }
 
-/* ── 무료 맛보기 ────────────────────────────── */
-function renderFree(r) {
+/* ── 사회적 가면 vs 방구석 본성 ────────────── */
+function renderMask(r) {
+  return `
+  <section class="card vs-card">
+    ${secHead('coral', 'people', '남들이 보는 나 vs 방구석의 나', '이 격차가 클수록 혼자 있을 때 더 지쳐요')}
+    <div class="vs-grid">
+      <div class="vs-col">
+        <div class="vs-tag">😎 남들이 보는 나</div>
+        <div class="vs-bubble">${r.mask.outer}</div>
+      </div>
+      <div class="vs-line" aria-hidden="true"><span>↕</span></div>
+      <div class="vs-col">
+        <div class="vs-tag">🛋️ 방구석의 나</div>
+        <div class="vs-bubble">${r.mask.inner}</div>
+      </div>
+    </div>
+    <p class="vs-bridge">${r.mask.clash}</p>
+    <p class="vs-bridge soft">${r.mask.breakAt}</p>
+    <p class="vs-bridge">${r.mask.bridge}</p>
+    <p class="tiny">${r.identity.tank}</p>
+    <p class="tiny">${r.identity.fuel}</p>
+  </section>`;
+}
+
+/* ── 무료 맛보기 — 2027년 한 줄 예고 + 함정 ─── */
+function renderPreview(r) {
   const f = r.free;
   return `
-  <section class="card free-card" id="free">
-    <div class="free-tag">무료로 먼저 보여 드려요</div>
-    <h3 class="free-h">2027년 한 줄 총평</h3>
-    <p class="free-year">${f.yearLine}</p>
-    <p class="free-yy">${f.yinYang}</p>
+  <section class="card preview-card" id="free">
+    <div class="free-tag">🔍 여기까지는 무료</div>
+    <h3 class="free-h">2027년, 한 줄 예고</h3>
+    <p class="pv-line">${f.yearLine}</p>
     <div class="trap">
-      <div class="trap-head"><span>⚠️</span><b>올해 당신이 가장 조심해야 할 함정 1가지</b></div>
+      <div class="trap-head">${head(2, 'sm')}<b>올해 가장 조심해야 할 함정 1가지</b></div>
       <p class="trap-title">${f.trap.title}</p>
       <p class="trap-text">${f.trap.text}</p>
     </div>
     <div class="free-concern">
-      <span>내 고민 · ${f.concern.emoji} ${f.concern.label}</span>
-      <p>이 고민의 답은 아래 잠금 안에 있어요</p>
+      <span class="fc-k">내 고민 · ${f.concern.emoji} ${f.concern.label}</span>
+      <p>이 고민의 답은 아래 잠금 안에 있어요. ${f.tip}</p>
     </div>
     <button class="linkish center" id="btnLinkFree" type="button">🔗 이 사주 링크 복사</button>
   </section>`;
 }
 
-/* ── ① 고민 맞춤 ───────────────────────────── */
-function renderConcern(r) {
-  const c = r.concern;
-  const chips = CONCERNS.map(x => `<button class="pick pick-sm${x.key === c.key ? ' is-on' : ''}" type="button" data-concern="${x.key}">${x.emoji} ${x.short}</button>`).join('');
+/* ── ① 자폭 버튼 3 ────────────────────────── */
+function renderBombs(r) {
+  const items = r.sabotage.map((x, i) => `
+    <article class="bomb">
+      <div class="bomb-no">${i + 1}</div>
+      <div class="bomb-body">
+        <span class="bomb-k">${x.k}</span>
+        <h4>${x.h}</h4>
+        <p>${x.t}</p>
+        ${x.fix ? `<p class="bomb-fix"><b>막는 법</b> ${x.fix}</p>` : ''}
+      </div>
+    </article>`).join('');
   return `
-  <section class="card" id="sel1">
-    ${secHead('coral', 'target', '내 고민 맞춤 풀이', '지금 가장 궁금한 것부터 먼저 풀었어요')}
-    ${secLead(c.headline, c.score, c.kw)}
-    <div class="pick-row">${chips}</div>
-    <p class="body-p">${c.take}</p>
-    <div class="timing-inline">
-      <div class="ti-row best"><b>움직일 달</b><span>${c.timing.best.map(m => `${m.m}월`).join(' · ')}</span></div>
-      <div class="ti-row worst"><b>피할 달</b><span>${c.timing.worst.map(m => `${m.m}월`).join(' · ')}</span></div>
+  <section class="card mark-card" id="sel1">
+    ${secHead('coral', 'flame', '내 인생 자폭 버튼 3가지', '누르면 반드시 터지는, 내가 반복하는 버릇이에요', '1')}
+    <p class="sec-lead-line">좋은 말은 안 해요. 이 세 개만 안 눌러도 인생이 두 배 편해져요.</p>
+    <p class="sec-intro">${r.intro.bomb}</p>
+    <div class="bomb-list">${items}</div>
+  </section>`;
+}
+
+/* ── ② 인생 치트키 3 ─────────────────────── */
+function renderCheats(r) {
+  const items = r.cheat.map((x, i) => `
+    <article class="cheat">
+      <div class="cheat-top"><span class="cheat-k">${x.k}</span><span class="cheat-no">0${i + 1}</span></div>
+      <h4>${x.h}</h4>
+      <p>${x.t}</p>
+    </article>`).join('');
+  return `
+  <section class="card cheat-card" id="sel2">
+    ${secHead('mint', 'sparkle', '내 인생 치트키 3가지', '이 조건만 맞으면 남들보다 두 배 치고 나가요', '2')}
+    <p class="sec-intro">${r.intro.cheat}</p>
+    <div class="cheat-grid">${items}</div>
+    <div class="manual">
+      ${r.manual.map(m => `<div class="manual-row"><b>${m.k}</b><span>${m.t}</span></div>`).join('')}
     </div>
-    <p class="tiny">${c.timing.summary}${c.timing.diff ? ' 전체 흐름과 이 고민 기준은 조금 다를 수 있어요.' : ''}</p>
-    <div class="doavoid">
-      <div class="do"><b>챙길 것</b><div class="da-list">${c.do.map(x => `<span>${x}</span>`).join('')}</div></div>
-      <div class="dont"><b>피할 것</b><div class="da-list">${c.avoid.map(x => `<span>${x}</span>`).join('')}</div></div>
+    <div class="rx-line">${ico('drop', 15)} <span>${r.prescription.short}</span></div>
+    <p class="rx-badges">${r.prescription.color.slice(0, 2).map(c => `<span class="chip">${c}</span>`).join('')}
+      <span class="chip">${r.prescription.dir}</span><span class="chip">${r.prescription.time}</span></p>
+  </section>`;
+}
+
+/* ── ③ 2027년 화학반응 + 내 고민 맞춤 ────────── */
+function renderChem(r) {
+  const c = r.concern, x = r.chem;
+  const chips = CONCERNS.map(k => `<button class="pick${k.key === c.key ? ' is-on' : ''}" type="button" data-concern="${k.key}">
+      <span class="pick-emoji">${k.emoji}</span><span class="pick-label">${k.short}</span></button>`).join('');
+  const scores = r.domains.map(d => `
+    <div class="score-item">
+      <span class="si-ico">${ico(d.icon, 15)}</span>
+      <span class="si-name">${d.name}</span>
+      <span class="si-bar"><i style="width:${d.score}%"></i></span>
+      <span class="si-num">${d.score}</span>
+      <span class="si-line"><b>${d.line}</b> ${d.tip}</span>
+    </div>`).join('');
+  return `
+  <section class="card chem-card" id="sel3">
+    ${secHead('sky', 'target', '2027년 화학반응', '당신이라는 차 × 2027년이라는 도로', '3')}
+    <div class="road">
+      <span class="road-name">2027년 도로 · ${x.roadName}</span>
+      <p>${x.road}</p>
+    </div>
+    <div class="bubble chem-bubble">
+      ${head(2, 'sm')}
+      <p>${x.collide}</p>
+    </div>
+    <div class="chem-notes">
+      <p>${x.first}</p>
+      <p>${x.second}</p>
+      <p class="chem-note">${x.note}</p>
+      <div class="chem-pair">
+        <div class="cp good"><b>🏁 ${r.timing.best.map(m => m.m + '월').join('·')}</b><span>${x.peak}</span></div>
+        <div class="cp bad"><b>🚧 ${r.timing.worst.map(m => m.m + '월').join('·')}</b><span>${x.pit}</span></div>
+      </div>
+    </div>
+    <div class="score-strip">${scores}</div>
+
+    <div class="concern-block">
+      <div class="cb-head">
+        <h4>그래서 내 고민은?</h4>
+        <span>${c.q}</span>
+      </div>
+      <div class="pick-row">${chips}</div>
+      <p class="cb-why">${c.why}</p>
+      <p class="cb-take">${c.take}</p>
+      <ol class="cb-plan">${c.plan.map(v => `<li>${v}</li>`).join('')}</ol>
+      <div class="timing-inline">
+        <div class="ti-row best"><b>움직일 달</b><span>${c.timing.best.map(m => `${m.m}월`).join(' · ')}</span></div>
+        <div class="ti-row worst"><b>피할 달</b><span>${c.timing.worst.map(m => `${m.m}월`).join(' · ')}</span></div>
+      </div>
+      <p class="tiny">${c.timing.summary}</p>
+      <div class="doavoid">
+        <div class="do"><b>챙길 것</b><div class="da-list">${c.do.map(v => `<span>${v}</span>`).join('')}</div></div>
+        <div class="dont"><b>피할 것</b><div class="da-list">${c.avoid.map(v => `<span>${v}</span>`).join('')}</div></div>
+      </div>
     </div>
   </section>`;
 }
 
-/* ── ② 피할 달 · 기회 달 ─────────────────────── */
+/* ── ④ 사고 구간 · 풀악셀 구간 ─────────────── */
 function renderTiming(r) {
   const card = (m, kind) => `
-    <article class="tcard ${kind}">
-      <div class="tc-top">
-        <span class="tc-m">${m.m}월</span>
-        <span class="tc-range">${m.range}</span>
-        <span class="tc-stars">${starsOf(m.stars)}</span>
-      </div>
-      <b class="tc-tag">${m.tag}</b>
+    <article class="tl-card ${kind}">
+      <div class="tl-top"><span class="tl-m">${m.m}월</span><span class="tl-range">${m.range}</span></div>
+      <div class="tl-stars">${starsOf(m.stars)}</div>
+      <b class="tl-tag">${m.tag}</b>
       <p>${m.line}</p>
     </article>`;
   return `
-  <section class="card" id="sel2">
-    ${secHead('sky', 'calendar', '올해의 결정적 타이밍', '피할 달 2곳 vs 돈·기회가 들어오는 달 2곳')}
-    ${secLead(r.timing.line, r.year.score, ['피할 달 2곳', '기회 달 2곳'])}
-    <h4 class="tl-h bad">✕ 피해야 할 달 2곳</h4>
+  <section class="card timing-card" id="sel4">
+    ${secHead('coral', 'calendar', '2027년 사고 다발 구간 vs 풀악셀 구간', '브레이크 꽉 밟을 달 2곳, 엑셀 밟을 달 2곳', '4')}
+    <p class="sec-lead-line">${r.timing.line}</p>
+    <p class="sec-intro">${r.intro.timing}</p>
+    <h4 class="tl-h bad">🚧 사고 다발 구간</h4>
     <p class="tl-note bad">${r.timing.worstNote}</p>
     <div class="tl-col">${r.timing.worst.map(m => card(m, 'bad')).join('')}</div>
-    <h4 class="tl-h good">✓ 돈·기회가 들어오는 달 2곳</h4>
+    <h4 class="tl-h good">🏁 풀악셀 구간</h4>
     <p class="tl-note good">${r.timing.bestNote}</p>
     <div class="tl-col">${r.timing.best.map(m => card(m, 'good')).join('')}</div>
     <div class="halves">
-      <div class="half-line"><b>상반기</b><span>${r.year.halves.first.name.replace(/^상반기/, '')} · ${r.year.halves.first.phrase}</span></div>
-      <div class="half-line"><b>하반기</b><span>${r.year.halves.second.name.replace(/^하반기/, '')} · ${r.year.halves.second.phrase}</span></div>
+      <div class="half-line"><b>상반기</b><span>${r.year.halves.first.phrase}</span></div>
+      <div class="half-line"><b>하반기</b><span>${r.year.halves.second.phrase}</span></div>
     </div>
-    <p class="tiny">${r.year.halves.advice} 절기 기준이라 달력의 1일이 아니라 절입일부터 그 달이 시작해요.</p>
+    <p class="tiny">${r.year.halves.advice} 절기 기준이라 달력 1일이 아니라 절입일부터 그 달이 시작해요.</p>
   </section>`;
 }
 
-/* ── ③ 네 가지 운세 ─────────────────────────── */
-function renderDomains(r) {
-  const cards = r.domains.map(d => `
-    <article class="dom ${d.key}">
-      <div class="dom-h">
-        <span class="d-ico">${ico(d.icon, 18)}</span>
-        <h4>${d.name}</h4>
-        <span class="d-score">${d.score}점</span>
-      </div>
-      <p class="dom-line">${d.line}</p>
-      ${d.paras.map(p => `<p class="body-p">${p}</p>`).join('')}
-      <div class="doavoid">
-        <div class="do"><b>챙길 것</b><div class="da-list"><span>${d.do}</span></div></div>
-        <div class="dont"><b>피할 것</b><div class="da-list"><span>${d.avoid}</span></div></div>
-      </div>
-    </article>`).join('');
-  const kw = r.domains.flatMap(d => d.kw).slice(0, 3);
-  return `
-  <section class="card" id="sel3">
-    ${secHead('sage', 'star', '2027년 네 가지 운세', '재물 · 직장과 사업 · 인간관계 · 건강')}
-    ${secLead('점수가 높은 곳에 힘을 싣고, 낮은 곳은 미리 막으세요.', r.year.score, kw)}
-    <div class="dom-grid">${cards}</div>
-  </section>`;
+
+function weatherIcon(key) {
+  const c = { rain: '#8FA6B8', cloud: '#C0B5A6', breeze: '#8FBFA6', clear: '#8FC59B', sun: '#F0B45A' }[key] || '#C0B5A6';
+  if (key === 'sun') return `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="${c}" fill-opacity=".3"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7"/></svg>`;
+  if (key === 'clear') return `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9.5" r="3.2" fill="${c}" fill-opacity=".28"/><path d="M9 3.6v1.8M3.1 9.5h1.8M4.9 5.4l1.3 1.3M13.1 5.4l-1.3 1.3"/><path d="M9.5 18.5h8.2a2.6 2.6 0 0 0 0-5.2 3.6 3.6 0 0 0-6.9-.9 2.9 2.9 0 0 0-1.3 6.1z"/></svg>`;
+  if (key === 'breeze') return `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round"><path d="M3 9.5h8.4a2.4 2.4 0 1 0-2.4-2.4"/><path d="M3 14h11.6a2.4 2.4 0 1 1-2.4 2.4"/><path d="M3 18.6h6.2"/></svg>`;
+  if (key === 'cloud') return `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.7" stroke-linejoin="round"><path d="M7.4 18.2h9.2a3.1 3.1 0 0 0 0-6.2 4.3 4.3 0 0 0-8.2-1 3.5 3.5 0 0 0-1 7.2z" fill="${c}" fill-opacity=".16"/></svg>`;
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 15.4h9.4a3 3 0 0 0 0-6 4.2 4.2 0 0 0-8-1 3.4 3.4 0 0 0-1.4 7z" fill="${c}" fill-opacity=".14"/><path d="M8.5 18.4l-.9 2M12 18.4l-.9 2M15.5 18.4l-.9 2"/></svg>`;
 }
 
-/* ── ④ 열두 달 ──────────────────────────────── */
+/* ── ⑤ 열두 달 흐름 ───────────────────────── */
 function renderMonths(r) {
   const rows = r.months.map(m => `
     <li class="mrow s${m.stars}">
       <div class="mrow-top">
         <span class="mm">${m.m}월</span>
-        <span class="mr">${m.range}</span>
         <span class="mi">${weatherIcon(m.weather.key)}</span>
         <span class="ms">${starsOf(m.stars)}</span>
+        <span class="mr">${m.range}</span>
       </div>
       <div class="mrow-body"><b>${m.tag}</b><span>${m.line}</span></div>
+      <p class="mrow-todo">${m.todo}</p>
       ${m.extra ? `<p class="mrow-extra">${m.extra}</p>` : ''}
     </li>`).join('');
   return `
-  <section class="card" id="sel4">
-    ${secHead('honey', 'leaf', '2027년 열두 달 흐름', '절기 기준 달마다의 기상도 — 훑어보고 표시해 두세요')}
-    ${secLead('세 달만 표시해 두면 나머지는 잊어도 됩니다.', r.year.score, ['★ 많은 달', '조심할 달', '쉬어 갈 달'])}
+  <section class="card months-card" id="sel5">
+    ${secHead('honey', 'leaf', '2027년 열두 달 흐름', '달마다 날씨를 보듯 훑어보고, 세 달만 표시해 두세요', '5')}
     <ul class="mlist">${rows}</ul>
     <p class="tiny">별이 많을수록 흐름이 환한 달이에요. 별 2개 이하인 달은 큰 결정을 미루세요.</p>
   </section>`;
 }
 
-function weatherIcon(key) {
-  const c = { rain: '#7E95A6', cloud: '#B0A08A', breeze: '#8FA98A', clear: '#8CA06B', sun: '#D2A055' }[key] || '#B0A08A';
-  if (key === 'sun') return `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="${c}" fill-opacity=".22"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></svg>`;
-  if (key === 'clear') return `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"><circle cx="9" cy="9.5" r="3.2" fill="${c}" fill-opacity=".22"/><path d="M9 3.6v1.8M3.1 9.5h1.8M4.9 5.4l1.3 1.3M13.1 5.4l-1.3 1.3"/><path d="M9.5 18.5h8.2a2.6 2.6 0 0 0 0-5.2 3.6 3.6 0 0 0-6.9-.9 2.9 2.9 0 0 0-1.3 6.1z"/></svg>`;
-  if (key === 'breeze') return `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"><path d="M3 9.5h8.4a2.4 2.4 0 1 0-2.4-2.4"/><path d="M3 14h11.6a2.4 2.4 0 1 1-2.4 2.4"/><path d="M3 18.6h6.2"/></svg>`;
-  if (key === 'cloud') return `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"><path d="M7.4 18.2h9.2a3.1 3.1 0 0 0 0-6.2 4.3 4.3 0 0 0-8.2-1 3.5 3.5 0 0 0-1 7.2z" fill="${c}" fill-opacity=".1"/></svg>`;
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 15.4h9.4a3 3 0 0 0 0-6 4.2 4.2 0 0 0-8-1 3.4 3.4 0 0 0-1.4 7z" fill="${c}" fill-opacity=".1"/><path d="M8.5 18.4l-.9 2M12 18.4l-.9 2M15.5 18.4l-.9 2"/></svg>`;
-}
-
-/* ── ⑤ 타고난 본질 ──────────────────────────── */
-function renderEssence(r) {
-  const e = r.essence;
-  const items = e.items.map(it => `
-    <article class="essay">
-      <h4><span class="e-ico">${ico(it.icon, 16)}</span>${it.name}</h4>
-      ${it.paras.filter(Boolean).map(p => `<p>${p}</p>`).join('')}
-      <p class="essay-tip">${ico('sparkle', 13)} ${it.tip}</p>
-    </article>`).join('');
+/* ── ⑥ 만세력 원국표 ──────────────────────── */
+function renderWongukCard(r) {
   return `
-  <section class="card" id="sel5">
-    ${secHead('wood', 'sprout', '타고난 본질', '성격 · 연애 · 일 · 돈, 네 가지만 짧게')}
-    ${secLead(e.headline, e.score, e.kw, `기운 ${e.score}%`)}
-    <div class="essay-grid">${items}</div>
-    <p class="elem-note">${e.elementLine}</p>
+  <section class="card wonguk-card" id="sel6">
+    ${secHead('sky', 'book', '만세력 원국표', '한자 여덟 글자가 궁금할 때만 열어 보세요', '6')}
+    <p class="tiny">풀이에는 어려운 말을 하나도 안 썼어요. 여기 안에서만 옛 용어를 그대로 보여 드려요.</p>
     ${renderWonguk(r)}
-  </section>`;
-}
-
-/* ── ⑥ 처방 ─────────────────────────────────── */
-function renderRx(r) {
-  const p = r.prescription;
-  return `
-  <section class="card" id="sel6">
-    ${secHead('honey', 'drop', '2027년 처방', '부족한 기운을 색 · 방위 · 행동으로 채우는 법')}
-    ${secLead(p.short, null, [p.color[0], p.dir, p.num])}
-    <p class="body-p">${p.why}</p>
-    <div class="rx-hero">
-      ${elemBadge(p.el, 44)}
-      <div><div class="rx-title">${p.title}</div><div class="rx-sub">3주만 해 보면 달라져요</div></div>
-    </div>
-    <div class="presc-grid">
-      <div class="presc"><div class="lbl">곁에 두면 좋은 색</div>
-        <div class="swatches">${p.colorHex.map(c => `<i style="background:${c}"></i>`).join('')}</div>
-        <div class="val">${p.color.join(' · ')}</div></div>
-      <div class="presc"><div class="lbl">방위 · 시간 · 숫자</div><div class="val">${p.dir} · ${p.time} · ${p.num}</div></div>
-      <div class="presc"><div class="lbl">공간 · 소품</div><div class="val">${p.space} · ${p.item}</div></div>
-      <div class="presc"><div class="lbl">행동 · 음식</div><div class="val">${p.act} · ${p.food}</div></div>
-    </div>
-    <p class="tiny">${p.note}</p>
   </section>`;
 }
 
@@ -457,17 +493,18 @@ function saveBar(id) {
   return `
   <div class="save-bar" id="${id}">
     <span class="save-label">간직하기</span>
-    <button class="sbtn" data-act="card" type="button">🖼 요약 카드 저장</button>
-    <button class="sbtn" data-act="pdf" type="button">📄 PDF로 저장</button>
+    <button class="sbtn" data-act="card" type="button">🖼 요약 카드</button>
+    <button class="sbtn" data-act="pdf" type="button">📄 PDF 저장</button>
     <button class="sbtn" data-act="link" type="button">🔗 링크 복사</button>
   </div>`;
 }
 
 function renderShare(r) {
   return `
-  <section class="card" id="sel7">
-    ${secHead('coral', 'gift', '간직하고 나누기', '카드로 저장하거나 PDF로 인쇄해 두세요')}
+  <section class="card share-card" id="sel7">
+    ${secHead('mint', 'gift', '간직하고 나누기', '카드로 저장하거나 PDF로 인쇄해 두세요')}
     ${saveBar('saveBarBottom')}
+    <p class="closing">${r.intro.closing}</p>
     <p class="tiny">PDF는 인쇄 창에서 ‘PDF로 저장’을 고르면 됩니다. 입력한 생년월일은 서버로 보내지 않아요. 모든 계산은 이 브라우저 안에서 끝납니다.</p>
     <button class="linkish" id="btnRelock" type="button">잠금 다시 걸기 (테스트용)</button>
   </section>`;
@@ -479,30 +516,32 @@ let last = null;
 function renderResult(chart, r, opts = {}) {
   const scroll = opts.scroll ?? 'smooth';
   const paid = `
-    ${renderConcern(r)}
+    ${renderBombs(r)}
+    ${renderCheats(r)}
+    ${renderChem(r)}
     ${renderTiming(r)}
-    ${renderDomains(r)}
     ${renderMonths(r)}
-    ${renderEssence(r)}
-    ${renderRx(r)}
+    ${renderWongukCard(r)}
     ${renderShare(r)}`;
 
   const html = `
   ${renderHero(r)}
   ${saveBar('saveBarTop')}
-  ${renderFree(r)}
+  ${renderMask(r)}
+  ${renderPreview(r)}
   <section class="locked-wrap${state.unlocked ? ' is-open' : ''}" id="paid">
     <div class="locked-inner" id="paidInner">${paid}</div>
     <div class="locked-veil" aria-hidden="true"></div>
     <div class="paywall" id="paywall">
       <div class="paywall-card">
+        <div class="pw-mascot">${mascot(2, 'pw')}</div>
         <p class="pw-kicker">여기서부터는 잠금</p>
-        <b class="pw-title">🔓 990원으로 전체 비밀수첩 열기</b>
+        <b class="pw-title">🔓 990원으로 내 비밀수첩 전체 열기</b>
         <ul class="pw-list">
-          <li>${r.concern.emoji} ${r.concern.label} 맞춤 집중 풀이 + 결정적 타이밍</li>
-          <li>✕ 피할 달 2곳 · ✓ 돈·기회 들어오는 달 2곳</li>
-          <li>재물 · 직장 · 인간관계 · 건강 네 가지 운세</li>
-          <li>2027년 열두 달 흐름과 처방</li>
+          <li>내 인생 자폭 버튼 3가지 · 치트키 3가지</li>
+          <li>2027년 화학반응 + ${r.concern.emoji} ${r.concern.label} 맞춤 풀이</li>
+          <li>사고 다발 구간 2곳 · 풀악셀 구간 2곳</li>
+          <li>열두 달 흐름 · 만세력 원국표</li>
         </ul>
         <button class="btn-primary" id="btnUnlock" type="button">990원으로 열기</button>
         <button class="linkish" id="btnTestUnlock" type="button">체험판 미리 열기 (테스트용)</button>
@@ -738,7 +777,7 @@ function bind() {
 }
 
 const coverArts = $('.cover-arts');
-if (coverArts) coverArts.innerHTML = ART.sheep;
+if (coverArts) coverArts.innerHTML = mascot(2, 'cover');
 
 try { state.unlocked = localStorage.getItem(UNLOCK_KEY) === '1'; } catch (e) { state.unlocked = false; }
 initForm();
