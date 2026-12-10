@@ -397,7 +397,8 @@ ul,ol{margin:0;padding:0;list-style:none}
 }
 .pw-mascot{width:64px;height:64px;margin:0 auto 6px}
 .pw-kicker{font-size:11.5px;font-weight:800;color:var(--ink-3);letter-spacing:.04em}
-.pw-title{display:block;font-size:17.5px;font-weight:800;margin:6px 0 12px;letter-spacing:-.03em;color:var(--ink)}
+.pw-title{display:block;font-size:17.5px;font-weight:800;margin:6px 0 5px;letter-spacing:-.03em;color:var(--ink)}
+.pw-desc{font-size:12.5px;color:var(--ink-2);line-height:1.62;margin:0 0 13px;letter-spacing:-.01em}
 .pw-list{
   text-align:left;display:grid;gap:6px;margin:0 0 14px;
   background:var(--bg-soft);border-radius:14px;padding:12px 14px;
@@ -628,7 +629,8 @@ ul,ol{margin:0;padding:0;list-style:none}
   width:30px;height:30px;border-radius:50%;color:var(--ink-3);font-size:14px;cursor:pointer;
 }
 .modal-kicker{font-size:11px;font-weight:800;color:var(--coral);letter-spacing:.03em}
-.modal-sheet h3{font-size:20px;margin:5px 0 12px}
+.modal-sheet h3{font-size:20px;margin:5px 0 6px}
+.modal-desc{font-size:12.5px;color:var(--ink-2);line-height:1.62;margin:0 0 12px;letter-spacing:-.01em}
 .pay-list{display:grid;gap:6px;background:var(--bg-soft);border-radius:14px;padding:12px 14px}
 .pay-list li{position:relative;padding-left:15px;font-size:12.5px;color:var(--ink-2);line-height:1.6}
 .pay-list li::before{content:"";position:absolute;left:2px;top:7px;width:6px;height:6px;border-radius:50%;background:var(--coral)}

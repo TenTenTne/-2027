@@ -323,8 +323,7 @@ function renderMask(r) {
 /* ── 무료 맛보기 — 2027년 한 줄 예고 + 함정 ─── */
 function renderPreview(r) {
   const f = r.free;
-  const one = r.identity.title.replace(/[.。]$/, '');
-  const preview = `나는 '${r.identity.tag}' 타입이래 ㅋㅋ — ${one} …`;
+  const preview = shareCopy(r);
   return `
   <section class="card preview-card" id="free">
     <div class="free-tag">🔍 여기까지는 무료</div>
@@ -341,9 +340,9 @@ function renderPreview(r) {
       <p>고민을 바꾸면 아래 풀이와 달이 그 자리에서 다시 풀려요. ${f.tip}</p>
     </div>
     <div class="share-cta">
-      <p class="sc-k">💌 친구한테 내 결과 보내고, 너도 해보라고 하기</p>
+      <p class="sc-k">💌 친구한테 보내서 "너는 뭐 나와?" 받아내기</p>
       <p class="sc-preview">“${preview}”</p>
-      <button class="btn-share" id="btnShareFree" type="button">내 결과 공유하기 💌</button>
+      <button class="btn-share" id="btnShareFree" type="button">친구한테 보내고 캡처 받기 💌</button>
       <button class="linkish center" id="btnLinkFree" type="button">링크만 복사</button>
     </div>
   </section>`;
@@ -565,15 +564,16 @@ function renderResult(chart, r, opts = {}) {
     <div class="paywall" id="paywall">
       <div class="paywall-card">
         <div class="pw-mascot">${mascot(2, 'pw')}</div>
-        <p class="pw-kicker">여기서부터는 잠금</p>
-        <b class="pw-title">🔓 990원으로 내 비밀수첩 전체 열기</b>
+        <p class="pw-kicker">무료로 본 건 전체의 10%</p>
+        <b class="pw-title">방금 찔렸죠? 붕어빵 1개 값 990원</b>
+        <p class="pw-desc">올해 돈 새는 달·인간관계 손절 버튼까지 미리 막아두세요.</p>
         <ul class="pw-list">
           <li>내 인생 자폭 버튼 3가지 · 치트키 3가지</li>
           <li>2027년 화학반응 + ${r.concern.emoji} ${r.concern.label} 맞춤 풀이</li>
           <li>소나기 오는 달 2곳 · 햇살 좋은 달 2곳</li>
           <li>열두 달 흐름 · 만세력 원국표</li>
         </ul>
-        <button class="btn-primary" id="btnUnlock" type="button">990원으로 열기</button>
+        <button class="btn-primary" id="btnUnlock" type="button">지금 990원으로 막아두기</button>
         <button class="linkish" id="btnTestUnlock" type="button">체험판 미리 열기 (테스트용)</button>
         <p class="tiny center">지금은 결제 연동 전이에요. 테스트 버튼은 결제 없이 열립니다.</p>
       </div>
@@ -702,12 +702,14 @@ async function copy(text, msg) {
   }
 }
 
-/* ── 공유 (바이럴) — 모바일은 네이티브 공유 시트, 미지원 브라우저는 복사 ── */
+/* ── 공유 (바이럴) — 친구가 "너는 뭐 나와?" 하고 캡처 보내게 ── */
+function shareCopy(r) {
+  return `야 나 이거 해봤는데 내 방구석 버릇 다 들킴 소름;; 나는 '${r.identity.tag}' 타입이래 ㅋㅋ 너는 뭐 나오는지 해보고 캡처 보내봐`;
+}
+
 function sharePayload(r) {
   const url = location.href.split('#')[0];
-  const one = r.identity.title.replace(/[.。]$/, '');
-  const text = `[사주탐정 2027] 나는 '${r.identity.tag}' 타입이래 ㅋㅋ "${one}" … 내 방구석 본성 소름 돋았어. 너는 뭐 나오는지 해봐!`;
-  return { title: '사주탐정 2027 · 방구석의 나를 뜯어보는 비밀수첩', text, url };
+  return { title: '사주탐정 2027 · 방구석에서 이불 킥하는 진짜 내 사용설명서', text: shareCopy(r), url };
 }
 
 async function shareResult(r) {
