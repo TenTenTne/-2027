@@ -121,9 +121,9 @@ function dominantGroup(chart) {
 }
 
 const AXIS_META = {
-  contact: { no: '1', k: '연락이 반나절 비었을 때', domain: '사람' },
-  stress: { no: '2', k: '큰일이 터졌을 때', domain: '압박' },
-  decide: { no: '3', k: '큰 결정을 앞두고', domain: '결정' },
+  contact: { no: '1', k: '친구의 답이 하루 비었을 때', domain: '사람' },
+  stress: { no: '2', k: '발표 전날 자료가 날아갔을 때', domain: '압박' },
+  decide: { no: '3', k: '모은 돈을 걸라는 제안 앞에서', domain: '결정' },
 };
 
 const ANSWER_DEFAULT = { contact: 'move', stress: 'solve', decide: 'safe' };
