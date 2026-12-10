@@ -137,7 +137,7 @@ export function renderChem(r) {
       </div>
     </div>
     <div class="score-strip">${scores}</div>
-    <p class="tiny">네 영역 점수는 사주와 고른 답을 함께 반영한 값이에요.</p>
+    <p class="tiny">네 영역 점수는 흐름·사주·고른 답 세 항목을 더한 값이에요 (기본 56 포함).</p>
   </section>`;
 }
 

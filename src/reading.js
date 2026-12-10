@@ -13,14 +13,14 @@ import {
 import { STEM_ESSAY, YEAR_GROUP, YEAR_DOMAIN, OUTER_NAME, INNER_NAME, MONTH_EXTRA, SIP_YEAR_NOTE } from './essay.js';
 import { STAMP, SCENE, RELATION } from './essence.js';
 import {
-  STEM_ONELINE, YEAR_ONELINE, TRAP, CONCERN_TAKE, CONCERN_DO,
+  STEM_ONELINE, YEAR_ONELINE, TRAP, CONCERN_TAKE, CONCERN_DO_GROUP, CONCERN_DO_AXIS,
   DOMAIN_LINE, GROUP_WORD, TIMING_NOTE, RX_NOTE,
 } from './digest.js';
 import {
   QUESTIONS, PSY, CONTACT, STEM_ECHO, DOMAIN_PSY, BOMB_LENS,
   TRAP_PSY, TIMING_PSY, BOMB_BASE_ORDER, GROUP_BOMB, CHEAT_KW_BY_DECIDE,
   CHEAT_HINT, SAJU_NATURAL, AXIS_BRIDGE, AXIS_NEAR, BOMB_MONEY, BOMB_WORK, BOMB_PEOPLE,
-  YEAR_COLLIDE, FLAVOR,
+  YEAR_COLLIDE, FLAVOR, NAT_TAIL,
 } from './synapse.js';
 import {
   SEASON_Q, EL_KO, REL_Q, REL_ACTION, BAND_Q, GROUP_Q, Q_TITLE, SIP_MONTH,
@@ -358,12 +358,22 @@ export function buildReading(chart, opts = {}) {
     people: { push: 0, hold: -1, move: 1, fold: -2 }[contact],
     health: { solve: -1, talk: 1, alone: -2, stall: -2 }[stress],
   };
-  const scoreOf = (key, extra = 0) => clamp(Math.round(56 + avgStars * 4 + GROUP_ADJ[group][key] + relAdj[key] + extra + (axAdj[key] || 0)), 45, 96);
+  const EXTRA = { money: jaeCount * 2, work: gmHits.length ? -2 : 1, people: 0, health: chart.strong ? 1 : -1 };
+  // 화면에는 항목을 세 개만 보여 준다 — 올해의 흐름 · 사주 · 고른 답 (기본 56 포함, 소수점 없음)
+  const flowPts = Math.round(avgStars * 4);
+  const partsOf = (key) => {
+    const saju = GROUP_ADJ[group][key] + relAdj[key] + (EXTRA[key] || 0);
+    const ansPts = axAdj[key] || 0;
+    const raw = 56 + flowPts + saju + ansPts;
+    return { flow: flowPts, saju, ans: ansPts, raw, score: clamp(raw, 45, 96) };
+  };
+  const domParts = {
+    money: partsOf('money'), work: partsOf('work'),
+    people: partsOf('people'), health: partsOf('health'),
+  };
   const domScores = {
-    money: scoreOf('money', jaeCount * 2),
-    work: scoreOf('work', gmHits.length ? -2 : 1),
-    people: scoreOf('people', 0),
-    health: scoreOf('health', chart.strong ? 1 : -1),
+    money: domParts.money.score, work: domParts.work.score,
+    people: domParts.people.score, health: domParts.health.score,
   };
   const totalScore = Math.round((domScores.money + domScores.work + domScores.people + domScores.health) / 4);
 
@@ -398,26 +408,16 @@ export function buildReading(chart, opts = {}) {
     if (v === 0) return '부딪히지도 붙지도 않아';
     return relTypes.includes('충') ? '부딪히는 자리가 있어' : '부딪히는 자리가 있어';
   };
-  const EXTRA_LINE = {
-    money: () => (jaeCount > 0
-      ? `내 사주에 재물 기운이 ${jaeCount === 1 ? '하나' : jaeCount === 2 ? '둘' : jaeCount + '개'} 있어 ${jaeCount >= 2 ? '한 번 더 보태고' : '조금 보태고'}`
-      : '내 사주에 재물 기운이 거의 없어 조금 깎고'),
-    work: () => (gmHits.length ? '내 사주에 비어 있는 자리가 있어 조금 깎고' : '내 사주에 비어 있는 자리가 없어 조금 보태고'),
-    people: () => '인연 쪽은 올해가 특별히 민지도 당기지도 않아 그대로 가고',
-    health: () => (chart.strong ? '기운이 넘치는 편이라 버틸 힘이 있고' : '기운이 모자란 편이라 회복이 느리고'),
-  };
-  const EXTRA = { money: jaeCount * 2, work: gmHits.length ? -2 : 1, people: 0, health: chart.strong ? 1 : -1 };
+
   const whyOf = (key) => {
     const ax = AXIS_OF[key];
+    const pr = domParts[key];
     const p1 = `올해 기운이 ‘${GROUP_PLAIN[group]}’이라 ${magPhrase(GROUP_ADJ[group][key], DKEY[key])}`;
     const p2 = `2027년이 내 사주와 ${relWordFor(key)} ${DOM_REL[key][sign(relAdj[key])]}`;
-    const p3 = EXTRA_LINE[key]();
-    const p4 = `고른 답 ‘${DPR[key][ans[ax]]}’도 ${magLast(axAdj[key] || 0)}`;
-    const flow = Number((avgStars * 4).toFixed(1));
-    const j = v => (v >= 0 ? `+${v}` : `-${Math.abs(v)}`);
-    const extra = EXTRA[key] || 0;
-    const calc = `점수 계산: 기본 56 · 흐름 ${j(flow)}(12달 별 평균 × 4) · 올해 기운 ${j(GROUP_ADJ[group][key])} · 사주 관계 ${j(relAdj[key])} · 사주 요소 ${j(extra)} · 고른 답 ${j(axAdj[key] || 0)} = ${domScores[key]}점`;
-    return { why: `왜 ${domScores[key]}점이냐면 — ${p1}, ${p2}, ${p3}, ${p4}. 이 다섯을 겹친 값이에요.`, calc };
+    const p3 = `고른 답 ‘${DPR[key][ans[ax]]}’도 ${magLast(axAdj[key] || 0)}`;
+    const tailTxt = pr.raw === pr.score ? `${pr.score}점` : `${pr.raw}점 → 최저·최고선에 맞춰 ${pr.score}점`;
+    const calc = `흐름 ${pr.flow} · 사주 ${pr.saju} · 고른 답 ${pr.ans} (기본 56 포함) = ${tailTxt}`;
+    return { why: `왜 ${pr.score}점이냐면 — ${p1}, ${p2}, ${p3}. 이 셋을 겹친 값이에요.`, calc };
   };
 
   // ── 표지 ────────────────────────────────────
@@ -426,6 +426,10 @@ export function buildReading(chart, opts = {}) {
   // 사주가 이 자리에서 '기본으로' 하는 행동 — 고른 답과 견줄 기준이다(교차 판정의 엉킴 수정)
   const nat = SAJU_NATURAL[chart.dayStem];
   const natRead = CONTACT[chart.dayStem][nat.contact];
+  // 강약·기운 묶음 보정 한 줄 — 같은 일간이라도 100가지 사주가 ①장에서 갈린다
+  const natTail = (axis) => (NAT_TAIL[axis] && NAT_TAIL[axis][domGroup]
+    ? NAT_TAIL[axis][domGroup][chart.strong ? 'strong' : 'weak'] || ''
+    : '');
   const hero = {
     dayTitle: ilgan.title,
     el: chart.dayMaster.el,
@@ -470,9 +474,9 @@ export function buildReading(chart, opts = {}) {
     const spec = AXIS_NEAR[axis];
     if (!spec) return '';
     const mine = [nat[axis], ans[axis]];
-    const hit = spec.pairs.some(([a, b]) => mine.includes(a) && mine.includes(b));
+    const hit = (spec.pairs || []).find(p => mine.includes(p.pair[0]) && mine.includes(p.pair[1]));
     return hit
-      ? spec.text
+      ? hit.text
         .replace('{nat}', questionOption(axis, nat[axis]).label)
         .replace('{pick}', questionOption(axis, ans[axis]).label)
       : '';
@@ -491,7 +495,7 @@ export function buildReading(chart, opts = {}) {
       note: questionOption('contact', contact).note,
       psy: PSY.contact[contact].text,
       echoLabel: '사주가 이 자리에서 하는 쪽',
-      echo: `${natRead.hit} ${natRead.cost}`,
+      echo: `${natRead.hit} ${natRead.cost} ${natTail('contact')}`,
       bridge: bridgeOf('contact'),
       mix: nearOf('contact') && nat.contact !== contact ? '' : MIX.contact[nat.contact === contact ? 'align' : 'clash']
         .replace('{nat}', questionOption('contact', nat.contact).label)
@@ -507,7 +511,7 @@ export function buildReading(chart, opts = {}) {
       note: questionOption('stress', stress).note,
       psy: PSY.stress[stress].text,
       echoLabel: '사주의 기본값',
-      echo: stemEcho.stress,
+      echo: `${stemEcho.stress} ${natTail('stress')}`,
       bridge: bridgeOf('stress'),
       mix: nearOf('stress') && nat.stress !== stress ? '' : MIX.stress[nat.stress === stress ? 'align' : 'clash']
         .replace('{nat}', questionOption('stress', nat.stress).label)
@@ -523,7 +527,7 @@ export function buildReading(chart, opts = {}) {
       note: questionOption('decide', decide).note,
       psy: PSY.decide[decide].text,
       echoLabel: '사주의 기본값',
-      echo: stemEcho.decide,
+      echo: `${stemEcho.decide} ${natTail('decide')}`,
       bridge: bridgeOf('decide'),
       mix: nearOf('decide') && nat.decide !== decide ? '' : MIX.decide[nat.decide === decide ? 'align' : 'clash']
         .replace('{nat}', questionOption('decide', nat.decide).label)
@@ -578,19 +582,23 @@ export function buildReading(chart, opts = {}) {
     { key: 'people', src: 'love', psy: 'people', name: '인연', icon: 'people', axis: 'contact' },
     { key: 'health', src: 'health', psy: 'health', name: '건강', icon: 'leaf', axis: 'stress' },
   ];
-  const domains = DOMAIN_META.map(d => ({
-    key: d.key,
-    name: d.name,
-    icon: d.icon,
-    score: domScores[d.key],
-    line: DOMAIN_LINE[group][d.key],
-    take: CONCERN_TAKE[group][d.src],
-    psy: DOMAIN_PSY[d.psy][ans[d.axis]],
-    do: CONCERN_DO[d.src].do,
-    avoid: CONCERN_DO[d.src].avoid,
-    tip: dom[d.key].tip,
-    ...(() => { const w = whyOf(d.key); return { why: w.why, calc: w.calc }; })(),
-  }));
+  const domains = DOMAIN_META.map(d => {
+    const gDo = CONCERN_DO_GROUP[d.src][domGroup];
+    const aDo = CONCERN_DO_AXIS[d.src][ans[d.axis]];
+    return {
+      key: d.key,
+      name: d.name,
+      icon: d.icon,
+      score: domScores[d.key],
+      line: DOMAIN_LINE[group][d.key],
+      take: CONCERN_TAKE[group][d.src],
+      psy: DOMAIN_PSY[d.psy][ans[d.axis]],
+      do: [gDo.do, aDo.do],
+      avoid: [gDo.avoid, aDo.avoid],
+      tip: dom[d.key].tip,
+      ...(() => { const w = whyOf(d.key); return { why: w.why, calc: w.calc }; })(),
+    };
+  });
 
   const rxEl = ELEM_PRESC[chart.yongEl];
   const yongName = ELEM_NAME[chart.yongEl];
