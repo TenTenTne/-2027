@@ -64,8 +64,14 @@
 | 콘솔 오류·페이지 예외 | `index.html` **0건** / `single.html` **0건** |
 | 가로 넘침 | 320px `scrollWidth - innerWidth = 0` |
 | 캐릭터 | 표지·결과 히어로·말풍선 미니·카드 PNG·OG 모두 거북이(`.m-shell`/`.m-head` 확인) |
-| OG 이미지 | 1200×630 재생성 (`og.png`, 574KB) |
-| 스크린샷 | `shots/48-turtle-cover.png` · `49-turtle-zoom.png` · `49b-hero-turtle.png` · `49c-head-mini.png` · `50-soft-metaphor.png` · `51-share-cta.png` · `52-concern-switch.png` · `53-card-turtle.png` · `54-chem-scene.png` · `55-timing-shine-rain.png` · `56-320-share.png` · `57-single-turtle.png` |
+| OG 이미지 | 1200×630 재생성 (`og.png`, 575KB) |
+| 스크린샷 | `shots/48-turtle-cover.png` · `49-turtle-zoom.png` · `49b-hero-turtle.png` · `49c-head-mini.png` · `50-soft-metaphor.png` · `51-share-cta.png` · `52-concern-switch.png` · `53-card-turtle.png` · `54-chem-scene.png` · `55-timing-shine-rain.png` · `56-320-share.png` · `57-single-turtle.png` · `58/59-live-*.png` |
+
+### ⑥ 배포
+
+- 저장소 `TenTenTne/-2027` `main` — 커밋 **`a4e090c`** (본 개편) · `git ls-remote origin main` = 로컬 HEAD 일치.
+- 라이브 **https://tententne.github.io/-2027/** 실측(390×844): 거북이 히어로·결과 노출, 고민 선택 1곳(잠금 안 0곳), `연애·인연`으로 전환 시 결과·달·카드 즉시 변경, 콘솔 오류 0.
+- `src/essence.js`(불이 붙으면…), `og.png`(575,247B)까지 라이브 반영 확인.
 
 ## 0-A. 2026-12-10 개편 (5차) — 피클 스타일 UI · 본질 부검
 
