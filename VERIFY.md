@@ -536,3 +536,11 @@ solar→lunar→solar     894건  실패 0
 | 콘솔 오류 | **0건** |
 
 스크린샷: `shots/90-scene-input.png` (질문 3장 전체, 390px) · `shots/91-scene-synapse.png` (시냅스 카드) · `shots/91b-scene-synapse-card.png` (카드 단독) · `shots/92-scene-input-320.png` (320px)
+
+### ⑥ 배포
+
+- `2027-정통명리-운세-deploy` → `TenTenTne/-2027` `main`: **`2c84439..17da163`** (질문 3개 상황 부여·'까먹고 내 일' 선택지와 시냅스·자폭 문장 보완).
+- `git ls-remote origin main` = 로컬 HEAD `17da1637044bb9823cff4fffb3e0f1d51034c928` 일치.
+- 공개 주소 **https://tententne.github.io/-2027/** HTTP 200. 라이브 `src/synapse.js`에 `까먹고 내 일`, `single.html`에 `십 년 지기 친구` 반영 확인.
+- 라이브 화면 Playwright 실클릭: 새 질문 3장 → 계산 → 무료 장면(`챙기다 잊는 사람`) → 테스트 열람 → 시냅스 고른 답 3개(`까먹고 내 일 한다`/`일단 손부터`/`끌리는 쪽`) 표시, 가로 넘침 0px, 콘솔 오류 0건.
+- Vercel 배포는 메인에서 진행합니다.
