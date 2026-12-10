@@ -176,6 +176,7 @@ function renderPreview(r) {
       </div>
       <p class="fr-hit">${f.read.hit}</p>
       <p class="fr-cost">${f.read.cost}</p>
+      ${f.scene ? `<p class="fr-scene"><b>이 사주가 자주 머무는 장면</b>${f.scene}</p>` : ''}
       <p class="fr-more">여기서 끊었어요 — 그다음에 벌어지는 일은 1장에서 이어집니다.</p>
     </div>
     <h3 class="free-h">2027년, 한 줄 예고</h3>
@@ -192,6 +193,7 @@ function renderPreview(r) {
       <button class="btn-share" id="btnShareFree" type="button">친구한테 보내고 캡처 받기 💌</button>
       <button class="linkish center" id="btnLinkFree" type="button">링크만 복사</button>
     </div>
+    ${feedbackBarHTML('free')}
   </section>`;
 }
 
@@ -221,6 +223,7 @@ function renderResult(chart, r, opts = {}) {
   ${renderMask(r)}
   ${renderPreview(r)}
   <section class="locked-wrap${unlocked ? ' is-open' : ''}" id="paid">
+    <div class="test-banner" id="testBanner" hidden>테스트 열람 중 — 실제 결제 없음 · 이 화면은 미리보기예요</div>
     <div class="locked-inner" id="paidInner">${unlocked ? paidHtml : ''}</div>
     <div class="locked-veil" aria-hidden="true"></div>
     <div class="paywall" id="paywall">
@@ -236,6 +239,8 @@ function renderResult(chart, r, opts = {}) {
           <li>2027년 화학반응 · 소나기 오는 달 · 사계절 흐름 · 원국표</li>
         </ul>
         <button class="btn-primary" id="btnUnlock" type="button">지금 990원으로 막아두기</button>
+        <button class="btn-test" id="btnTestOpen" type="button" hidden>테스트용으로 유료 화면 열기 (결제 없음)</button>
+        <p class="tiny center test-note">테스트 열람은 저장되지 않아요. 새로고침하면 잠금이 다시 걸려요.</p>
         <p class="tiny center pay-note" id="payNote">결제 수단을 불러오는 중이에요…</p>
         <p class="tiny center pay-terms"><a href="#refund">환불·청약철회 규정</a> · <a href="#terms">이용약관</a></p>
       </div>
@@ -264,6 +269,9 @@ function bindResult(r, chart) {
   if (freeLink) freeLink.onclick = () => copy(location.href, '링크를 복사했습니다');
   const unlockBtn = $('#btnUnlock');
   if (unlockBtn) unlockBtn.onclick = openPayModal;
+  const testBtn = $('#btnTestOpen');
+  if (testBtn) testBtn.onclick = openPreview;
+  bindFeedback();
 }
 
 function bindSaveBars(r, chart) {
@@ -327,6 +335,10 @@ async function loadPayConfig() {
     // 서버가 아직 없거나(정적 호스팅만 배포) 응답이 늦으면 '결제 준비 기간'으로 안내한다
     pay.ready = false;
     pay.loaded = true;
+    // 로컬 개발(내 컴퓨터)에서는 미리보기를 요청했으면 테스트 버튼을 보여 준다.
+    // 실제 결제가 없는 환경이라 결제 우회가 아니다.
+    const host = location.hostname;
+    if (PREVIEW_REQUESTED && (!host || host === 'localhost' || host === '127.0.0.1')) pay.preview = true;
   }
   paintPay();
 }
@@ -343,6 +355,8 @@ function paintPay() {
   }
   const prev = $('#btnPreview');
   if (prev) prev.hidden = !pay.preview;
+  const testBtn = $('#btnTestOpen');
+  if (testBtn) testBtn.hidden = !pay.preview;
 }
 
 const payAgreed = () => {
@@ -456,13 +470,70 @@ function applyPaid(html, paymentId, preview = false) {
   } catch (e) { /* 저장 못 해도 이번 화면은 열림 */ }
   closePayModal();
   const box = $('#paidInner');
-  if (box) box.innerHTML = paidHtml;
+  if (box) {
+    box.innerHTML = paidHtml;
+    box.insertAdjacentHTML('beforeend', feedbackBarHTML('paid'));
+    bindFeedback(box);
+  }
+  const banner = $('#testBanner');
+  if (banner) banner.hidden = !preview;
   if (last) bindSaveBars(last.reading, last.chart);
   updateLockUI();
   paintPay();
   toast(preview ? '미리보기로 열었습니다 — 실제 결제는 없었어요' : '결제 확인 완료 — 유료 리포트를 열었습니다');
   const el = $('#sel1');
   if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 160);
+}
+
+/* ── 맞았어요 / 아니에요 — 서버로 보내지 않고 이 브라우저에만 남긴다 ── */
+const FB_KEY = 'sajutamjung2027.feedback';
+function feedbackBarHTML(ctx) {
+  return `
+  <div class="feedback" data-fb="${ctx}">
+    <p>이 풀이, 당신 얘기 같았어요?</p>
+    <div class="fb-row">
+      <button class="fb-btn" type="button" data-fb-vote="hit">맞았어요</button>
+      <button class="fb-btn" type="button" data-fb-vote="miss">아니에요</button>
+    </div>
+    <p class="fb-count" data-fb-count></p>
+  </div>`;
+}
+function readFeedback() {
+  try { return JSON.parse(localStorage.getItem(FB_KEY) || '{}'); } catch (e) { return {}; }
+}
+function paintFeedback() {
+  const all = readFeedback();
+  $$('.feedback').forEach(box => {
+    const ctx = box.dataset.fb;
+    const rec = all[ctx] || { hit: 0, miss: 0, mine: '' };
+    $$('.fb-btn', box).forEach(b => b.classList.toggle('is-on', b.dataset.fbVote === rec.mine));
+    const c = $('[data-fb-count]', box);
+    if (c) c.textContent = (rec.hit + rec.miss)
+      ? `이 브라우저에서 남긴 기록 — 맞았어요 ${rec.hit} · 아니에요 ${rec.miss}`
+      : '누르면 이 브라우저에만 기록돼요. 서버로 보내지 않아요.';
+  });
+}
+function bindFeedback(scope) {
+  const root = scope || document;
+  $$('.fb-btn', root).forEach(b => {
+    b.onclick = () => {
+      const box = b.closest('.feedback');
+      if (!box) return;
+      const ctx = box.dataset.fb;
+      const all = readFeedback();
+      const rec = all[ctx] || { hit: 0, miss: 0, mine: '' };
+      const v = b.dataset.fbVote;
+      if (rec.mine === v) { rec[v] = Math.max(0, rec[v] - 1); rec.mine = ''; }
+      else {
+        if (rec.mine) rec[rec.mine] = Math.max(0, rec[rec.mine] - 1);
+        rec[v] = (rec[v] || 0) + 1; rec.mine = v;
+      }
+      all[ctx] = rec;
+      try { localStorage.setItem(FB_KEY, JSON.stringify(all)); } catch (e) { /* 저장 못 해도 화면은 바뀜 */ }
+      paintFeedback();
+    };
+  });
+  paintFeedback();
 }
 
 /* ── 결제 모달 ─────────────────────────────── */

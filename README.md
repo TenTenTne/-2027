@@ -157,3 +157,11 @@ python3 tools/shots/pg_check.py http://127.0.0.1:8791/index.html?...&preview=1  
 SIMULATE_PAID=true node tools/dev_server.mjs 8793 & python3 tools/shots/pay_flow_check.py  # 결제 흐름
 python3 tools/shots/pages_api_check.py 8791                      # GitHub Pages → Vercel API 경로
 ```
+
+## 테스트 열람 (결제 없음) — 12차
+
+- Vercel 프로젝트 설정에 `ALLOW_PREVIEW=true`를 넣고 `https://saju-2027-six.vercel.app/?preview=1`로 엽니다.
+- 생년월일과 심리 질문 3개를 고른 뒤 결과 화면에서 "테스트용으로 유료 화면 열기 (결제 없음)" 버튼을 누르면 유료 화면이 미리보기로 열립니다. 상단에 "테스트 열람 중 — 실제 결제 없음" 배너가 뜨고, 실제 결제 기록은 남지 않습니다.
+- 로컬 개발(내 컴퓨터)에서는 `?preview=1`을 붙이면 같은 버튼이 뜹니다.
+- AI는 넣지 않았습니다. 비용이 드는 호출은 없습니다.
+- "맞았어요 / 아니에요" 표시는 서버로 보내지 않고 이 브라우저에만 기록됩니다.

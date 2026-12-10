@@ -61,6 +61,24 @@ const SEASON = ['입춘·봄의 문턱', '봄', '늦봄', '초여름', '여름',
 const HALF_NAME = ['상반기(2~7월)', '하반기(8월~다음 해 1월)'];
 const BRANCH_KO = ['자', '축', '인', '묘', '진', '사', '오', '미', '신', '유', '술', '해'];
 
+// 월지·시지(태어난 달·때)가 자주 머무는 장면 — 같은 일간·같은 답이어도
+// 월·시간이 다르면 이 줄이 갈린다. 구체적인 일상 장면만 쓰고, 없는 사실을
+// 지어내지 않는다. 의료·법률·투자 조언이 아니다.
+const SCENE_BY_BRANCH = [
+  '밤 11시가 넘어서야 오늘을 되돌아보고, 그때서야 내일 할 일을 적는 장면',
+  '새벽에 눈이 떠져도 다시 잠들기보다, 조용히 내일 준비를 먼저 챙기는 장면',
+  '아침에 일어나자마자 오늘의 제일 큰 일부터 손대는 장면',
+  '점심시간에 혼자 밥을 먹으면서, 오전에 나눈 말을 곱씹는 장면',
+  '오후에 미뤄 둔 서류가 책상 위에 쌓이고, 그중 하나를 골라 끝내는 장면',
+  '해 질 무렵 카톡 답장을 쓰다가 말고, 보내기 전에 세 번을 다시 읽는 장면',
+  '한낮에 약속이 몰려도, 그 사이사이 틈을 내서 혼자 숨을 고르는 장면',
+  '저녁을 먹고 설거지를 하면서, 오늘 쓴 돈을 머릿속으로 더해 보는 장면',
+  '퇴근길에 장바구니를 열었다 닫았다 하며, 살까 말까를 세 번 저울질하는 장면',
+  '밤 9시에 내일 입을 옷을 미리 꺼내 놓고, 알람을 두 개 맞추는 장면',
+  '밤 10시에 불을 끄기 전, 내일 아침에 할 말을 머릿속으로 한 번 연습하는 장면',
+  '사흘이 지나서야 지난 답장을 떠올리고, 답장을 보낼지 말지 고민하는 장면',
+];
+
 const GROUP_ADJ = {
   비겁: { money: -5, work: 2, people: 4, health: 2 },
   겁재: { money: -7, work: 0, people: 1, health: -1 },
@@ -557,10 +575,20 @@ export function buildReading(chart, opts = {}) {
     })(),
   };
 
+  // ── 장면 한 줄 — 월지·시지 조합으로 갈리는 디테일 ──
+  const hourPillar = chart.pillars.find(p => p.key === 'hour');
+  const sceneLine = (() => {
+    const mScene = SCENE_BY_BRANCH[monthPillar.branch] || '';
+    const hScene = (chart.hourKnown && hourPillar) ? (SCENE_BY_BRANCH[hourPillar.branch] || '') : '';
+    if (mScene && hScene && hourPillar.branch !== monthPillar.branch) return `${mScene} — 그리고 ${hScene}에도 자주 머물러요.`;
+    return mScene ? `${mScene}에 자주 머물러요.` : '';
+  })();
+
   // ── 무료로 보여 주는 부분 ───────────────
   const trapInfo = TRAP[group];
   const free = {
     yearLine: YEAR_ONELINE[group],
+    scene: sceneLine,
     trap: {
       title: trapInfo.title,
       text: `${trapInfo.text} 특히 ${worst[0].m}월(${worst[0].range})에 이 함정이 크게 열려요.`,
