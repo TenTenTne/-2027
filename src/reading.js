@@ -65,7 +65,7 @@ const BRANCH_KO = ['자', '축', '인', '묘', '진', '사', '오', '미', '신'
 // 월·시간이 다르면 이 줄이 갈린다. 구체적인 일상 장면만 쓰고, 없는 사실을
 // 지어내지 않는다. 의료·법률·투자 조언이 아니다.
 const SCENE_BY_BRANCH = [
-  '밤 11시가 넘어서야 오늘을 되돌아보고, 그때서야 내일 할 일을 적는 장면',
+  '잠들기 전 이불 속에서, 오늘 있었던 일을 처음부터 다시 세어 보는 장면',
   '새벽에 눈이 떠져도 다시 잠들기보다, 조용히 내일 준비를 먼저 챙기는 장면',
   '아침에 일어나자마자 오늘의 제일 큰 일부터 손대는 장면',
   '점심시간에 혼자 밥을 먹으면서, 오전에 나눈 말을 곱씹는 장면',
@@ -73,7 +73,7 @@ const SCENE_BY_BRANCH = [
   '해 질 무렵 카톡 답장을 쓰다가 말고, 보내기 전에 세 번을 다시 읽는 장면',
   '한낮에 약속이 몰려도, 그 사이사이 틈을 내서 혼자 숨을 고르는 장면',
   '저녁을 먹고 설거지를 하면서, 오늘 쓴 돈을 머릿속으로 더해 보는 장면',
-  '퇴근길에 장바구니를 열었다 닫았다 하며, 살까 말까를 세 번 저울질하는 장면',
+  '저녁 7시에 집에 들어와 가방을 내려놓고, 오늘 할 일을 하나씩 지워 보는 장면',
   '밤 9시에 내일 입을 옷을 미리 꺼내 놓고, 알람을 두 개 맞추는 장면',
   '밤 10시에 불을 끄기 전, 내일 아침에 할 말을 머릿속으로 한 번 연습하는 장면',
   '사흘이 지나서야 지난 답장을 떠올리고, 답장을 보낼지 말지 고민하는 장면',
@@ -424,7 +424,9 @@ export function buildReading(chart, opts = {}) {
     const v = relAdj[key];
     if (v > 0) return '붙는 자리가 있어';
     if (v === 0) return '부딪히지도 붙지도 않아';
-    return relTypes.includes('충') ? '부딪히는 자리가 있어' : '부딪히는 자리가 있어';
+    if (relTypes.includes('충')) return '부딪히는 자리가 있어';
+  if (relTypes.includes('파')) return '금이 가는 자리가 있어';
+  return '어긋나는 자리가 있어';
   };
 
   const whyOf = (key) => {
@@ -515,7 +517,7 @@ export function buildReading(chart, opts = {}) {
       echoLabel: '사주가 이 자리에서 하는 쪽',
       echo: `${natRead.hit} ${natRead.cost} ${natTail('contact')}`,
       bridge: bridgeOf('contact'),
-      mix: nearOf('contact') && nat.contact !== contact ? '' : MIX.contact[nat.contact === contact ? 'align' : 'clash']
+      mix: (nat.contact === contact || (nearOf('contact') && nat.contact !== contact)) ? '' : MIX.contact['clash']
         .replace('{nat}', questionOption('contact', nat.contact).label)
         .replace('{pick}', questionOption('contact', contact).label),
       align: nat.contact === contact,
@@ -531,7 +533,7 @@ export function buildReading(chart, opts = {}) {
       echoLabel: '사주의 기본값',
       echo: `${stemEcho.stress} ${natTail('stress')}`,
       bridge: bridgeOf('stress'),
-      mix: nearOf('stress') && nat.stress !== stress ? '' : MIX.stress[nat.stress === stress ? 'align' : 'clash']
+      mix: (nat.stress === stress || (nearOf('stress') && nat.stress !== stress)) ? '' : MIX.stress['clash']
         .replace('{nat}', questionOption('stress', nat.stress).label)
         .replace('{pick}', questionOption('stress', stress).label),
       align: nat.stress === stress,
@@ -547,7 +549,7 @@ export function buildReading(chart, opts = {}) {
       echoLabel: '사주의 기본값',
       echo: `${stemEcho.decide} ${natTail('decide')}`,
       bridge: bridgeOf('decide'),
-      mix: nearOf('decide') && nat.decide !== decide ? '' : MIX.decide[nat.decide === decide ? 'align' : 'clash']
+      mix: (nat.decide === decide || (nearOf('decide') && nat.decide !== decide)) ? '' : MIX.decide['clash']
         .replace('{nat}', questionOption('decide', nat.decide).label)
         .replace('{pick}', questionOption('decide', decide).label),
       align: nat.decide === decide,
@@ -591,7 +593,7 @@ export function buildReading(chart, opts = {}) {
     scene: sceneLine,
     trap: {
       title: trapInfo.title,
-      text: `${trapInfo.text} 특히 ${worst[0].m}월(${worst[0].range})에 이 함정이 크게 열려요.`,
+      text: `${trapInfo.text} 특히 ${worst[0].m}월(${worst[0].range})에는 이 함정에 걸리기 쉬워요.`,
       month: `${worst[0].m}월`,
       lens: TRAP_PSY[stress],
     },
@@ -707,7 +709,7 @@ export function buildReading(chart, opts = {}) {
     manual: `네 영역 중 올해 가장 센 곳은 ‘${strongestName}’, 가장 약한 곳은 ‘${weakestName}’이에요. ${GROUP_Q[group]}`,
     bomb: `자폭은 성격이 나빠서가 아니라 지칠 때마다 같은 순서로 무너져서 생겨요 — 당신은 그 순서가 ‘${bombDefs[bombOrder[0]].k}’에서 시작해요.`,
     cheat: `치트키는 재능이 아니라 조건이에요 — ‘${st.cheat[cheatTop].k}’, 이 치트키가 당신에게 먼저인 것도 조건이 맞아서예요.`,
-    timing: `큰일은 예고 없이 오지 않아요. 당신 사주에서는 ${worst[0].m}월이 그 자리라, 그 달을 기준으로 앞뒤를 봐요.`,
+    timing: `큰일은 예고 없이 오지 않아요. 당신 사주에서는 ${worst[0].m}월이 가장 조심할 달이라, 그 달을 기준으로 앞뒤를 봐요.`,
     closing: `달력에 ${bestM.m}월·${moneyM.m}월·${worstM.m}월 세 달만 표시해 두세요. 결정이 흔들릴 때는 이 한 줄을 꺼내 보세요 — ${stemEssay.care}`,
   };
 
