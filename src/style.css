@@ -638,6 +638,65 @@ ul,ol{margin:0;padding:0;list-style:none}
 .pay-price b{font-family:var(--font-cute);font-weight:400;font-size:28px;color:var(--ink)}
 .pay-price span{font-size:11.5px;color:var(--ink-3)}
 
+/* ── 고민별 무료 티저 ───────────────── */
+.free-teaser{
+  margin-top:10px;border:1px solid var(--coral-line);border-radius:16px;
+  background:linear-gradient(160deg,#FFF7F9 0%,#FFFDF6 100%);padding:12px 13px;
+}
+.ft-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ft-kicker{
+  font-size:10.5px;font-weight:800;color:var(--coral-deep);background:#fff;
+  border:1px solid var(--coral-line);border-radius:999px;padding:2px 8px;
+}
+.ft-score{display:flex;align-items:baseline;gap:2px}
+.ft-score b{font-family:var(--font-cute);font-weight:400;font-size:24px;color:var(--coral-deep);line-height:1}
+.ft-score i{font-style:normal;font-size:10.5px;font-weight:800;color:var(--coral-deep)}
+.ft-title{display:block;font-size:13.8px;letter-spacing:-.02em;line-height:1.5;margin-top:8px}
+.ft-line{font-size:12.4px;color:var(--ink);line-height:1.72;margin-top:5px}
+.ft-why{font-size:11.3px;color:var(--ink-3);line-height:1.6;margin-top:7px;background:#fff;border-radius:10px;padding:7px 9px}
+.trap-lens{margin-top:8px;font-size:11.6px;color:#8A4A54;line-height:1.62;background:#fff;border-radius:10px;padding:7px 9px}
+
+/* ── 고민 맞춤 풀이 (유료 1번) ──────── */
+.ch-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ch-score{display:flex;align-items:baseline;gap:3px;background:var(--coral-soft);border:1px solid var(--coral-line);border-radius:14px;padding:7px 12px}
+.ch-score b{font-family:var(--font-cute);font-weight:400;font-size:28px;line-height:1;color:var(--coral-deep)}
+.ch-score i{font-style:normal;font-size:11px;font-weight:800;color:var(--coral-deep)}
+.ch-score span{margin-left:4px;font-size:10.5px;font-weight:700;color:var(--ink-3)}
+.ch-kw{display:flex;flex-wrap:wrap;gap:5px}
+.ch-headline{font-size:15.5px;font-weight:800;letter-spacing:-.03em;line-height:1.48;margin-top:12px}
+.ch-q{font-size:11.8px;color:var(--ink-3);line-height:1.55;margin-top:3px}
+.ch-step{margin-top:10px;background:var(--bg-soft);border-radius:12px;padding:9px 11px}
+.ch-step>b{font-size:11px;font-weight:800;color:var(--ink-2)}
+
+/* ── 자폭 버튼 · 치트키 고민 연동 ───── */
+.bomb-order{
+  margin:-4px 0 10px;padding:8px 11px;border-radius:11px;font-size:11.5px;font-weight:700;
+  color:var(--coral-deep);background:var(--coral-soft);line-height:1.5;
+}
+.bomb.is-rel{box-shadow:0 0 0 2px rgba(255,107,139,.14)}
+.bomb-rel{
+  display:inline-block;margin-left:5px;font-size:9.8px;font-weight:800;color:#fff;
+  background:var(--coral);border-radius:999px;padding:2px 7px;vertical-align:1px;
+}
+.bomb-lens{margin-top:6px;font-size:11.6px;color:#7A4A50;line-height:1.62;background:#FFF1F4;border-radius:10px;padding:7px 9px}
+.bomb-lens b{color:var(--coral-deep);margin-right:4px;font-size:10.8px}
+.cheat-hint{
+  margin:-2px 0 10px;padding:8px 11px;border-radius:11px;font-size:11.5px;font-weight:700;
+  color:#3F9C77;background:#fff;border:1px solid var(--mint-line);line-height:1.55;
+}
+.cheat.is-rel{box-shadow:0 0 0 2px rgba(95,196,155,.28)}
+.cheat-rel{display:inline-block;font-size:9.8px;font-weight:800;color:#fff;background:var(--mint);border-radius:999px;padding:2px 7px}
+
+/* ── 타이밍 고민 연동 ─────────────── */
+.tl-concern-box{margin:10px 0 4px;padding:11px 12px;border-radius:14px;background:#FFFBF4;border:1px solid var(--butter-line)}
+.tl-concern-box>b{font-size:12px;font-weight:800;color:#8A7128}
+.tl-concern-box>p{font-size:11.8px;color:var(--ink-2);line-height:1.65;margin-top:4px}
+.tl-concern-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.tlc{font-size:10.8px;font-weight:800;border-radius:999px;padding:3px 9px}
+.tlc.bad{background:var(--coral-soft);color:var(--coral-deep)}
+.tlc.good{background:var(--mint-soft);color:#3F9C77}
+.tl-concern{margin-top:6px;padding:6px 9px;border-radius:10px;background:rgba(255,255,255,.72);font-size:11.3px;color:var(--ink-2);line-height:1.55}
+
 /* ── 토스트 ───────────────────────────── */
 .toast{
   position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);

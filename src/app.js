@@ -320,9 +320,10 @@ function renderMask(r) {
   </section>`;
 }
 
-/* ── 무료 맛보기 — 2027년 한 줄 예고 + 함정 ─── */
+/* ── 무료 맛보기 — 2027년 한 줄 예고 + 함정 + 고민별 티저 ─── */
 function renderPreview(r) {
   const f = r.free;
+  const t = f.teaser;
   const preview = shareCopy(r);
   return `
   <section class="card preview-card" id="free">
@@ -333,11 +334,21 @@ function renderPreview(r) {
       <div class="trap-head">${head(2, 'sm')}<b>올해 가장 조심해야 할 함정 1가지</b></div>
       <p class="trap-title">${f.trap.title}</p>
       <p class="trap-text">${f.trap.text}</p>
+      <p class="trap-lens">${f.trap.lens}</p>
     </div>
     <div class="free-concern">
       <span class="fc-k">내 고민 · ${f.concern.emoji} ${f.concern.label}</span>
       <div class="pick-row" id="freeConcernPick" role="group" aria-label="고민 분야 바꾸기">${concernChips(r.concern.key)}</div>
-      <p>고민을 바꾸면 아래 풀이와 달이 그 자리에서 다시 풀려요. ${f.tip}</p>
+      <div class="free-teaser" id="freeTeaser">
+        <div class="ft-top">
+          <span class="ft-kicker">${t.kicker}</span>
+          <span class="ft-score"><b>${t.score}</b><i>점</i></span>
+        </div>
+        <b class="ft-title">${t.title}</b>
+        <p class="ft-line">${t.line}</p>
+        <p class="ft-why">${t.why}</p>
+      </div>
+      <p>고민을 바꾸면 위 티저와 아래 풀이·달이 그 자리에서 다시 풀려요.</p>
     </div>
     <div class="share-cta">
       <p class="sc-k">💌 친구한테 보내서 "너는 뭐 나와?" 받아내기</p>
@@ -348,39 +359,74 @@ function renderPreview(r) {
   </section>`;
 }
 
-/* ── ① 자폭 버튼 3 ────────────────────────── */
+/* ── ① 내 고민 맞춤 풀이 (유료 1번 자리) ───── */
+function renderConcern(r) {
+  const c = r.concern;
+  return `
+  <section class="card concern-card" id="sel1">
+    ${secHead('coral', 'target', '내 고민 맞춤 풀이', '잠금 해제하면 제일 먼저 보이는 자리예요', '1')}
+    <div class="ch-top">
+      <div class="ch-score"><b>${c.score}</b><i>점</i><span>${c.emoji} ${c.short} 점수</span></div>
+      <div class="ch-kw">${c.kw.map(k => `<span class="chip">${k}</span>`).join('')}</div>
+    </div>
+    <p class="ch-headline">${c.headline}</p>
+    <p class="ch-q">${c.q}</p>
+    <p class="cb-why">${c.why}</p>
+    <p class="cb-take">${c.take}</p>
+    <div class="ch-step">
+      <b>실천 3단계</b>
+      <ol class="cb-plan">${c.plan.map(v => `<li>${v}</li>`).join('')}</ol>
+    </div>
+    <div class="timing-inline">
+      <div class="ti-row best"><b>움직일 달</b><span>${c.timing.best.map(m => `${m.m}월`).join(' · ')}</span></div>
+      <div class="ti-row worst"><b>피할 달</b><span>${c.timing.worst.map(m => `${m.m}월`).join(' · ')}</span></div>
+    </div>
+    <p class="tiny">${c.timing.summary}</p>
+    <div class="doavoid">
+      <div class="do"><b>챙길 것</b><div class="da-list">${c.do.map(v => `<span>${v}</span>`).join('')}</div></div>
+      <div class="dont"><b>피할 것</b><div class="da-list">${c.avoid.map(v => `<span>${v}</span>`).join('')}</div></div>
+    </div>
+    <p class="tiny">${c.next}</p>
+  </section>`;
+}
+
+/* ── ② 자폭 버튼 3 ──────────────────────── */
 function renderBombs(r) {
-  const items = r.sabotage.map((x, i) => `
-    <article class="bomb">
-      <div class="bomb-no">${i + 1}</div>
+  const items = r.bombs.map(x => `
+    <article class="bomb${x.rel ? ' is-rel' : ''}">
+      <div class="bomb-no">${x.no}</div>
       <div class="bomb-body">
-        <span class="bomb-k">${x.k}</span>
+        <span class="bomb-k">${x.k}</span>${x.rel ? '<span class="bomb-rel">지금 고민 직결</span>' : ''}
         <h4>${x.h}</h4>
         <p>${x.t}</p>
+        ${x.lens ? `<p class="bomb-lens"><b>${r.concern.emoji} ${r.concern.short} 기준</b> ${x.lens}</p>` : ''}
         ${x.fix ? `<p class="bomb-fix"><b>막는 법</b> ${x.fix}</p>` : ''}
       </div>
     </article>`).join('');
   return `
-  <section class="card mark-card" id="sel1">
-    ${secHead('coral', 'flame', '내 인생 자폭 버튼 3가지', '누르면 반드시 터지는, 내가 반복하는 버릇이에요', '1')}
+  <section class="card mark-card" id="sel2">
+    ${secHead('coral', 'flame', '내 인생 자폭 버튼 3가지', '누르면 반드시 터지는, 내가 반복하는 버릇이에요', '2')}
     <p class="sec-lead-line">좋은 말은 안 해요. 이 세 개만 안 눌러도 인생이 두 배 편해져요.</p>
     <p class="sec-intro">${r.intro.bomb}</p>
+    <p class="bomb-order">${r.concern.emoji} ${r.concern.label} 기준으로 직결되는 버튼을 맨 위로 올렸어요.</p>
     <div class="bomb-list">${items}</div>
   </section>`;
 }
 
-/* ── ② 인생 치트키 3 ─────────────────────── */
+/* ── ③ 인생 치트키 3 ─────────────────────── */
 function renderCheats(r) {
   const items = r.cheat.map((x, i) => `
-    <article class="cheat">
+    <article class="cheat${i === r.cheatTop ? ' is-rel' : ''}">
       <div class="cheat-top"><span class="cheat-k">${x.k}</span><span class="cheat-no">0${i + 1}</span></div>
+      ${i === r.cheatTop ? `<span class="cheat-rel">${r.concern.emoji} ${r.concern.short} 고민엔 이 치트키부터</span>` : ''}
       <h4>${x.h}</h4>
       <p>${x.t}</p>
     </article>`).join('');
   return `
-  <section class="card cheat-card" id="sel2">
-    ${secHead('mint', 'sparkle', '내 인생 치트키 3가지', '이 조건만 맞으면 남들보다 두 배 치고 나가요', '2')}
+  <section class="card cheat-card" id="sel3">
+    ${secHead('mint', 'sparkle', '내 인생 치트키 3가지', '이 조건만 맞으면 남들보다 두 배 치고 나가요', '3')}
     <p class="sec-intro">${r.intro.cheat}</p>
+    <p class="cheat-hint">${r.concern.emoji} ${r.concern.short} 기준 — ${r.cheatHint}</p>
     <div class="cheat-grid">${items}</div>
     <div class="manual">
       ${r.manual.map(m => `<div class="manual-row"><b>${m.k}</b><span>${m.t}</span></div>`).join('')}
@@ -391,9 +437,9 @@ function renderCheats(r) {
   </section>`;
 }
 
-/* ── ③ 2027년 화학반응 + 내 고민 맞춤 ────────── */
+/* ── ④ 2027년 화학반응 ──────────────────── */
 function renderChem(r) {
-  const c = r.concern, x = r.chem;
+  const x = r.chem;
   const scores = r.domains.map(d => `
     <div class="score-item">
       <span class="si-ico">${ico(d.icon, 15)}</span>
@@ -403,8 +449,8 @@ function renderChem(r) {
       <span class="si-line"><b>${d.line}</b> ${d.tip}</span>
     </div>`).join('');
   return `
-  <section class="card chem-card" id="sel3">
-    ${secHead('sky', 'target', '2027년 화학반응', '당신이라는 사람 × 2027년의 장면', '3')}
+  <section class="card chem-card" id="sel4">
+    ${secHead('sky', 'target', '2027년 화학반응', '당신이라는 사람 × 2027년의 장면', '4')}
     <div class="road">
       <span class="road-name">2027년은 · ${x.roadName}</span>
       <p>${x.road}</p>
@@ -423,30 +469,11 @@ function renderChem(r) {
       </div>
     </div>
     <div class="score-strip">${scores}</div>
-
-    <div class="concern-block">
-      <div class="cb-head">
-        <h4>그래서 내 고민은?</h4>
-        <span>${c.q}</span>
-      </div>
-      <div class="concern-current"><span class="cc-e">${c.emoji}</span><b>${c.label}</b><i>위쪽 ‘내 고민’에서 바꾸면 이 풀이가 바로 바뀌어요</i></div>
-      <p class="cb-why">${c.why}</p>
-      <p class="cb-take">${c.take}</p>
-      <ol class="cb-plan">${c.plan.map(v => `<li>${v}</li>`).join('')}</ol>
-      <div class="timing-inline">
-        <div class="ti-row best"><b>움직일 달</b><span>${c.timing.best.map(m => `${m.m}월`).join(' · ')}</span></div>
-        <div class="ti-row worst"><b>피할 달</b><span>${c.timing.worst.map(m => `${m.m}월`).join(' · ')}</span></div>
-      </div>
-      <p class="tiny">${c.timing.summary}</p>
-      <div class="doavoid">
-        <div class="do"><b>챙길 것</b><div class="da-list">${c.do.map(v => `<span>${v}</span>`).join('')}</div></div>
-        <div class="dont"><b>피할 것</b><div class="da-list">${c.avoid.map(v => `<span>${v}</span>`).join('')}</div></div>
-      </div>
-    </div>
+    <p class="tiny">네 영역 점수는 고민과 상관없이 같은 값이에요. 고민에 맞춘 풀이·달·자폭 버튼은 위 ①부터 ③에 모았습니다.</p>
   </section>`;
 }
 
-/* ── ④ 사고 구간 · 풀악셀 구간 ─────────────── */
+/* ── ⑤ 사고 구간 · 풀악셀 구간 ─────────────── */
 function renderTiming(r) {
   const card = (m, kind) => `
     <article class="tl-card ${kind}">
@@ -454,12 +481,23 @@ function renderTiming(r) {
       <div class="tl-stars">${starsOf(m.stars)}</div>
       <b class="tl-tag">${m.tag}</b>
       <p>${m.line}</p>
+      ${m.why ? `<p class="tl-concern">${m.why}</p>` : ''}
     </article>`;
+  const c = r.concern;
   return `
-  <section class="card timing-card" id="sel4">
-    ${secHead('coral', 'calendar', '2027년 소나기 오는 달 vs 햇살 좋은 달', '우산 챙길 달 2곳, 소풍 가는 달 2곳', '4')}
+  <section class="card timing-card" id="sel5">
+    ${secHead('coral', 'calendar', '2027년 소나기 오는 달 vs 햇살 좋은 달', '우산 챙길 달 2곳, 소풍 가는 달 2곳', '5')}
     <p class="sec-lead-line">${r.timing.line}</p>
     <p class="sec-intro">${r.intro.timing}</p>
+    <div class="tl-concern-box">
+      <b>지금 고민 기준으로 다시 줄 세우면</b>
+      <p>${r.timing.concernLine}</p>
+      <div class="tl-concern-chips">
+        <span class="tlc bad">피할 달 ${r.timing.concernWorst.map(m => `${m.m}월`).join('·')}</span>
+        <span class="tlc good">움직일 달 ${r.timing.concernBest.map(m => `${m.m}월`).join('·')}</span>
+      </div>
+      <p class="tiny">${c.timing.note.best.act}</p>
+    </div>
     <h4 class="tl-h bad">☔ 소나기 오는 달</h4>
     <p class="tl-note bad">${r.timing.worstNote}</p>
     <div class="tl-col">${r.timing.worst.map(m => card(m, 'bad')).join('')}</div>
@@ -499,8 +537,8 @@ function renderMonths(r) {
       ${m.extra ? `<p class="mrow-extra">${m.extra}</p>` : ''}
     </li>`).join('');
   return `
-  <section class="card months-card" id="sel5">
-    ${secHead('honey', 'leaf', '2027년 열두 달 흐름', '달마다 날씨를 보듯 훑어보고, 세 달만 표시해 두세요', '5')}
+  <section class="card months-card" id="sel6">
+    ${secHead('honey', 'leaf', '2027년 열두 달 흐름', '달마다 날씨를 보듯 훑어보고, 세 달만 표시해 두세요', '6')}
     <ul class="mlist">${rows}</ul>
     <p class="tiny">별이 많을수록 흐름이 환한 달이에요. 별 2개 이하인 달은 큰 결정을 미루세요.</p>
   </section>`;
@@ -509,8 +547,8 @@ function renderMonths(r) {
 /* ── ⑥ 만세력 원국표 ──────────────────────── */
 function renderWongukCard(r) {
   return `
-  <section class="card wonguk-card" id="sel6">
-    ${secHead('sky', 'book', '만세력 원국표', '한자 여덟 글자가 궁금할 때만 열어 보세요', '6')}
+  <section class="card wonguk-card" id="sel7">
+    ${secHead('sky', 'book', '만세력 원국표', '한자 여덟 글자가 궁금할 때만 열어 보세요', '7')}
     <p class="tiny">풀이에는 어려운 말을 하나도 안 썼어요. 여기 안에서만 옛 용어를 그대로 보여 드려요.</p>
     ${renderWonguk(r)}
   </section>`;
@@ -530,7 +568,7 @@ function saveBar(id) {
 
 function renderShare(r) {
   return `
-  <section class="card share-card" id="sel7">
+  <section class="card share-card" id="sel8">
     ${secHead('mint', 'gift', '간직하고 나누기', '카드로 저장하거나 PDF로 인쇄해 두세요')}
     ${saveBar('saveBarBottom')}
     <p class="closing">${r.intro.closing}</p>
@@ -545,6 +583,7 @@ let last = null;
 function renderResult(chart, r, opts = {}) {
   const scroll = opts.scroll ?? 'smooth';
   const paid = `
+    ${renderConcern(r)}
     ${renderBombs(r)}
     ${renderCheats(r)}
     ${renderChem(r)}
@@ -568,9 +607,9 @@ function renderResult(chart, r, opts = {}) {
         <b class="pw-title">방금 찔렸죠? 붕어빵 1개 값 990원</b>
         <p class="pw-desc">올해 돈 새는 달·인간관계 손절 버튼까지 미리 막아두세요.</p>
         <ul class="pw-list">
+          <li>${r.concern.emoji} 내 고민 맞춤 풀이 — 점수·실천 3단계·움직일/피할 달</li>
           <li>내 인생 자폭 버튼 3가지 · 치트키 3가지</li>
-          <li>2027년 화학반응 + ${r.concern.emoji} ${r.concern.label} 맞춤 풀이</li>
-          <li>소나기 오는 달 2곳 · 햇살 좋은 달 2곳</li>
+          <li>2027년 화학반응 · 소나기 오는 달 · 햇살 좋은 달</li>
           <li>열두 달 흐름 · 만세력 원국표</li>
         </ul>
         <button class="btn-primary" id="btnUnlock" type="button">지금 990원으로 막아두기</button>

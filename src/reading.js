@@ -61,6 +61,123 @@ const GROUP_ADJ = {
   인성: { money: -2, work: 3, people: 4, health: 1 },
 };
 
+// ── 고민별 무료 티저 — 고민 칩을 누르면 무료 영역에서도 이 세 줄이 통째로 바뀐다 ──
+const TEASER_KICKER = {
+  money: '먼저 통장부터',
+  work: '먼저 자리부터',
+  love: '먼저 사람부터',
+  health: '먼저 몸부터',
+};
+const TEASER_WHY = {
+  money: '잠금 안에서 새는 돈 세 곳과 돈이 붙는 달 두 곳을 순서대로 짚어요.',
+  work: '잠금 안에서 자리가 흔들리는 달과 내 이름을 걸 자리를 순서대로 짚어요.',
+  love: '잠금 안에서 마음이 붙는 달과 선을 그어야 할 자리를 짚어요.',
+  health: '잠금 안에서 몸이 먼저 지치는 달과 회복되는 달을 짚어요.',
+};
+
+// ── 고민별 함정 렌즈 — 기본 함정에 고민 기준 한 줄을 덧붙인다 ──
+const TRAP_LENS = {
+  money: m => `돈으로 보면 이 함정이 그대로 ‘새는 돈’이에요. ${m}월에 큰 결제·보증·동업 이야기가 나오면 하루만 미루세요.`,
+  work: m => `일로 보면 이 함정이 ‘자리를 잃는 지점’이에요. ${m}월엔 말로 승부하지 말고 결과로 남기세요.`,
+  love: m => `인연으로 보면 이 함정이 ‘관계가 끊기는 지점’이에요. ${m}월엔 서운한 말을 그날 안에 꺼내세요.`,
+  health: m => `건강으로 보면 이 함정이 ‘몸이 먼저 멈추는 지점’이에요. ${m}월엔 일정을 하나 줄이고 잠을 먼저 챙기세요.`,
+};
+
+// ── 자폭 버튼을 고민에 맞춰 다시 줄 세우기 ──
+// 0 = 돈이 샐 때 · 1 = 일이 엎어질 때 · 2 = 사람이 끊길 때 (열 가지 기질 모두 같은 세 자리)
+const BOMB_ORDER = {
+  money: [0, 1, 2],
+  work: [1, 0, 2],
+  love: [2, 0, 1],
+  health: [1, 2, 0],
+};
+const BOMB_REL = { money: [0], work: [1], love: [2], health: [1] };
+const BOMB_LENS = {
+  money: {
+    0: '돈 고민이면 이게 첫 번째 버튼이에요. 이번 달 카드값·정기결제부터 눈으로 확인하세요.',
+    1: '돈은 일에서도 새요. “내가 하면 되지”로 떠안은 일이 다음 달 청구서로 옵니다.',
+    2: '사람에게 쓰는 돈이 여기서 정해져요. “이번만”이 두 번 반복되면 그건 고정지출이에요.',
+  },
+  work: {
+    0: '일 고민이면 돈이 새는 순간이 곧 신뢰가 깎이는 순간이에요. 결재 전에 한 번만 물어보세요.',
+    1: '일 고민의 핵심 버튼이에요. 혼자 다 떠안는 순간 자리는 안 올라가요.',
+    2: '일에서 사람이 끊기면 다음 기회도 같이 끊겨요. 문 닫기 전에 한 번은 말하세요.',
+  },
+  love: {
+    0: '인연 고민이면 돈 이야기가 관계를 먼저 상하게 해요. 같이 쓰는 돈은 말로 정하고 시작하세요.',
+    1: '인연 고민이면 일이 바쁠수록 관계가 뒤로 밀려요. 바쁜 주에도 짧은 연락 하나는 남기세요.',
+    2: '인연 고민의 핵심 버튼이에요. 말없이 문을 닫으면 상대는 이유를 몰라요.',
+  },
+  health: {
+    0: '건강 고민이면 돈 걱정이 잠을 먼저 가져가요. 밤에 결제 앱은 닫고 아침에 보세요.',
+    1: '건강 고민의 핵심 버튼이에요. 몸이 보내는 신호를 “이번만”으로 넘기지 마세요.',
+    2: '마음 건강은 관계에서 먼저 지쳐요. 참는 대신 그날 짧게 말하세요.',
+  },
+};
+
+// ── 치트키를 고민에 맞춰 읽기 ──
+const CHEAT_HINT = {
+  money: '치트키를 ‘수입이 남는 조건’으로만 골라 쓰세요. 오늘 바로 쓸 수 있는 하나면 충분해요.',
+  work: '치트키를 ‘내가 앞에 나설 때 값이 붙는 조건’부터 쓰세요. 나머지는 그다음이에요.',
+  love: '치트키를 ‘사람이 내 곁에 남는 조건’부터 쓰세요. 관계는 그 위에 쌓입니다.',
+  health: '치트키를 ‘매일 반복해도 안 지치는 조건’부터 쓰세요. 몸이 버텨야 나머지가 됩니다.',
+};
+const CHEAT_KW = {
+  money: ['돈', '수입', '값', '결제', '통장', '자산', '적립', '실속'],
+  work: ['일', '자리', '경력', '판', '무대', '실력', '약속', '신뢰', '집중', '판단', '기획'],
+  love: ['사람', '관계', '인연', '연결', '소개', '부드러', '솔직', '품'],
+  health: ['루틴', '잠', '쉬', '회복', '반복', '충전', '체력', '몸'],
+};
+const CHEAT_DEFAULT = { money: 0, work: 0, love: 2, health: 1 };
+
+// ── 달마다 ‘고민 기준’ 한 줄 — [좋고 나쁨, 문장] ──
+const MONTH_LENS = {
+  money: (sip, rels) => {
+    if (rels.includes('충')) return ['bad', '계약이 틀어지기 쉬운 기운'];
+    if (sip === '정재' || sip === '편재') return ['good', '돈이 직접 들어오는 기운'];
+    if (sip === '겁재' || sip === '비견') return ['bad', '지출이 같이 커지는 기운'];
+    if (sip === '식신' || sip === '상관') return ['good', '만들어 둔 것이 값이 되는 기운'];
+    if (sip === '정관' || sip === '편관') return ['flat', '책임과 지출이 함께 오는 기운'];
+    return ['flat', '준비가 돈으로 바뀌는 기운'];
+  },
+  work: (sip, rels) => {
+    if (rels.includes('충')) return ['bad', '자리가 흔들리기 쉬운 기운'];
+    if (sip === '정관' || sip === '편관') return ['good', '평가와 책임이 걸리는 기운'];
+    if (sip === '식신' || sip === '상관') return ['good', '솜씨가 밖으로 드러나는 기운'];
+    if (sip === '정인' || sip === '편인') return ['good', '배움과 문서가 붙는 기운'];
+    if (sip === '정재' || sip === '편재') return ['good', '성과가 숫자로 남는 기운'];
+    return ['bad', '경쟁이 붙는 기운'];
+  },
+  love: (sip, rels) => {
+    if (rels.includes('육합') || rels.includes('삼합')) return ['good', '사람이 붙는 기운'];
+    if (rels.includes('충')) return ['bad', '부딪히기 쉬운 기운'];
+    if (rels.includes('해') || rels.includes('파')) return ['bad', '말이 얽히기 쉬운 기운'];
+    if (sip === '식신' || sip === '상관') return ['good', '표현이 통해 마음이 오가는 기운'];
+    if (sip === '정관' || sip === '편관') return ['flat', '예의와 기준이 중요해지는 기운'];
+    if (sip === '정재' || sip === '편재') return ['good', '만남이 늘어나는 기운'];
+    return ['flat', '서로의 선이 부딪히는 기운'];
+  },
+  health: (sip, rels) => {
+    if (rels.includes('충')) return ['bad', '몸이 흔들리기 쉬운 기운'];
+    if (sip === '정인' || sip === '편인') return ['good', '몸을 채우는 기운'];
+    if (sip === '정관' || sip === '편관') return ['bad', '긴장이 몸에 쌓이는 기운'];
+    if (sip === '식신' || sip === '상관') return ['flat', '먹고 쓰는 기운'];
+    if (sip === '정재' || sip === '편재') return ['flat', '바쁘게 돌아다니는 기운'];
+    return ['bad', '과로가 붙는 기운'];
+  },
+};
+
+function cheatPick(cheat, concern) {
+  let pick = CHEAT_DEFAULT[concern] ?? 0;
+  let bestScore = 0;
+  cheat.forEach((x, i) => {
+    const t = `${x.k} ${x.h} ${x.t}`;
+    const s = CHEAT_KW[concern].reduce((a, word) => a + (t.split(word).length - 1), 0);
+    if (s > bestScore) { bestScore = s; pick = i; }
+  });
+  return pick;
+}
+
 const ELEM_NAME = ['나무', '불', '흙', '쇠', '물'];
 const ELEM_MEAN = ['시작하고 뻗어 나가는', '드러내고 데우는', '품고 중심을 잡는', '자르고 정리하는', '흐르고 스며드는'];
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -127,7 +244,8 @@ function concernDelta(sip, monthRels, concern, gmHit) {
   } else {
     if (sip === '정인' || sip === '편인') d += 0.9;
     if (sip === '식신') d += 0.4;
-    if (sip === '편관') d -= 0.8;
+    if (sip === '정관' || sip === '편관') d -= 0.8;
+    if (sip === '겁재') d -= 0.4;
     if (has('충')) d -= 1.2;
     if (gmHit) d -= 0.3;
   }
@@ -244,6 +362,25 @@ export function buildReading(chart, opts = {}) {
   const cBest = byConcern.slice(0, 2).sort((a, b) => a.order - b.order);
   const cWorst = [...byConcern].reverse().filter(m => !cBest.includes(m)).slice(0, 2).sort((a, b) => a.order - b.order);
 
+  // 고민 기준으로 달마다 한 줄 — 타이밍 카드가 고민에 맞춰 다르게 읽히게
+  const cBestSet = new Set(cBest.map(m => m.order));
+  const cWorstSet = new Set(cWorst.map(m => m.order));
+  const dkey = concernKey === 'love' ? 'people' : concernKey;
+  for (const m of months) {
+    const [tone, lens] = MONTH_LENS[concernKey](m._sip, m.rels);
+    const inBest = cBestSet.has(m.order), inWorst = cWorstSet.has(m.order);
+    m.lense = lens;
+    m.tone = tone;
+    if (inBest && tone !== 'bad') m.verdict = '공략 달';
+    else if (inBest) m.verdict = '공략 후보';
+    else if (inWorst && tone !== 'good') m.verdict = '조심 달';
+    else if (inWorst) m.verdict = '조심 후보';
+    else if (tone === 'good') m.verdict = '한 걸음 달';
+    else if (tone === 'bad') m.verdict = '숨 고르는 달';
+    else m.verdict = '지나가는 달';
+    m.why = `${concernInfo.emoji} ${concernInfo.short} 기준 ${m.verdict} — ${m.lense}`;
+  }
+
   // ── 점수 ────────────────────────────────────
   const avgStars = months.reduce((a, m) => a + m.stars, 0) / 12;
   const scoreOf = (key, extra = 0) => clamp(Math.round(56 + avgStars * 4 + GROUP_ADJ[group][key] + relAdj[key] + extra), 45, 96);
@@ -305,6 +442,15 @@ export function buildReading(chart, opts = {}) {
       title: trap.title,
       text: `${trap.text} 특히 ${worst[0].m}월(${worst[0].range})에 이 함정이 크게 열려요.`,
       month: `${worst[0].m}월`,
+      lens: TRAP_LENS[concernKey](worst[0].m),
+    },
+    // 고민 칩을 누를 때마다 통째로 바뀌는 무료 티저 — 제목·한 줄 진단·맛보기 이유
+    teaser: {
+      kicker: TEASER_KICKER[concernKey],
+      title: `${concernInfo.emoji} ${concernInfo.label} — ${DOMAIN_LINE[group][dkey]}.`,
+      score: domScores[dkey],
+      line: firstSentence(CONCERN_TAKE[group][concernKey]),
+      why: TEASER_WHY[concernKey],
     },
     concern: concernInfo,
     tip: '잠금 안에서는 당신이 어디서 새는지, 어디서 두 배로 나가는지를 순서대로 짚어요.',
@@ -315,10 +461,11 @@ export function buildReading(chart, opts = {}) {
     key: concernKey,
     emoji: concernInfo.emoji,
     label: concernInfo.label,
+    short: concernInfo.short,
     q: concernInfo.q,
-    score: domScores[concernKey === 'love' ? 'people' : concernKey],
-    kw: [GROUP_WORD[group][concernKey === 'love' ? 'people' : concernKey], ...(DOMAIN_KW[concernKey === 'love' ? 'people' : concernKey] || [])].slice(0, 3),
-    headline: `${concernInfo.emoji} ${concernInfo.label} — ${DOMAIN_LINE[group][concernKey === 'love' ? 'people' : concernKey]}.`,
+    score: domScores[dkey],
+    kw: [GROUP_WORD[group][dkey], ...(DOMAIN_KW[dkey] || [])].slice(0, 3),
+    headline: `${concernInfo.emoji} ${concernInfo.label} — ${DOMAIN_LINE[group][dkey]}.`,
     take: CONCERN_TAKE[group][concernKey],
     why: chart.strong
       ? `기운이 넉넉한 편이라 ${concernInfo.label} 문제도 ‘내가 하면 되지’로 밀어붙이다가, 한 번에 크게 새는 쪽이에요.`
@@ -326,6 +473,7 @@ export function buildReading(chart, opts = {}) {
     do: CONCERN_DO[concernKey].do,
     avoid: CONCERN_DO[concernKey].avoid,
     plan: CONCERN_PLAN[concernKey],
+    next: `아래 ② 자폭 버튼과 ③ 치트키에도 ${concernInfo.emoji} ${concernInfo.short} 기준 표시를 붙여 뒀어요. 위쪽 ‘내 고민’ 칩을 바꾸면 ①~⑤가 한 번에 다시 풀립니다.`,
     timing: {
       best: cBest,
       worst: cWorst,
@@ -335,6 +483,16 @@ export function buildReading(chart, opts = {}) {
     },
   };
 
+  // ── 자폭 버튼·치트키를 고민에 맞춰 다시 읽기 ─────
+  const bombOrder = BOMB_ORDER[concernKey] || [0, 1, 2];
+  const bombs = bombOrder.map((idx, pos) => ({
+    ...sabotage[idx],
+    no: pos + 1,
+    rel: (BOMB_REL[concernKey] || []).includes(idx),
+    lens: (BOMB_LENS[concernKey] || {})[idx] || '',
+  }));
+  const cheatTop = cheatPick(cheat, concernKey);
+
   // ── ② 피할 달 · 기회 달 (전체 흐름) ─────────────
   const timing = {
     best: best.map(monthCard),
@@ -342,6 +500,9 @@ export function buildReading(chart, opts = {}) {
     bestNote: `${TIMING_NOTE[concernKey].best.label}이에요. ${TIMING_NOTE[concernKey].best.act}`,
     worstNote: `${TIMING_NOTE[concernKey].worst.label}이에요. ${TIMING_NOTE[concernKey].worst.act}`,
     line: `${worst.map(m => `${m.m}월`).join('·')}은 피하고, ${best.map(m => `${m.m}월`).join('·')}에 움직이세요.`,
+    concernLine: `${concernInfo.emoji} ${concernInfo.label} 기준으로 다시 줄 세우면 ${TIMING_NOTE[concernKey].worst.label}은 ${cWorst.map(m => `${m.m}월`).join('·')}, ${TIMING_NOTE[concernKey].best.label}은 ${cBest.map(m => `${m.m}월`).join('·')}이에요.`,
+    concernBest: cBest.map(monthCard),
+    concernWorst: cWorst.map(monthCard),
   };
 
   // ── ③ 2027년 화학반응 — 나라는 사람 × 올해의 장면 ────────
@@ -429,7 +590,7 @@ export function buildReading(chart, opts = {}) {
   const sipLegend = Object.entries(SIPSEONG).map(([name, v]) => ({ name, hanja: v.hanja, plain: v.plain, def: v.def }));
 
   return {
-    hero, free, identity, mask, sabotage, cheat, chem, manual, intro, concern, timing, year, domains, months, prescription,
+    hero, free, identity, mask, sabotage, bombs, cheat, cheatTop, cheatHint: CHEAT_HINT[concernKey], chem, manual, intro, concern, timing, year, domains, months, prescription,
     hanja, chart, unsungNote, sipLegend,
     elements: [0, 1, 2, 3, 4].map(el => ({
       el, ko: ELEMENTS_KO[el], plain: ELEM_PLAIN[el],
@@ -440,7 +601,10 @@ export function buildReading(chart, opts = {}) {
 }
 
 function monthCard(m) {
-  return { m: m.m, range: m.range, stars: m.stars, weather: m.weather, tag: m.tag, line: m.line, act: m.act };
+  return {
+    m: m.m, range: m.range, stars: m.stars, weather: m.weather, tag: m.tag, line: m.line, act: m.act,
+    verdict: m.verdict, lense: m.lense, why: m.why,
+  };
 }
 
 const ANIMAL_LOCAL = ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'];

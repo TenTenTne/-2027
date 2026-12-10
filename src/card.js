@@ -232,7 +232,7 @@ export async function renderCard(reading, chart, url) {
   ctx.fillStyle = '#FFF9F4'; rr(ctx, DX, y, DW, cH, 24); ctx.fill();
   ctx.strokeStyle = C.coralLine; ctx.lineWidth = 1.8; ctx.stroke();
   ctx.fillStyle = C.coralDeep; ctx.font = `700 19px ${F}`;
-  ctx.fillText(`내 고민 · ${reading.concern.emoji} ${reading.concern.label}`, DX + 28, y + 38);
+  ctx.fillText(`내 고민 · ${reading.concern.emoji} ${reading.concern.label} · ${reading.concern.score}점`, DX + 28, y + 38);
   ctx.fillStyle = C.ink; ctx.font = `400 24px ${T}`;
   const cLines = textLines(ctx, reading.concern.take, DX + 28, y + 78, DW - 56, 34, 3);
   const chipY = y + 78 + cLines * 34 + 6;
@@ -248,9 +248,9 @@ export async function renderCard(reading, chart, url) {
   chip(DX + 28 + (DW - 72) / 2 + 12, '✓ 움직일 달', reading.concern.timing.best.map(m => `${m.m}월`).join('·'), false, (DW - 72) / 2);
   y += cH + 26;
 
-  // 소나기 달 · 햇살 달
+  // 소나기 달 · 햇살 달 — 고른 고민 기준으로 다시 줄 세운 달
   ctx.fillStyle = C.ink2; ctx.font = `700 20px ${F}`;
-  ctx.fillText('2027년 소나기 오는 달 · 햇살 좋은 달', DX, y);
+  ctx.fillText(`2027년 ${reading.concern.emoji} ${reading.concern.short} 기준 — 피할 달 · 움직일 달`, DX, y);
   y += 20;
   const colH = 152;
   const col = (x, title, items, bad, w) => {
@@ -271,8 +271,8 @@ export async function renderCard(reading, chart, url) {
     });
   };
   const cw = (DW - 16) / 2;
-  col(DX, '☔ 소나기 달', reading.timing.worst, true, cw);
-  col(DX + cw + 16, '🌞 햇살 달', reading.timing.best, false, cw);
+  col(DX, '☔ 피할 달', reading.concern.timing.worst, true, cw);
+  col(DX + cw + 16, '🌞 움직일 달', reading.concern.timing.best, false, cw);
   y += colH + 30;
 
   // 점수 한 줄
