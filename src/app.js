@@ -123,7 +123,10 @@ function fillSelect(sel, from, to, fmt = v => v, selected) {
 function initForm() {
   fillSelect($('#fYear'), 1900, 2026, v => `${v}년`, 1999);
   fillSelect($('#fMonth'), 1, 12, v => `${v}월`, 3);
-  fillSelect($('#fHour'), 0, HOUR_OPTIONS.length, i => (i === HOUR_OPTIONS.length ? '시간 모름' : HOUR_OPTIONS[i].label), HOUR_OPTIONS.length);
+  const plainHour = i => (i === HOUR_OPTIONS.length
+    ? '시간 모름'
+    : HOUR_OPTIONS[i].label.replace(/[\u4e00-\u9fff\u3400-\u4dbf]/g, '').replace(/\s{2,}/g, ' ').trim());
+  fillSelect($('#fHour'), 0, HOUR_OPTIONS.length, plainHour, HOUR_OPTIONS.length);
   $('#fNoHour').checked = true;
   updateDays(4);
   renderConcernPick();
