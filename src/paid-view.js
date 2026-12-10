@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 //  유료 리포트 화면 — 서버(Vercel Function)에서만 조립합니다.
-//  · 이 파일은 single.html 번들(공개 JS)에 포함하지 않습니다.
-//  · 결제 검증을 통과한 요청에만 이 HTML이 만들어져 브라우저로 갑니다.
+//  · 이 파일은 single.html 번들(공개 JS)에 포함하지 않아요.
+//  · 결제 검증을 통과한 요청에만 이 HTML이 만들어져 브라우저로 가요.
 // ───────────────────────────────────────────────────────────────
 import { ELEM_STYLE } from './content.js';
 import { ico, head, secHead, starsOf, saveBar } from './ui.js';
@@ -23,7 +23,7 @@ export function renderSynapse(r) {
     </div>`).join('');
   return `
   <section class="card synapse-card" id="sel1">
-    ${secHead('sky', 'sparkle', '내 사주 × 내가 고른 답', '같은 생년월일이라도, 세 답이 다르면 다른 사람이 돼요', '1')}
+    ${secHead('sky', 'sparkle', '내 사주 × 내가 고른 답', '같은 생년월일이라도, 세 답이 다르면 풀이가 달라져요', '1')}
     <div class="syn-top">
       <span class="syn-name">${s.name}</span>
       <span class="syn-stem">타고난 결 · ${s.stemTag}</span>
@@ -55,7 +55,7 @@ export function renderManual(r) {
     </article>`).join('');
   return `
   <section class="card manual-card" id="sel2">
-    ${secHead('coral', 'target', '2027년 돈 · 일 · 인연 · 건강', '네 개를 따로 보면 놓치는 게 있어요. 붙여서 읽어요', '2')}
+    ${secHead('coral', 'target', '2027년 돈 · 일 · 인연 · 건강', '네 개를 따로 보면 놓치는 게 있어요. 함께 읽어야 보여요', '2')}
     <p class="sec-intro">${r.intro.manual}</p>
     ${items}
     <div class="rx-line">${ico('drop', 15)} <span>${r.prescription.short}</span></div>
@@ -79,7 +79,7 @@ export function renderBombs(r) {
   return `
   <section class="card mark-card" id="sel3">
     ${secHead('coral', 'flame', '내 인생 자폭 버튼 3가지', '누르면 반드시 터지는, 내가 반복하는 버릇이에요', '3')}
-    <p class="sec-lead-line">좋은 말은 안 해요. 이 세 개만 안 눌러도 인생이 두 배 편해져요.</p>
+    <p class="sec-lead-line">좋은 말로만 덮지 않을게요. 이 세 개만 안 눌러도 인생이 두 배 편해져요.</p>
     <p class="sec-intro">${r.intro.bomb}</p>
     <p class="bomb-order">고른 답을 기준으로 줄을 세웠어요. 첫 번째 버튼부터 막으면 나머지 둘도 같이 느슨해져요.</p>
     <div class="bomb-list">${items}</div>
@@ -235,7 +235,7 @@ export function renderShare(r) {
     ${secHead('mint', 'gift', '간직하고 나누기', '카드로 저장하거나 PDF로 인쇄해 두세요')}
     ${saveBar('saveBarBottom')}
     <p class="closing">${r.intro.closing}</p>
-    <p class="tiny">PDF는 인쇄 창에서 ‘PDF로 저장’을 고르면 됩니다. 이 리포트는 결제 확인 때만 서버에서 만들어지고, 저장해 두지 않아요.</p>
+    <p class="tiny">PDF는 인쇄 창에서 ‘PDF로 저장’을 고르면 돼요. 이 리포트는 결제 확인 때만 서버에서 만들어지고, 저장해 두지 않아요.</p>
   </section>`;
 }
 
@@ -293,7 +293,7 @@ export function renderWonguk(r) {
       <p class="tiny">태어난 해·달·날·시를 네 기둥으로 세운 표예요. 한자는 그대로 두고 바로 아래에 쉬운 말로 다시 적었어요.</p>
       ${renderPillars(r)}
       <p class="tiny">기둥 위쪽 작은 글씨는 ‘십성(나와의 관계)’, 지지 아래는 ‘12운성과 지지 십성’, 맨 아래 금색 글씨는 ‘납음오행’이에요.</p>
-      ${!r.meta.hourKnown ? '<p class="tiny">시간을 모르면 시주를 비우고 세 기둥으로 읽어요. 말년·자식 영역만 비어 있을 뿐, 나머지 판단에는 큰 지장이 없습니다.</p>' : ''}
+      ${!r.meta.hourKnown ? '<p class="tiny">시간을 모르면 시주를 비우고 세 기둥으로 읽어요. 말년·자식 영역만 비어 있을 뿐, 나머지 판단에는 큰 지장이 없어요.</p>' : ''}
       ${renderGlossary(r)}
     </div>
   </details>`;
