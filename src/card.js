@@ -163,19 +163,19 @@ export async function renderCard(reading, chart, url) {
   ctx.fillStyle = C.ink3; ctx.font = `400 20px ${F}`;
   ctx.fillText(`${chart.solar.y}.${String(chart.solar.m).padStart(2, '0')}.${String(chart.solar.d).padStart(2, '0')}  ${hourTxt}  ${chart.gender === 'm' ? '남' : '여'}`, 99, 246);
 
-  drawSheep(ctx, 900, 160, 1.12);
+  drawSheep(ctx, 880, 158, 1.1);
 
   // 구분선
   ctx.strokeStyle = 'rgba(240,214,190,1)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(96, 286); ctx.lineTo(W - 96, 286); ctx.stroke();
 
-  // 일주
+  // 정체성
   ctx.fillStyle = C.ink3; ctx.font = `400 21px ${F}`;
-  ctx.fillText(reading.hero.animals, 96, 336);
-  ctx.fillStyle = C.ink; ctx.font = `400 76px ${T}`;
-  ctx.fillText(reading.hero.dayName, 94, 416);
-  ctx.fillStyle = C.coral; ctx.font = `400 34px ${T}`;
-  ctx.fillText(reading.hero.dayTitle, 96, 464);
+  ctx.fillText(reading.hero.animals, 96, 332);
+  ctx.fillStyle = C.ink; ctx.font = `400 56px ${T}`;
+  ctx.fillText(reading.hero.dayTitle, 94, 400);
+  ctx.fillStyle = C.ink2; ctx.font = `400 24px ${F}`;
+  textLines(ctx, reading.hero.oneLine, 96, 444, W - 220, 34, 2);
 
   // 키워드
   let kx = 96;
@@ -183,71 +183,93 @@ export async function renderCard(reading, chart, url) {
   reading.hero.kw.forEach(k => {
     const w = ctx.measureText(k).width + 34;
     ctx.fillStyle = 'rgba(255,253,248,.95)';
-    rr(ctx, kx, 490, w, 40, 20); ctx.fill();
+    rr(ctx, kx, 506, w, 40, 20); ctx.fill();
     ctx.strokeStyle = 'rgba(240,224,204,1)'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.fillStyle = '#8A6A52'; ctx.textAlign = 'center';
-    ctx.fillText(k, kx + w / 2, 517);
+    ctx.fillText(k, kx + w / 2, 533);
     kx += w + 10;
     ctx.textAlign = 'left';
   });
+  // 점수
+  {
+    const txt = `2027년 ${reading.hero.score}점`;
+    const w = ctx.measureText(txt).width + 40;
+    ctx.fillStyle = C.coralSoft; rr(ctx, W - 96 - w, 506, w, 40, 20); ctx.fill();
+    ctx.strokeStyle = 'rgba(243,198,183,1)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#A9533F'; ctx.textAlign = 'center';
+    ctx.fillText(txt, W - 96 - w / 2, 533);
+    ctx.textAlign = 'left';
+  }
 
-  // 2027년의 결
-  ctx.fillStyle = 'rgba(255,252,246,.9)';
-  rr(ctx, 96, 566, W - 192, 262, 24); ctx.fill();
+  // 2027 총평
+  ctx.fillStyle = 'rgba(255,252,246,.95)';
+  rr(ctx, 96, 574, W - 192, 148, 24); ctx.fill();
   ctx.strokeStyle = C.line; ctx.lineWidth = 1.6; ctx.stroke();
   ctx.fillStyle = C.honey; ctx.font = `500 20px ${F}`;
-  ctx.fillText('2027년의 결', 124, 604);
+  ctx.fillText('2027년 한 줄 총평', 124, 610);
+  ctx.fillStyle = C.ink; ctx.font = `400 27px ${T}`;
+  textLines(ctx, reading.free.yearLine, 124, 652, W - 260, 38, 2);
 
-  const row = (y, icon, label, name, line, color, bgc) => {
-    ctx.fillStyle = bgc; rr(ctx, 120, y - 22, 34, 34, 12); ctx.fill();
-    ctx.fillStyle = color; ctx.font = `500 20px ${F}`; ctx.textAlign = 'center';
-    ctx.fillText(icon, 137, y + 2);
-    ctx.textAlign = 'left';
-    ctx.fillStyle = C.ink; ctx.font = `400 26px ${T}`;
-    ctx.fillText(`${label} · ${name}`, 168, y + 3);
-    ctx.fillStyle = C.ink2; ctx.font = `400 20px ${F}`;
-    textLines(ctx, line, 124, y + 40, W - 288, 30, 2);
-  };
-  row(650, '☀', '겉운', reading.secrets.sewoon.outer.name, (reading.secrets.sewoon.outer.paras[0] || ''), '#B9853F', C.honeyBg);
-  row(756, '☾', '속운', reading.secrets.sewoon.inner.name, (reading.secrets.sewoon.inner.paras[0] || ''), '#6B8CAE', C.skyBg);
-
-  // 월별 기상도
-  ctx.fillStyle = C.ink2; ctx.font = `500 21px ${F}`;
-  ctx.fillText('2027년 열두 달', 96, 878);
-  const mw = (W - 192 - 11 * 8) / 12;
-  reading.months.forEach((m, i) => {
-    const x = 96 + i * (mw + 8);
-    const col = monthColor(m.weather.stars);
-    ctx.fillStyle = 'rgba(255,253,248,.95)';
-    rr(ctx, x, 896, mw, 104, 12); ctx.fill();
-    ctx.strokeStyle = C.line; ctx.lineWidth = 1.2; ctx.stroke();
-    ctx.fillStyle = col; rr(ctx, x + 1, 897, mw - 2, 6, 3); ctx.fill();
-    ctx.textAlign = 'center';
-    ctx.fillStyle = C.ink; ctx.font = `500 21px ${F}`;
-    ctx.fillText(`${m.m}월`, x + mw / 2, 934);
-    ctx.fillStyle = col; ctx.font = `500 13px ${F}`;
-    ctx.fillText(m.weather.name, x + mw / 2, 960);
-    ctx.fillStyle = C.ink3; ctx.font = `400 12px ${F}`;
-    ctx.fillText('★'.repeat(m.weather.stars), x + mw / 2, 982);
-  });
-
-  // 처방
-  ctx.textAlign = 'left';
-  ctx.fillStyle = C.sage; ctx.font = `500 21px ${F}`;
-  ctx.fillText('2027년 처방', 96, 1066);
+  // 내 고민
+  ctx.fillStyle = 'rgba(255,247,235,.95)';
+  rr(ctx, 96, 738, W - 192, 214, 24); ctx.fill();
+  ctx.strokeStyle = '#F3C6B7'; ctx.lineWidth = 1.8; ctx.stroke();
+  ctx.fillStyle = C.coral; ctx.font = `500 20px ${F}`;
+  ctx.fillText(`내 고민 · ${reading.concern.emoji} ${reading.concern.label}`, 124, 776);
   ctx.fillStyle = C.ink; ctx.font = `400 30px ${T}`;
-  ctx.fillText(reading.prescription.title, 96, 1108);
-  let sx = 96;
-  reading.prescription.colorHex.forEach(hex => {
-    ctx.fillStyle = hex; rr(ctx, sx, 1128, 36, 36, 10); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2; ctx.stroke();
-    sx += 44;
-  });
-  ctx.fillStyle = C.ink2; ctx.font = `400 20px ${F}`;
-  ctx.fillText(`${reading.prescription.dir} · ${reading.prescription.num} · ${reading.prescription.food[0]}`, sx + 10, 1154);
+  textLines(ctx, reading.concern.headline.split('— ')[1] || reading.concern.headline, 124, 818, W - 260, 40, 1);
+  ctx.fillStyle = C.ink2; ctx.font = `400 21px ${F}`;
+  textLines(ctx, reading.concern.take, 124, 858, W - 248, 31, 2);
 
-  ctx.fillStyle = C.ink2; ctx.font = `400 22px ${F}`;
-  textLines(ctx, reading.prescription.short, 96, 1208, W - 192, 34, 3);
+  // 고민 타이밍 칩
+  const chip = (x, label, months, bad) => {
+    ctx.fillStyle = bad ? '#FCE7DE' : C.sageBg;
+    rr(ctx, x, 900, 344, 40, 12); ctx.fill();
+    ctx.fillStyle = bad ? '#B4593F' : '#4F7A5E';
+    ctx.font = `500 18px ${F}`;
+    ctx.fillText(`${label} ${months}`, x + 16, 926);
+  };
+  chip(124, '✕ 피할 달', reading.concern.timing.worst.map(m => `${m.m}월`).join('·'), true);
+  chip(486, '✓ 움직일 달', reading.concern.timing.best.map(m => `${m.m}월`).join('·'), false);
+
+  // 피할 달 · 기회 달 (전체 흐름)
+  ctx.fillStyle = C.ink2; ctx.font = `500 21px ${F}`;
+  ctx.fillText('2027년 결정적 타이밍', 96, 1000);
+  const col = (x, title, items, bad) => {
+    const y = 1016, w = 428, h = 150;
+    ctx.fillStyle = bad ? '#FFF7F3' : '#F7FBF5';
+    rr(ctx, x, y, w, h, 20); ctx.fill();
+    ctx.strokeStyle = bad ? '#F3C6B7' : '#CFE2CE'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = bad ? '#B4593F' : '#4F7A5E';
+    ctx.font = `500 19px ${F}`;
+    ctx.fillText(title, x + 20, y + 30);
+    items.forEach((m, i) => {
+      const yy = y + 62 + i * 40;
+      ctx.fillStyle = C.ink; ctx.font = `400 25px ${T}`;
+      ctx.fillText(`${m.m}월`, x + 20, yy + 4);
+      ctx.fillStyle = C.ink3; ctx.font = `400 16px ${F}`;
+      ctx.fillText(m.range, x + 86, yy + 2);
+      ctx.fillStyle = C.ink2; ctx.font = `400 18px ${F}`;
+      ctx.fillText(m.tag, x + 210, yy + 2);
+    });
+  };
+  col(96, '✕ 피해야 할 달 2곳', reading.timing.worst, true);
+  col(556, '✓ 기회가 들어오는 달', reading.timing.best, false);
+
+  // 네 가지 운세 점수
+  ctx.fillStyle = C.ink2; ctx.font = `500 21px ${F}`;
+  ctx.fillText('네 가지 운세', 96, 1208);
+  reading.domains.forEach((d, i) => {
+    const y = 1232 + i * 35;
+    ctx.fillStyle = C.ink2; ctx.font = `400 19px ${F}`;
+    ctx.fillText(d.name, 96, y + 4);
+    const bx = 250, bw = 520;
+    ctx.fillStyle = '#F6EADC'; rr(ctx, bx, y - 9, bw, 12, 6); ctx.fill();
+    ctx.fillStyle = ['#D9A15B', '#7FA98A', '#8FA9C4', '#E2725B'][i];
+    rr(ctx, bx, y - 9, Math.max(20, bw * d.score / 100), 12, 6); ctx.fill();
+    ctx.fillStyle = C.ink3; ctx.font = `500 18px ${F}`;
+    ctx.fillText(`${d.score}점`, bx + bw + 14, y + 3);
+  });
 
   // 푸터
   ctx.strokeStyle = 'rgba(240,214,190,1)'; ctx.lineWidth = 2;
@@ -300,7 +322,7 @@ export async function renderOg() {
   ctx.strokeStyle = 'rgba(226,114,91,.45)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(84, 324); ctx.lineTo(300, 324); ctx.stroke();
 
-  const tags = ['타고난 본질', '2027 네 가지 운세', '세 가지 비법', '열두 달 흐름'];
+  const tags = ['타고난 본질 무료', '내 고민 맞춤', '피할 달 · 기회 달', '990원 전체 풀이'];
   let tx = 84;
   ctx.font = `500 21px ${F}`;
   for (const t of tags) {
@@ -313,8 +335,8 @@ export async function renderOg() {
     tx += w + 11;
   }
   ctx.fillStyle = C.ink3; ctx.font = `400 20px ${F}`;
-  ctx.fillText('입춘·절기 시각까지 계산 · 모든 계산은 브라우저에서', 84, 470);
-  ctx.fillText('한자 없이, 990원짜리 풀이처럼 길고 다정하게', 84, 506);
+  ctx.fillText('입춘·절기 시각까지 계산 · 타고난 본질은 무료로', 84, 470);
+  ctx.fillText('내 고민에 맞춰, 피할 달과 기회의 달을 짚어 드려요', 84, 506);
 
   drawSheep(ctx, 960, 320, 1.55);
 

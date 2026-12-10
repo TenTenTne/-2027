@@ -4,9 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>사주탐정 2027 · 2027년을 몰래 훔쳐보는 명리 비밀수첩</title>
-<meta name="description" content="입춘·절기 시각까지 계산하는 사주 풀이. 타고난 본질부터 2027년 재물·직장·인간관계·건강, 열두 달 흐름까지 쉬운 한글로 길게 풀어 드려요." />
+<meta name="description" content="타고난 본질은 무료로, 내 고민 맞춤 풀이와 2027년 피할 달·기회 달은 990원. 입춘·절기 시각까지 계산한 사주 풀이." />
 <meta property="og:title" content="사주탐정 2027 · 2027년을 몰래 훔쳐보는 명리 비밀수첩" />
-<meta property="og:description" content="타고난 본질부터 2027년 네 가지 운세와 열두 달 흐름까지, 한자 없이 길게 풀어 주는 사주 풀이." />
+<meta property="og:description" content="내 고민(돈·직장·연애·건강)에 맞춰, 2027년에 피할 달과 기회가 오는 달을 짚어 드려요." />
 <meta property="og:type" content="website" />
 <meta property="og:image" content="./og.png" />
 <meta property="og:image:width" content="1200" />
@@ -30,10 +30,10 @@
     <h1 class="cover-title">사주탐정 2027</h1>
     <p class="cover-sub">당신의 2027년을 몰래 훔쳐보는 명리 비밀수첩 — 입춘·절기 시각까지 계산한 사주 풀이</p>
     <ul class="cover-tags">
-      <li>입춘 기준</li>
-      <li>절기 시각</li>
-      <li>장문 풀이</li>
-      <li>열두 달 흐름</li>
+      <li>무료로 본질부터</li>
+      <li>내 고민 맞춤</li>
+      <li>피할 달 · 기회 달</li>
+      <li>990원 전체 열기</li>
     </ul>
   </div>
 </header>
@@ -45,7 +45,7 @@
     <div class="card-head">
       <span class="num-seal">탐</span>
       <h2>탐정에게 알려 주세요</h2>
-      <p>태어난 날과 시간만 고르면, 바로 길게 풀어 드려요. 시간을 몰라도 괜찮아요.</p>
+      <p>태어난 날과 시간만 고르면 돼요. 시간을 몰라도 괜찮습니다.</p>
     </div>
 
     <div class="seg" role="group" aria-label="달력 구분">
@@ -73,10 +73,24 @@
       <span>윤달입니다 — 한 해에 한 번 더 있는 달</span>
     </label>
 
-    <label class="field field-wide">
-      <span>태어난 시간</span>
-      <select id="fHour" aria-label="출생 시진"></select>
-    </label>
+    <div class="hour-row">
+      <label class="field">
+        <span>태어난 시간</span>
+        <select id="fHour" aria-label="출생 시진"></select>
+      </label>
+      <label class="check check-hour">
+        <input type="checkbox" id="fNoHour" />
+        <span>태어난 시간 모름</span>
+      </label>
+    </div>
+
+    <div class="concern-box">
+      <div class="concern-head">
+        <b>요즘 제일 궁금한 것</b>
+        <span>고른 고민부터 맞춰서 풀어 드려요</span>
+      </div>
+      <div class="pick-row" id="concernPick" role="group" aria-label="고민 분야"></div>
+    </div>
 
     <div class="seg seg-gender" role="group" aria-label="성별">
       <button class="seg-btn is-on" data-gender="m" type="button">남</button>
@@ -97,7 +111,7 @@
   </section>
 
   <nav class="quicknav" id="quicknav" hidden>
-    <a href="#sel1">타고난 본질</a><a href="#sel2">2027 운세</a><a href="#sel3">세 가지 비법</a><a href="#sel4">열두 달</a><a href="#sel5">처방</a><a href="#sel7">공유</a>
+    <a href="#sel1">내 고민</a><a href="#sel2">피할 달·기회 달</a><a href="#sel3">네 가지 운세</a><a href="#sel4">열두 달</a><a href="#sel5">타고난 본질</a><a href="#sel7">저장</a>
   </nav>
   <div id="result" hidden></div>
 
@@ -105,12 +119,12 @@
     <div class="card-head">
       <span class="num-seal">?</span>
       <h2>사주탐정은 이렇게 봐요</h2>
-      <p>보통 만세력이 생략하는 세 가지를 그대로 계산하고, 쉬운 말로 길게 풀어요.</p>
+      <p>보통 만세력이 생략하는 것을 그대로 계산하고, 결론부터 쉽게 적어요.</p>
     </div>
     <ol class="guide">
       <li><b>입춘·절기 시각</b><span>1월 1일이 아니라 입춘(2027년 2월 4일 10:46)에 해가 바뀌고, 절기 12개가 달을 바꿔요. 그래서 1~2월 초 생일은 해가 하나 앞설 수 있습니다.</span></li>
-      <li><b>타고난 기질의 소리</b><span>태어난 날의 간지마다 붙은 고유한 이름으로, 그 사람의 결을 읽어요. 물상 비유와 함께 빛나는 순간·조심할 고비까지 짚어 드려요.</span></li>
-      <li><b>빈자리와 겉·속 운</b><span>비어 있는 두 글자와, 겉(일·명예)과 속(돈·건강)을 나눈 2027년을 함께 봅니다. 남들 눈에 보이는 성과와 통장에 남는 실속이 다를 수 있거든요.</span></li>
+      <li><b>내 고민부터</b><span>돈·직장·연애·건강 중 고른 것부터 풀고, 그 고민 기준으로 움직일 달과 피할 달을 다시 줄 세워요.</span></li>
+      <li><b>피할 달 · 기회 달</b><span>열두 달을 절입일 기준으로 나눠 기상도로 표시해요. 큰 결정은 별이 많은 달로 미루면 됩니다.</span></li>
     </ol>
   </section>
 </main>
@@ -120,6 +134,25 @@
   <p>사주탐정 2027 · 모든 계산은 이 브라우저 안에서 이루어져요. 입력한 생년월일은 서버로 보내지 않습니다.</p>
   <p class="tiny">기준: 한국천문연구원 음양력 · 절기 시각은 한국표준시(KST) · 서머타임과 진태양시(경도) 보정은 하지 않았어요</p>
 </footer>
+
+<!-- ── 990원 결제 모달 ───────────────────── -->
+<div class="modal" id="payModal" hidden>
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+    <button class="modal-x" id="payClose" type="button" aria-label="닫기">✕</button>
+    <p class="modal-kicker">사주탐정 2027</p>
+    <h3 id="payTitle">비밀수첩 전체 열기</h3>
+    <ul class="pay-list">
+      <li>내 고민 맞춤 집중 풀이 + 결정적 타이밍</li>
+      <li>피할 달 2곳 · 돈·기회 들어오는 달 2곳</li>
+      <li>재물 · 직장 · 인간관계 · 건강 네 가지 운세</li>
+      <li>열두 달 흐름 · 타고난 본질 · 처방</li>
+    </ul>
+    <div class="pay-price"><b>990원</b><span>1회 결제 · 링크로 다시 보기</span></div>
+    <button class="btn-primary" id="btnPay" type="button">990원 결제하고 열기</button>
+    <button class="linkish" id="btnModalTest" type="button">체험판 미리 열기 (테스트용)</button>
+    <p class="tiny center">지금은 결제 연동 전이에요. 두 버튼 모두 실제 결제 없이 열립니다.</p>
+  </div>
+</div>
 
 <script type="module" src="./src/app.js"></script>
 </body>

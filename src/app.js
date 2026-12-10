@@ -1,15 +1,19 @@
 // ───────────────────────────────────────────────────────────────
-//  화면 조립 — 귀여운 한지 카드 · 한글만 보이는 풀이
+//  화면 조립 — 무료 맛보기 → 990원 잠금 → 고민 맞춤 풀이
+//  · 본문에는 쉬운 한글만. 한자는 '원국표 자세히 보기' 안에서만.
 // ───────────────────────────────────────────────────────────────
 import { computeChart, HOUR_OPTIONS, lunarToSolar } from './engine.js';
 import { buildReading } from './reading.js';
 import { ELEM_STYLE } from './content.js';
-import { renderCard } from './card.js';
+import { renderCard, renderOg } from './card.js';
+import { CONCERNS } from './digest.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-const state = { calendar: 'solar', gender: 'm' };
+const state = { calendar: 'solar', gender: 'm', concern: 'money', unlocked: false };
+const UNLOCK_KEY = 'sajutamjung2027.unlock';
+let lastInput = null;
 
 /* ── 그림(인라인 SVG) ───────────────────────── */
 const ART = {
@@ -92,6 +96,8 @@ const ART = {
   sparkle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.4l1.9 5 5 1.9-5 1.9-1.9 5-1.9-5-5-1.9 5-1.9z" fill="currentColor" fill-opacity=".14"/><path d="M18.6 16.4l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>`,
   gift: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="4" y="10.4" width="16" height="9.6" rx="2" fill="currentColor" fill-opacity=".08"/><path d="M3.4 7.4h17.2v3H3.4z"/><path d="M12 7.4v12.6"/><path d="M12 7.4C10.6 4.4 8.6 3.8 7.6 5c-1 1.2.2 2.4 2.6 2.4z"/><path d="M12 7.4c1.4-3 3.4-3.6 4.4-2.4 1 1.2-.2 2.4-2.6 2.4z"/></svg>`,
   moonSmall: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 14.4A6.8 6.8 0 0 1 9.6 6a7 7 0 1 0 8.4 8.4z"/></svg>`,
+  target: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="7.6" fill="currentColor" fill-opacity=".08"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>`,
+  calendar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="4" y="6" width="16" height="14" rx="2.4" fill="currentColor" fill-opacity=".08"/><path d="M4 10.4h16"/><path d="M8.6 3.8v3M15.4 3.8v3"/><path d="M8.4 14h2M13.6 14h2M8.4 17h2"/></svg>`,
 };
 
 const ELEM_ICON = ['sprout', 'flame', 'pebble', 'bell', 'drop'];
@@ -101,6 +107,7 @@ const ico = (name, size = 18) =>
 
 const elemBadge = (el, size = 34) =>
   `<span class="elem-badge" style="--c:${ELEM_STYLE[el].color};--b:${ELEM_STYLE[el].bg};width:${size}px;height:${size}px">${ART[ELEM_ICON[el]]}</span>`;
+
 
 /* ── 폼 채우기 ─────────────────────────────── */
 function fillSelect(sel, from, to, fmt = v => v, selected) {
@@ -116,8 +123,33 @@ function fillSelect(sel, from, to, fmt = v => v, selected) {
 function initForm() {
   fillSelect($('#fYear'), 1900, 2026, v => `${v}년`, 1999);
   fillSelect($('#fMonth'), 1, 12, v => `${v}월`, 3);
-  fillSelect($('#fHour'), 0, HOUR_OPTIONS.length, i => (i === HOUR_OPTIONS.length ? '시간 모름 (모르면 비워 두세요)' : HOUR_OPTIONS[i].label), HOUR_OPTIONS.length);
+  fillSelect($('#fHour'), 0, HOUR_OPTIONS.length, i => (i === HOUR_OPTIONS.length ? '시간 모름' : HOUR_OPTIONS[i].label), HOUR_OPTIONS.length);
+  $('#fNoHour').checked = true;
   updateDays(4);
+  renderConcernPick();
+}
+
+function renderConcernPick() {
+  const box = $('#concernPick');
+  if (!box) return;
+  box.innerHTML = CONCERNS.map(c => `
+    <button class="pick${c.key === state.concern ? ' is-on' : ''}" type="button" data-concern="${c.key}" aria-pressed="${c.key === state.concern}">
+      <span class="pick-emoji">${c.emoji}</span><span class="pick-label">${c.label}</span>
+    </button>`).join('');
+  $$('.pick', box).forEach(b => {
+    b.onclick = () => {
+      state.concern = b.dataset.concern;
+      renderConcernPick();
+      if (lastInput) {
+        const chart = computeChart(lastInput);
+        if (!chart.error) {
+          const reading = buildReading(chart, { concern: state.concern });
+          renderResult(chart, reading, { scroll: 'none' });
+          syncUrl(lastInput);
+        }
+      }
+    };
+  });
 }
 
 function monthDays(y, m, calendar, leap) {
@@ -148,7 +180,7 @@ function refreshLeap() {
   if (lbl) lbl.textContent = leapOk ? '윤달입니다 — 한 해에 한 번 더 있는 달' : `${y}년 ${m}월에는 윤달이 없어요`;
 }
 
-/* ── 원국표(한자) — 접힌 영역 ───────────────── */
+/* ── 원국표(한자) — 접힌 영역 안에서만 ───────── */
 function renderPillars(r) {
   const cards = r.hanja.pillars.map(p => `
     <div class="pillar">
@@ -168,8 +200,7 @@ function renderPillars(r) {
       <span class="plain-txt"><b>${p.stemKo}${p.branchKo}</b> —
         ${p.stemSip === '일간(나)' ? '나 자신' : `${p.stemSip}(${p.stemPlain})`} ·
         ${p.unsung}(${p.unsungPlain}) ·
-        ${p.branchSip}(${p.branchSipPlain}) ·
-        납음 ${p.nayinKo}</span>
+        ${p.branchSip}(${p.branchSipPlain}) · 납음 ${p.nayinKo}</span>
     </div>`).join('');
 
   return `<div class="pillar-grid ${r.hanja.pillars.length === 3 ? 'three' : ''}">${cards}</div>
@@ -181,7 +212,7 @@ function renderGlossary(r) {
   const sip = r.sipLegend.map(x => `<div class="sip-item"><b>${x.hanja} ${x.name}</b><span>${x.plain} — ${x.def}</span></div>`).join('');
   return `
   <details class="glossary">
-    <summary>모르는 글자가 나오면 여기서 확인하세요 — 12운성 · 십성</summary>
+    <summary>글자가 낯설면 여기서 확인하세요 — 12운성 · 십성</summary>
     <div class="glossary-body">
       <h4>12운성 · 기둥마다의 기세</h4>
       <div class="rel-list">${un}</div>
@@ -196,177 +227,176 @@ function renderWonguk(r) {
   <details class="wonguk">
     <summary>
       <span class="w-sum-ico">${ico('book', 18)}</span>
-      <span class="w-sum-txt"><b>만세력 원국표 자세히 보기</b><i>한자 여덟 글자와 십성·12운성이 궁금할 때만 열어 보세요</i></span>
+      <span class="w-sum-txt"><b>만세력 원국표 자세히 보기</b><i>한자 여덟 글자와 옛 용어가 궁금할 때만 열어 보세요</i></span>
       <span class="w-sum-arrow">▾</span>
     </summary>
     <div class="wonguk-body">
       <p class="tiny">태어난 해·달·날·시를 네 기둥으로 세운 표예요. 한자는 그대로 두고 바로 아래에 쉬운 말로 다시 적었어요.</p>
       ${renderPillars(r)}
       <p class="tiny">기둥 위쪽 작은 글씨는 ‘십성(나와의 관계)’, 지지 아래는 ‘12운성과 지지 십성’, 맨 아래 금색 글씨는 ‘납음오행’이에요.</p>
-      ${!r.chart.hourKnown ? '<p class="tiny">시간을 모르면 시주를 비우고 세 기둥으로 읽어요. 말년·자식 영역만 비어 있을 뿐, 나머지 판단에는 큰 지장이 없습니다.</p>' : ''}
+      ${!r.meta.hourKnown ? '<p class="tiny">시간을 모르면 시주를 비우고 세 기둥으로 읽어요. 말년·자식 영역만 비어 있을 뿐, 나머지 판단에는 큰 지장이 없습니다.</p>' : ''}
       ${renderGlossary(r)}
     </div>
   </details>`;
 }
 
-/* ── ① 본질 ───────────────────────────────── */
-function renderEssence(r) {
-  const items = r.essence.items.map(it => `
-    <article class="essay">
-      <h4><span class="e-ico">${ico(it.icon, 17)}</span>${it.name}</h4>
-      ${it.paras.map(p => `<p>${p}</p>`).join('')}
-      <p class="essay-tip">${ico('sparkle', 14)} ${it.tip}</p>
-    </article>`).join('');
+/* ── 공통 조각 ─────────────────────────────── */
+const secHead = (cls, icon, title, sub) => `
+  <div class="sec-head">
+    <span class="sec-ico ${cls}">${ico(icon, 20)}</span>
+    <div><h3>${title}</h3><p>${sub}</p></div>
+  </div>`;
 
-  const maxW = Math.max(...r.elements.map(e => e.weight), 1);
-  const elems = r.elements.map(e => `
-    <div class="elem">
-      ${elemBadge(e.el, 40)}
-      <div class="elem-k">${e.ko}</div>
-      <div class="elem-n">${e.count}</div>
-      <div class="elem-bar"><i style="width:${Math.round(e.weight / maxW * 100)}%;background:${e.style.color}"></i></div>
-    </div>`).join('');
+const secLead = (line, score, kw, scoreLabel) => `
+  <div class="sec-lead">
+    <p class="lead-line">${line}</p>
+    <div class="lead-badges">
+      ${score != null ? `<span class="b-score">${scoreLabel || `${score}점`}</span>` : ''}
+      ${(kw || []).slice(0, 3).map(k => `<span class="b-kw">${k}</span>`).join('')}
+    </div>
+  </div>`;
 
+const starsOf = n => '★'.repeat(n) + '☆'.repeat(Math.max(0, 5 - n));
+
+/* ── 표지 ─────────────────────────────────── */
+function renderHero(r) {
+  const h = r.hero;
   return `
-  <p class="essay-lead">${r.essence.intro}</p>
-  <div class="essay-grid">${items}</div>
-  <div class="elem-panel">
-    <h4>${ico('sparkle', 16)} 오행의 분포</h4>
-    <div class="elem-cute">${elems}</div>
-    <p class="elem-note">${r.essence.elementSummary}</p>
-  </div>
-  ${renderWonguk(r)}`;
+  <section class="card hero" id="sel0">
+    <span class="hero-year-badge">2027 · 붉은 양의 해</span>
+    <div class="hero-art">${ART.sheep}</div>
+    <p class="hero-anim">${h.animals}</p>
+    <h2 class="hero-day">${h.dayTitle}</h2>
+    <p class="hero-lead">${h.oneLine}</p>
+    <div class="hero-kw">
+      ${h.kw.map(k => `<span class="kw">${k}</span>`).join('')}
+      <span class="kw strong">올해 ${h.score}점</span>
+    </div>
+    <p class="hero-meta">${h.solarTxt}${h.lunarTxt ? ' · ' + h.lunarTxt : ''} · ${h.hourTxt} · ${h.gender}</p>
+  </section>`;
 }
 
-/* ── ② 2027 총론 & 네 가지 운세 ───────────────── */
-function renderYear(r) {
-  const y = r.year2027;
-  const half = (h, icoName) => `
-    <div class="half">
-      <div class="half-h">${ico(icoName, 16)} <b>${h.name}</b></div>
-      <div class="half-word">${h.phrase}</div>
-      <div class="stars" aria-label="${h.avg}점">${'★'.repeat(Math.round(+h.avg))}<span>${'★'.repeat(5 - Math.round(+h.avg))}</span></div>
-    </div>`;
+/* ── 무료 맛보기 ────────────────────────────── */
+function renderFree(r) {
+  const f = r.free;
+  return `
+  <section class="card free-card" id="free">
+    <div class="free-tag">무료로 먼저 보여 드려요</div>
+    <h3 class="free-h">2027년 한 줄 총평</h3>
+    <p class="free-year">${f.yearLine}</p>
+    <p class="free-yy">${f.yinYang}</p>
+    <div class="trap">
+      <div class="trap-head"><span>⚠️</span><b>올해 당신이 가장 조심해야 할 함정 1가지</b></div>
+      <p class="trap-title">${f.trap.title}</p>
+      <p class="trap-text">${f.trap.text}</p>
+    </div>
+    <div class="free-concern">
+      <span>내 고민 · ${f.concern.emoji} ${f.concern.label}</span>
+      <p>이 고민의 답은 아래 잠금 안에 있어요</p>
+    </div>
+    <button class="linkish center" id="btnLinkFree" type="button">🔗 이 사주 링크 복사</button>
+  </section>`;
+}
 
-  const doms = y.domains.map(d => `
-    <article class="dom">
-      <div class="dom-h"><span class="d-ico">${ico(d.icon, 18)}</span><h4>${d.name}</h4></div>
-      ${d.paras.map(p => `<p>${p}</p>`).join('')}
+/* ── ① 고민 맞춤 ───────────────────────────── */
+function renderConcern(r) {
+  const c = r.concern;
+  const chips = CONCERNS.map(x => `<button class="pick pick-sm${x.key === c.key ? ' is-on' : ''}" type="button" data-concern="${x.key}">${x.emoji} ${x.short}</button>`).join('');
+  return `
+  <section class="card" id="sel1">
+    ${secHead('coral', 'target', '내 고민 맞춤 풀이', '지금 가장 궁금한 것부터 먼저 풀었어요')}
+    ${secLead(c.headline, c.score, c.kw)}
+    <div class="pick-row">${chips}</div>
+    <p class="body-p">${c.take}</p>
+    <div class="timing-inline">
+      <div class="ti-row best"><b>움직일 달</b><span>${c.timing.best.map(m => `${m.m}월`).join(' · ')}</span></div>
+      <div class="ti-row worst"><b>피할 달</b><span>${c.timing.worst.map(m => `${m.m}월`).join(' · ')}</span></div>
+    </div>
+    <p class="tiny">${c.timing.summary}${c.timing.diff ? ' 전체 흐름과 이 고민 기준은 조금 다를 수 있어요.' : ''}</p>
+    <div class="doavoid">
+      <div class="do"><b>챙길 것</b><div class="da-list">${c.do.map(x => `<span>${x}</span>`).join('')}</div></div>
+      <div class="dont"><b>피할 것</b><div class="da-list">${c.avoid.map(x => `<span>${x}</span>`).join('')}</div></div>
+    </div>
+  </section>`;
+}
+
+/* ── ② 피할 달 · 기회 달 ─────────────────────── */
+function renderTiming(r) {
+  const card = (m, kind) => `
+    <article class="tcard ${kind}">
+      <div class="tc-top">
+        <span class="tc-m">${m.m}월</span>
+        <span class="tc-range">${m.range}</span>
+        <span class="tc-stars">${starsOf(m.stars)}</span>
+      </div>
+      <b class="tc-tag">${m.tag}</b>
+      <p>${m.line}</p>
+    </article>`;
+  return `
+  <section class="card" id="sel2">
+    ${secHead('sky', 'calendar', '올해의 결정적 타이밍', '피할 달 2곳 vs 돈·기회가 들어오는 달 2곳')}
+    ${secLead(r.timing.line, r.year.score, ['피할 달 2곳', '기회 달 2곳'])}
+    <h4 class="tl-h bad">✕ 피해야 할 달 2곳</h4>
+    <p class="tl-note bad">${r.timing.worstNote}</p>
+    <div class="tl-col">${r.timing.worst.map(m => card(m, 'bad')).join('')}</div>
+    <h4 class="tl-h good">✓ 돈·기회가 들어오는 달 2곳</h4>
+    <p class="tl-note good">${r.timing.bestNote}</p>
+    <div class="tl-col">${r.timing.best.map(m => card(m, 'good')).join('')}</div>
+    <div class="halves">
+      <div class="half-line"><b>상반기</b><span>${r.year.halves.first.name.replace(/^상반기/, '')} · ${r.year.halves.first.phrase}</span></div>
+      <div class="half-line"><b>하반기</b><span>${r.year.halves.second.name.replace(/^하반기/, '')} · ${r.year.halves.second.phrase}</span></div>
+    </div>
+    <p class="tiny">${r.year.halves.advice} 절기 기준이라 달력의 1일이 아니라 절입일부터 그 달이 시작해요.</p>
+  </section>`;
+}
+
+/* ── ③ 네 가지 운세 ─────────────────────────── */
+function renderDomains(r) {
+  const cards = r.domains.map(d => `
+    <article class="dom ${d.key}">
+      <div class="dom-h">
+        <span class="d-ico">${ico(d.icon, 18)}</span>
+        <h4>${d.name}</h4>
+        <span class="d-score">${d.score}점</span>
+      </div>
+      <p class="dom-line">${d.line}</p>
+      ${d.paras.map(p => `<p class="body-p">${p}</p>`).join('')}
       <div class="doavoid">
-        <div class="do"><b>챙길 것</b><span>${d.tip}</span></div>
-        <div class="dont"><b>피할 것</b><span>${d.care}</span></div>
+        <div class="do"><b>챙길 것</b><div class="da-list"><span>${d.do}</span></div></div>
+        <div class="dont"><b>피할 것</b><div class="da-list"><span>${d.avoid}</span></div></div>
       </div>
     </article>`).join('');
-
+  const kw = r.domains.flatMap(d => d.kw).slice(0, 3);
   return `
-  <p class="essay-lead">${y.intro[0]}</p>
-  <div class="year-intro">${y.intro.slice(1).map(p => `<p>${p}</p>`).join('')}</div>
-  <div class="half-row">${half(y.halves.first, 'sun')}${half(y.halves.second, 'moon')}</div>
-  <p class="half-advice">${ico('sparkle', 14)} ${y.halves.advice}</p>
-  <div class="dom-grid">${doms}</div>`;
+  <section class="card" id="sel3">
+    ${secHead('sage', 'star', '2027년 네 가지 운세', '재물 · 직장과 사업 · 인간관계 · 건강')}
+    ${secLead('점수가 높은 곳에 힘을 싣고, 낮은 곳은 미리 막으세요.', r.year.score, kw)}
+    <div class="dom-grid">${cards}</div>
+  </section>`;
 }
 
-/* ── ③ 세 가지 비법 ───────────────────────── */
-function renderSecrets(r) {
-  const n = r.secrets.nayin;
-  const g = r.secrets.gongmang;
-  const s = r.secrets.sewoon;
-
-  const nayin = `
-  <article class="secret">
-    <div class="secret-head">
-      <span class="secret-seal seal-wood">${ico('sprout', 18)}</span>
-      <div>
-        <div class="secret-no">비법 하나 · 타고난 기질의 소리</div>
-        <h3>${n.name} — ${n.img}</h3>
+/* ── ④ 열두 달 ──────────────────────────────── */
+function renderMonths(r) {
+  const rows = r.months.map(m => `
+    <li class="mrow s${m.stars}">
+      <div class="mrow-top">
+        <span class="mm">${m.m}월</span>
+        <span class="mr">${m.range}</span>
+        <span class="mi">${weatherIcon(m.weather.key)}</span>
+        <span class="ms">${starsOf(m.stars)}</span>
       </div>
-    </div>
-    <div class="chips">${n.kw.map(k => `<span class="chip">${k}</span>`).join('')}</div>
-    <div class="secret-body">
-      ${n.items.map(it => `<div class="best"><b>${it.k}</b><p>${it.v}</p></div>`).join('')}
-      <div class="peak-box">
-        <h4>${ico('sparkle', 15)} 살아가며 빛나는 순간</h4>
-        <p>${n.peak}</p>
-      </div>
-      <div class="risk-box">
-        <h4>${ico('cloud', 15)} 조심해야 할 고비</h4>
-        <p>${n.risk}</p>
-      </div>
-      <p class="essay-lead small">${n.tie}</p>
-      <p class="tiny">${n.note}</p>
-    </div>
-  </article>`;
-
-  const gongmang = `
-  <article class="secret">
-    <div class="secret-head">
-      <span class="secret-seal seal-sky">${ico('cloud', 18)}</span>
-      <div>
-        <div class="secret-no">비법 둘 · 내 사주의 빈자리와 채움</div>
-        <h3>${g.has ? '비어 있는 자리 — ' + g.branchesKo : '빈자리 없이 채워지는 사주'}</h3>
-      </div>
-    </div>
-    <p class="secret-q">${g.has ? '여덟 글자 중 짝을 못 지은 두 글자예요. 채우려 애쓰면 헛되고, 비워 두면 오히려 트입니다.' : '이 사주는 여덟 글자 안에 빈자리가 직접 걸리지 않았어요.'}</p>
-    <div class="secret-body">
-      <p class="essay-lead small">${g.why}</p>
-      <div class="rel-list">
-        ${g.hits.map(h => `<div class="rel"><span class="tag">${h.key === 'none' ? '빈자리 없음' : h.label}</span><span>${h.text}</span></div>`).join('')}
-      </div>
-      <div class="two-col">
-        <div class="mini"><h4>비워서 얻는 운</h4>${g.gains.map(x => `<p>${x}</p>`).join('')}</div>
-        <div class="mini"><h4>채워야 할 운</h4>${g.fills.map(x => `<p>${x}</p>`).join('')}</div>
-      </div>
-      <div class="story-box">
-        <h4>2027년, 실제로 이렇게 일어나요</h4>
-        <p>${g.story}</p>
-      </div>
-      <div class="act-box">
-        <h4>그래서 실제로 어떻게 하면 되나요</h4>
-        ${g.actions.map(a => `<div class="act-row"><span class="tag">${a[0]}</span><span>${a[1]}</span></div>`).join('')}
-      </div>
-      <p class="tiny">${g.note}</p>
-    </div>
-  </article>`;
-
-  const side = (o, iconName, cls) => `
-    <div class="mini ${cls}">
-      <h4>${ico(iconName, 16)} ${o.name}</h4>
-      <div class="big-plain">${o.sip}(${o.sipPlain})${o.unsung ? ` · ${o.unsung}(${o.unsungPlain})` : ''}</div>
-      ${o.paras.map(p => `<p>${p}</p>`).join('')}
-      <div class="doavoid">
-        <div class="do"><b>챙길 것</b>${o.do.map(x => `<span>${x}</span>`).join('')}</div>
-        <div class="dont"><b>피할 것</b>${o.avoid.map(x => `<span>${x}</span>`).join('')}</div>
-      </div>
-    </div>`;
-
-  const sewoon = `
-  <article class="secret">
-    <div class="secret-head">
-      <span class="secret-seal seal-coral">${ico('sun', 18)}</span>
-      <div>
-        <div class="secret-no">비법 셋 · 2027년의 겉과 속</div>
-        <h3>남들 눈에 보이는 성과 vs 통장에 남는 실속</h3>
-      </div>
-    </div>
-    <p class="secret-q">2027년은 하늘의 기운이 겉을, 땅의 기운이 속을 맡아요. 둘을 나눠 봐야 올해의 실속이 보입니다.</p>
-    <div class="secret-body">
-      <div class="two-col">
-        ${side(s.outer, 'sun', 'half-sun')}
-        ${side(s.inner, 'moon', 'half-moon')}
-      </div>
-      <p class="essay-lead small">${s.bridge}</p>
-      <h4 class="sub-h">내 사주와 2027년이 만나는 자리</h4>
-      <div class="rel-list">
-        ${s.rels.map(x => `<div class="rel"><span class="tag ${x.type === '충' ? 'chung' : ''}">${x.type}</span><span><b>${x.where} ${x.branchKo}</b> — ${x.text}</span></div>`).join('')}
-      </div>
-      <p class="tiny">${s.note}</p>
-    </div>
-  </article>`;
-
-  return `<div class="secret-stack">${nayin}${gongmang}${sewoon}</div>`;
+      <div class="mrow-body"><b>${m.tag}</b><span>${m.line}</span></div>
+      ${m.extra ? `<p class="mrow-extra">${m.extra}</p>` : ''}
+    </li>`).join('');
+  return `
+  <section class="card" id="sel4">
+    ${secHead('honey', 'leaf', '2027년 열두 달 흐름', '절기 기준 달마다의 기상도 — 훑어보고 표시해 두세요')}
+    ${secLead('세 달만 표시해 두면 나머지는 잊어도 됩니다.', r.year.score, ['★ 많은 달', '조심할 달', '쉬어 갈 달'])}
+    <ul class="mlist">${rows}</ul>
+    <p class="tiny">별이 많을수록 흐름이 환한 달이에요. 별 2개 이하인 달은 큰 결정을 미루세요.</p>
+  </section>`;
 }
 
-/* ── 월별 ─────────────────────────────────── */
 function weatherIcon(key) {
   const c = { rain: '#7E95A6', cloud: '#B0A08A', breeze: '#8FA98A', clear: '#8CA06B', sun: '#D2A055' }[key] || '#B0A08A';
   if (key === 'sun') return `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="${c}" fill-opacity=".22"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></svg>`;
@@ -376,191 +406,202 @@ function weatherIcon(key) {
   return `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 15.4h9.4a3 3 0 0 0 0-6 4.2 4.2 0 0 0-8-1 3.4 3.4 0 0 0-1.4 7z" fill="${c}" fill-opacity=".1"/><path d="M8.5 18.4l-.9 2M12 18.4l-.9 2M15.5 18.4l-.9 2"/></svg>`;
 }
 
-function renderMonths(r) {
-  const cols = ['#7E95A6', '#B0A08A', '#C9B69A', '#8FA98A', '#D2A055'];
-  const strip = r.months.map(m => `<div><span style="background:${cols[Math.min(4, m.stars - 1)]}"></span>${m.m}월</div>`).join('');
+/* ── ⑤ 타고난 본질 ──────────────────────────── */
+function renderEssence(r) {
+  const e = r.essence;
+  const items = e.items.map(it => `
+    <article class="essay">
+      <h4><span class="e-ico">${ico(it.icon, 16)}</span>${it.name}</h4>
+      ${it.paras.filter(Boolean).map(p => `<p>${p}</p>`).join('')}
+      <p class="essay-tip">${ico('sparkle', 13)} ${it.tip}</p>
+    </article>`).join('');
   return `
-  <div class="month-strip">${strip}</div>
-  <div class="month-grid">
-    ${r.months.map(m => {
-      const col = cols[Math.min(4, m.stars - 1)];
-      return `<div class="mcard">
-        <div class="mcard-top">
-          <div class="gz">${m.koName}</div>
-          <div class="range">${m.range}</div>
-        </div>
-        <div class="w">${weatherIcon(m.weather.key)}<b style="color:${col}">${m.weather.name}</b><i>${m.weather.desc}</i></div>
-        <div class="sip"><span>${m.sip}</span> ${m.sipPlain} · ${m.animal}의 달</div>
-        <div class="line">${m.line}</div>
-        <div class="extra">${m.extra}</div>
-        <div class="mact">
-          <div class="mdo"><b>챙길 것</b>${m.tip}</div>
-          <div class="mno"><b>피할 것</b>${m.caution}</div>
-        </div>
-        ${m.notes.length ? `<div class="tip">${m.notes.slice(0, 2).join(' ')}</div>` : ''}
-      </div>`;
-    }).join('')}
-  </div>`;
+  <section class="card" id="sel5">
+    ${secHead('wood', 'sprout', '타고난 본질', '성격 · 연애 · 일 · 돈, 네 가지만 짧게')}
+    ${secLead(e.headline, e.score, e.kw, `기운 ${e.score}%`)}
+    <div class="essay-grid">${items}</div>
+    <p class="elem-note">${e.elementLine}</p>
+    ${renderWonguk(r)}
+  </section>`;
 }
 
-/* ── 처방 ─────────────────────────────────── */
+/* ── ⑥ 처방 ─────────────────────────────────── */
 function renderRx(r) {
   const p = r.prescription;
   return `
-  <div class="rx-hero">
-    ${elemBadge(p.el, 46)}
-    <div>
-      <div class="rx-title">${p.title}</div>
-      <div class="rx-sub">${p.theme}</div>
+  <section class="card" id="sel6">
+    ${secHead('honey', 'drop', '2027년 처방', '부족한 기운을 색 · 방위 · 행동으로 채우는 법')}
+    ${secLead(p.short, null, [p.color[0], p.dir, p.num])}
+    <p class="body-p">${p.why}</p>
+    <div class="rx-hero">
+      ${elemBadge(p.el, 44)}
+      <div><div class="rx-title">${p.title}</div><div class="rx-sub">3주만 해 보면 달라져요</div></div>
     </div>
-  </div>
-  <p class="essay-lead small">${p.why}</p>
-  <div class="presc-grid">
-    <div class="presc">
-      <div class="lbl">곁에 두면 좋은 색</div>
-      <div class="swatches">${p.colorHex.map(c => `<i style="background:${c}"></i>`).join('')}</div>
-      <div class="val">${p.color.join(' · ')}</div>
+    <div class="presc-grid">
+      <div class="presc"><div class="lbl">곁에 두면 좋은 색</div>
+        <div class="swatches">${p.colorHex.map(c => `<i style="background:${c}"></i>`).join('')}</div>
+        <div class="val">${p.color.join(' · ')}</div></div>
+      <div class="presc"><div class="lbl">방위 · 시간 · 숫자</div><div class="val">${p.dir} · ${p.time} · ${p.num}</div></div>
+      <div class="presc"><div class="lbl">공간 · 소품</div><div class="val">${p.space} · ${p.item}</div></div>
+      <div class="presc"><div class="lbl">행동 · 음식</div><div class="val">${p.act} · ${p.food}</div></div>
     </div>
-    <div class="presc">
-      <div class="lbl">방위 · 시간 · 숫자</div>
-      <div class="val">${p.dir}<br>${p.time}<br>${p.num}</div>
-    </div>
-    <div class="presc">
-      <div class="lbl">공간 · 소품</div>
-      <div class="val">${p.space.join(' · ')}<br><span class="mute">${p.item.join(' · ')}</span></div>
-    </div>
-    <div class="presc">
-      <div class="lbl">행동 · 음식</div>
-      <div class="val">${p.act.join(' · ')}<br><span class="mute">${p.food.join(' · ')}</span></div>
-    </div>
-  </div>
-  <p class="tiny">${p.thinNote ? p.thinNote + ' ' : ''}${p.howNote}</p>`;
+    <p class="tiny">${p.note}</p>
+  </section>`;
 }
 
-/* ── 대운 ─────────────────────────────────── */
-function renderDaewoon(r, chart) {
-  const nowAge = new Date().getFullYear() - chart.solar.y;
+/* ── 저장 · 공유 ───────────────────────────── */
+function saveBar(id) {
   return `
-  <p class="essay-lead small">${r.daewoon.plainNote}</p>
-  <p class="section-sub">${r.daewoon.note} 만 ${Math.round(r.daewoon.startAge)}세에 첫 대운이 들고, 10년마다 판이 바뀝니다. 옆으로 넘겨 보세요.</p>
-  <div class="dw-scroll"><div class="dw-row">
-    ${r.daewoon.list.map(d => {
-      const on = nowAge >= d.fromAge && nowAge < d.fromAge + 10;
-      return `<div class="dw ${on ? 'now' : ''}">
-        <div class="age">${Math.round(d.fromAge)}세</div>
-        <div class="gz">${d.ko || ''}</div>
-        <div class="sip">${d.sip} · ${d.unsungKo}</div>
-        <div class="dw-plain">${d.sipPlain}<br>${d.unsungPlain}</div>
-      </div>`;
-    }).join('')}
-  </div></div>`;
+  <div class="save-bar" id="${id}">
+    <span class="save-label">간직하기</span>
+    <button class="sbtn" data-act="card" type="button">🖼 요약 카드 저장</button>
+    <button class="sbtn" data-act="pdf" type="button">📄 PDF로 저장</button>
+    <button class="sbtn" data-act="link" type="button">🔗 링크 복사</button>
+  </div>`;
+}
+
+function renderShare(r) {
+  return `
+  <section class="card" id="sel7">
+    ${secHead('coral', 'gift', '간직하고 나누기', '카드로 저장하거나 PDF로 인쇄해 두세요')}
+    ${saveBar('saveBarBottom')}
+    <p class="tiny">PDF는 인쇄 창에서 ‘PDF로 저장’을 고르면 됩니다. 입력한 생년월일은 서버로 보내지 않아요. 모든 계산은 이 브라우저 안에서 끝납니다.</p>
+    <button class="linkish" id="btnRelock" type="button">잠금 다시 걸기 (테스트용)</button>
+  </section>`;
 }
 
 /* ── 전체 그리기 ───────────────────────────── */
 let last = null;
 
-function renderResult(chart, r, scrollMode = 'smooth') {
-  const c = chart;
-  const html = `
-  <section class="card hero" id="sel0">
-    <span class="hero-year-badge">2027 · 붉은 양의 해</span>
-    <div class="hero-art">${ART.sheep}</div>
-    <p class="hero-anim">${r.hero.animals}</p>
-    <h2 class="hero-day">${r.hero.dayName}</h2>
-    <p class="hero-title">${r.hero.dayTitle}</p>
-    <p class="hero-lead">${r.hero.lead}</p>
-    <div class="hero-kw">
-      ${r.hero.kw.map(k => `<span class="kw">${k}</span>`).join('')}
-      <span class="kw strong">${r.hero.strong ? '기운 넉넉' : '기운 보충'} ${r.hero.balance}%</span>
-    </div>
-    <div class="hero-year">
-      <div class="hy-row"><span class="hy-ico sun">${ico('sun', 18)}</span><b>겉운</b><span>${r.secrets.sewoon.outer.name}</span></div>
-      <div class="hy-row"><span class="hy-ico moon">${ico('moon', 18)}</span><b>속운</b><span>${r.secrets.sewoon.inner.name}</span></div>
-    </div>
-    <p class="hero-meta">${r.hero.solarTxt} · ${r.hero.lunarTxt} · ${r.hero.hourTxt} · ${r.hero.gender}</p>
-    <p class="hero-note">${ico('sparkle', 13)} ${r.hero.strong ? '타고난 힘이 넉넉한 편이라, 그 힘을 어디에 쓸지가 관건이에요.' : '타고난 힘이 조금 모자란 편이라, 나를 채워 주는 것을 먼저 챙기는 게 좋아요.'}</p>
-  </section>
-
-  <section class="card" id="sel1">
-    <div class="sec-head">
-      <span class="sec-ico wood">${ico('sprout', 20)}</span>
-      <div><h3>나의 타고난 본질</h3><p>성격 · 연애 · 일 · 돈, 네 가지로 나눠 길게 풀었어요</p></div>
-    </div>
-    ${renderEssence(r)}
-  </section>
-
-  <section class="card" id="sel2">
-    <div class="sec-head">
-      <span class="sec-ico coral">${ico('sun', 20)}</span>
-      <div><h3>2027 정미년, 나에게 오는 흐름</h3><p>붉은 양의 해 · 재물 · 직장 · 사람 · 건강</p></div>
-    </div>
-    ${renderYear(r)}
-  </section>
-
-  <section class="card" id="sel3">
-    <div class="sec-head">
-      <span class="sec-ico sky">${ico('sparkle', 20)}</span>
-      <div><h3>잘 안 알려진 세 가지 비법</h3><p>납음 · 빈자리 · 겉과 속 — 보통 만세력이 말해 주지 않는 것들</p></div>
-    </div>
-    ${renderSecrets(r)}
-  </section>
-
-  <section class="card" id="sel4">
-    <div class="sec-head">
-      <span class="sec-ico sage">${ico('leaf', 20)}</span>
-      <div><h3>2027년 열두 달</h3><p>절기 기준으로 나눈 달마다의 기상도와 챙길 것</p></div>
-    </div>
+function renderResult(chart, r, opts = {}) {
+  const scroll = opts.scroll ?? 'smooth';
+  const paid = `
+    ${renderConcern(r)}
+    ${renderTiming(r)}
+    ${renderDomains(r)}
     ${renderMonths(r)}
-  </section>
-
-  <section class="card" id="sel5">
-    <div class="sec-head">
-      <span class="sec-ico honey">${ico('drop', 20)}</span>
-      <div><h3>2027년 처방</h3><p>부족한 기운을 색 · 방위 · 행동으로 채우는 법</p></div>
-    </div>
+    ${renderEssence(r)}
     ${renderRx(r)}
-  </section>
+    ${renderShare(r)}`;
 
-  <section class="card" id="sel6">
-    <div class="sec-head">
-      <span class="sec-ico lilac">${ico('moon', 20)}</span>
-      <div><h3>10년 대운</h3><p>인생의 큰 계절 — 지금 내가 어디에 서 있는지</p></div>
+  const html = `
+  ${renderHero(r)}
+  ${saveBar('saveBarTop')}
+  ${renderFree(r)}
+  <section class="locked-wrap${state.unlocked ? ' is-open' : ''}" id="paid">
+    <div class="locked-inner" id="paidInner">${paid}</div>
+    <div class="locked-veil" aria-hidden="true"></div>
+    <div class="paywall" id="paywall">
+      <div class="paywall-card">
+        <p class="pw-kicker">여기서부터는 잠금</p>
+        <b class="pw-title">🔓 990원으로 전체 비밀수첩 열기</b>
+        <ul class="pw-list">
+          <li>${r.concern.emoji} ${r.concern.label} 맞춤 집중 풀이 + 결정적 타이밍</li>
+          <li>✕ 피할 달 2곳 · ✓ 돈·기회 들어오는 달 2곳</li>
+          <li>재물 · 직장 · 인간관계 · 건강 네 가지 운세</li>
+          <li>2027년 열두 달 흐름과 처방</li>
+        </ul>
+        <button class="btn-primary" id="btnUnlock" type="button">990원으로 열기</button>
+        <button class="linkish" id="btnTestUnlock" type="button">체험판 미리 열기 (테스트용)</button>
+        <p class="tiny center">지금은 결제 연동 전이에요. 테스트 버튼은 결제 없이 열립니다.</p>
+      </div>
     </div>
-    ${renderDaewoon(r, c)}
-  </section>
-
-  <section class="card" id="sel7">
-    <div class="sec-head">
-      <span class="sec-ico coral">${ico('gift', 20)}</span>
-      <div><h3>간직하고 나누기</h3><p>요약 카드로 저장하거나 링크로 보내 보세요</p></div>
-    </div>
-    <div class="share-row">
-      <button class="btn-ghost primary" id="btnCard">요약 카드 PNG 저장</button>
-      <button class="btn-ghost" id="btnLink">링크 복사</button>
-      <button class="btn-ghost" id="btnText">글로 복사</button>
-      <button class="btn-ghost" id="btnPrint">인쇄하기</button>
-    </div>
-    <p class="tiny">입력한 생년월일은 서버로 보내지 않아요. 모든 계산은 이 브라우저 안에서 끝납니다.</p>
-  </section>
-  `;
+  </section>`;
 
   const box = $('#result');
   box.hidden = false;
-  $('#quicknav').hidden = false;
   box.innerHTML = html;
-  if (scrollMode !== 'none') {
-    requestAnimationFrame(() => setTimeout(() => {
-      const el = $('#result');
-      if (el) el.scrollIntoView({ behavior: scrollMode, block: 'start' });
-    }, 40));
+  if (scroll !== 'none') {
+    requestAnimationFrame(() => setTimeout(() => box.scrollIntoView({ behavior: scroll, block: 'start' }), 40));
   }
 
-  $('#btnCard').onclick = () => saveCard(r, c);
-  $('#btnLink').onclick = () => copy(location.href, '링크를 복사했습니다');
-  $('#btnText').onclick = () => copy(buildText(r, c), '요약 글을 복사했습니다');
-  $('#btnPrint').onclick = () => window.print();
+  bindResult(r, chart);
+  updateLockUI();
+  last = { chart, reading: r };
+  window.__last = last;
+}
 
-  last = { chart: c, reading: r };
+function bindResult(r, chart) {
+  $$('.save-bar').forEach(bar => {
+    $$('.sbtn', bar).forEach(b => {
+      b.onclick = () => {
+        const act = b.dataset.act;
+        if (act === 'card') saveCard(r, chart);
+        if (act === 'pdf') { toast('인쇄 창에서 ‘PDF로 저장’을 고르세요'); setTimeout(() => window.print(), 350); }
+        if (act === 'link') copy(location.href, '링크를 복사했습니다');
+      };
+    });
+  });
+  $$('.pick-row .pick').forEach(b => {
+    b.onclick = () => {
+      state.concern = b.dataset.concern;
+      const c = computeChart(lastInput);
+      if (c.error) return;
+      renderResult(c, buildReading(c, { concern: state.concern }), { scroll: 'none' });
+      syncUrl(lastInput);
+      const el = $('#sel1');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  });
+  const unlockBtn = $('#btnUnlock');
+  if (unlockBtn) unlockBtn.onclick = openPayModal;
+  const testBtn = $('#btnTestUnlock');
+  if (testBtn) testBtn.onclick = () => unlock('체험판으로 열었습니다 — 실제 결제는 없었어요');
+  const freeLink = $('#btnLinkFree');
+  if (freeLink) freeLink.onclick = () => copy(location.href, '링크를 복사했습니다');
+  const relock = $('#btnRelock');
+  if (relock) relock.onclick = () => {
+    state.unlocked = false;
+    try { localStorage.removeItem(UNLOCK_KEY); } catch (e) { /* 사생활 보호 모드 */ }
+    updateLockUI();
+    toast('잠금을 다시 걸었습니다');
+    const el = $('#paywall');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+}
+
+/* ── 잠금 · 결제 모달 ──────────────────────── */
+function updateLockUI() {
+  const wrap = $('#paid');
+  if (!wrap) return;
+  wrap.classList.toggle('is-open', state.unlocked);
+  const nav = $('#quicknav');
+  if (nav) nav.hidden = !state.unlocked;
+  const bar = $('#saveBarTop');
+  if (bar) bar.hidden = !state.unlocked;
+}
+
+function unlock(msg) {
+  state.unlocked = true;
+  try { localStorage.setItem(UNLOCK_KEY, '1'); } catch (e) { /* 저장 못 해도 이번 화면은 열림 */ }
+  closePayModal();
+  updateLockUI();
+  toast(msg || '전체 비밀수첩을 열었습니다');
+  const el = $('#sel1');
+  if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+}
+
+function openPayModal() {
+  const m = $('#payModal');
+  if (!m) return;
+  m.hidden = false;
+  requestAnimationFrame(() => m.classList.add('on'));
+  const close = $('#payClose');
+  if (close) close.onclick = closePayModal;
+  m.onclick = e => { if (e.target === m) closePayModal(); };
+  const pay = $('#btnPay');
+  if (pay) pay.onclick = () => unlock('테스트 결제로 열었습니다 — 실제 결제는 없었어요');
+  const t = $('#btnModalTest');
+  if (t) t.onclick = () => unlock('체험판으로 열었습니다 — 실제 결제는 없었어요');
+  const pay2 = $('#btnPayMain');
+  if (pay2) pay2.onclick = () => unlock('테스트 결제로 열었습니다 — 실제 결제는 없었어요');
+}
+
+function closePayModal() {
+  const m = $('#payModal');
+  if (!m || m.hidden) return;
+  m.classList.remove('on');
+  setTimeout(() => { m.hidden = true; }, 180);
 }
 
 /* ── 저장 · 공유 ───────────────────────────── */
@@ -585,21 +626,6 @@ async function saveCard(r, c) {
   }
 }
 
-function buildText(r, c) {
-  const p = r.hanja.pillars.map(x => `${x.stemKo}${x.branchKo}`).join(' ');
-  return [
-    `사주탐정 2027 · 나의 사주 이야기`,
-    `생년: ${c.solar.y}-${String(c.solar.m).padStart(2, '0')}-${String(c.solar.d).padStart(2, '0')} (${c.hourKnown ? '시진 입력' : '시간 모름'})`,
-    `사주: ${p}`,
-    `일간: ${r.hero.ilganKo} — ${r.hero.dayTitle}`,
-    `납음: ${r.secrets.nayin.name} (${r.secrets.nayin.img})`,
-    `2027 정미년: 겉운 ${r.secrets.sewoon.outer.name} · 속운 ${r.secrets.sewoon.inner.name}`,
-    `처방: ${r.prescription.ko} 기운 — ${r.prescription.color.join('·')}, ${r.prescription.dir}`,
-    ``,
-    location.href,
-  ].join('\n');
-}
-
 async function copy(text, msg) {
   try {
     await navigator.clipboard.writeText(text);
@@ -618,26 +644,31 @@ function toast(msg) {
   if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
   t.textContent = msg; t.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('on'), 2200);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 2400);
 }
 
 /* ── 실행 ─────────────────────────────────── */
-function run(scrollMode = 'smooth') {
-  const input = {
+function readInput() {
+  return {
     calendar: state.calendar,
     y: +$('#fYear').value,
     m: +$('#fMonth').value,
     d: +$('#fDay').value,
     leap: $('#fLeap').checked,
-    hour: +$('#fHour').value === HOUR_OPTIONS.length ? null : HOUR_OPTIONS[+$('#fHour').value].hour,
+    hour: $('#fNoHour').checked ? null : HOUR_OPTIONS[+$('#fHour').value]?.hour ?? null,
     minute: 0,
     gender: state.gender,
     jaMode: $('#fJo').checked ? 'jo' : 'ya',
   };
+}
+
+function run(scrollMode = 'smooth') {
+  const input = readInput();
   const chart = computeChart(input);
   if (chart.error) { toast(chart.error); return; }
-  const reading = buildReading(chart);
-  renderResult(chart, reading, scrollMode);
+  lastInput = input;
+  const reading = buildReading(chart, { concern: state.concern });
+  renderResult(chart, reading, { scroll: scrollMode });
   syncUrl(input);
 }
 
@@ -648,12 +679,14 @@ function syncUrl(input) {
   if (input.leap) q.set('l', '1');
   q.set('h', input.hour === null ? 'x' : input.hour);
   q.set('g', input.gender);
+  q.set('k', state.concern);
   if (input.jaMode === 'jo') q.set('j', 'jo');
   history.replaceState(null, '', `${location.pathname}?${q.toString()}`);
 }
 
 function loadFromUrl() {
   const q = new URLSearchParams(location.search);
+  if (q.has('k') && CONCERNS.some(c => c.key === q.get('k'))) state.concern = q.get('k');
   if (!q.has('y')) return false;
   state.calendar = q.get('c') === 'l' ? 'lunar' : 'solar';
   state.gender = q.get('g') === 'f' ? 'f' : 'm';
@@ -666,9 +699,12 @@ function loadFromUrl() {
   updateDays(+q.get('d'));
   if (q.get('l') === '1') { $('#fLeap').checked = true; updateDays(+q.get('d')); }
   const h = q.get('h');
-  if (h === 'x') $('#fHour').value = HOUR_OPTIONS.length;
-  else {
+  if (h === 'x') {
+    $('#fNoHour').checked = true;
+    $('#fHour').value = HOUR_OPTIONS.length;
+  } else {
     const idx = HOUR_OPTIONS.findIndex(o => String(o.hour) === h);
+    $('#fNoHour').checked = false;
     $('#fHour').value = idx >= 0 ? idx : HOUR_OPTIONS.length;
   }
   $('#fJo').checked = q.get('j') === 'jo';
@@ -688,13 +724,21 @@ function bind() {
   });
   ['#fYear', '#fMonth'].forEach(s => $(s).onchange = () => { refreshLeap(); updateDays(); });
   $('#fLeap').onchange = () => updateDays();
+  $('#fHour').onchange = () => {
+    $('#fNoHour').checked = +$('#fHour').value === HOUR_OPTIONS.length;
+  };
+  $('#fNoHour').onchange = () => {
+    if ($('#fNoHour').checked) $('#fHour').value = HOUR_OPTIONS.length;
+  };
   $('#btnCalc').onclick = () => run('smooth');
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePayModal(); });
 }
 
 const coverArts = $('.cover-arts');
 if (coverArts) coverArts.innerHTML = ART.sheep;
 
+try { state.unlocked = localStorage.getItem(UNLOCK_KEY) === '1'; } catch (e) { state.unlocked = false; }
 initForm();
 bind();
 if (loadFromUrl()) run('auto');
-window.__app = { computeChart, buildReading, renderCard, run, ART };
+window.__app = { computeChart, buildReading, renderCard, renderOg, run, ART, state, unlock, relock: () => { state.unlocked = false; try { localStorage.removeItem(UNLOCK_KEY); } catch (e) { } updateLockUI(); } };
