@@ -183,4 +183,6 @@ solar→lunar→solar     894건  실패 0
 - 최종 확인: 로컬 `main`과 `origin/main`의 `git diff --stat` 0건, `git ls-remote origin main` = 로컬 HEAD.
 - GitHub Pages: API 조회 결과 **404(미설정)** — 설정하지 않았습니다(계획대로 Pages API 미접근). 공개 주소 https://tententne.github.io/-2027/ 도 현재 404이므로, 라이브 공개는 사용자가 저장소 Settings → Pages에서 branch `main` / root를 켜야 합니다.
 - 원격 파일 확인: `raw.githubusercontent.com/.../index.html` 의 `<title>`이 `사주탐정 2027 · 2027년을 몰래 훔쳐보는 명리 비밀수첩`으로 반영됨.
-- 4차(990원 잠금·고민 맞춤) 배포 커밋: **(푸시 후 `git rev-parse --short HEAD` 값)** — 로컬 `main` = `origin/main` 확인, `index.html`이 4차 개편본인지 `single.html`·`src/digest.js` 존재로 확인.
+- 4차(990원 잠금·고민 맞춤) 배포 커밋: **`3a274b1`** — `07c50c8..3a274b1 main -> main` 푸시, `git ls-remote origin main` = 로컬 HEAD 일치. 이어서 OG 절대주소(`https://tententne.github.io/-2027/og.png`)·`og:url` 보정 커밋을 같은 브랜치에 추가.
+- **GitHub Pages가 켜져 있었습니다** — API 상태 `built`, 공개 주소 **https://tententne.github.io/-2027/** 가 HTTP 200. 이전 기록의 “Pages 미설정(404)”은 해소됨.
+- 라이브 실측(공개 주소, 390×844): 잠금 화면 → CTA → 모달 → 테스트 결제 열람 → 고민 전환(돈→건강) → 새로고침 유지까지 통과, 콘솔 오류 0, 글자수 5,105자 / 4,805자(시간 모름).
