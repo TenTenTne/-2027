@@ -105,7 +105,7 @@ export const ROLE_TITLE = {
 export const STRONG_LEAD = {
   true_best: '힘이 넘치는 해라, 이 달에 몰아서 해도 버틸 수 있어요.',
   true_worst: '힘이 넘치는 해지만, 이 달에는 그 힘을 아껴 두는 게 좋아요.',
-  true_money: '힘이 넘치는 해라, 이 달의 거래는 크게 잡아도 됩니다.',
+  true_money: '힘이 넘치는 해라, 이 달의 거래는 크게 잡아도 돼요.',
   false_best: '올해는 힘이 모자란 편이라, 이 달엔 하나만 골라 끝까지 가져가세요.',
   false_worst: '올해는 힘이 모자란 편이라, 이 달엔 벌이는 일을 접고 지키는 일만 하세요.',
   false_money: '올해는 힘이 모자란 편이라, 이 달의 거래도 작게 나눠서 하세요.',
