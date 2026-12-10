@@ -9,7 +9,7 @@ import {
   WEATHER, ELEM_STYLE, SIP_PLAIN, UNSUNG_PLAIN, ELEM_PLAIN,
 } from './content.js';
 import { STEM_ESSAY, SPOUSE_PALACE, YEAR_GROUP, YEAR_DOMAIN, OUTER_NAME, INNER_NAME, MONTH_EXTRA, SIP_YEAR_NOTE } from './essay.js';
-import { STAMP, ROAD, ROAD_MOVE, RELATION, CONCERN_QUESTION, SABOTAGE_FIX, CONCERN_PLAN } from './essence.js';
+import { STAMP, SCENE, SCENE_MOVE, RELATION, CONCERN_QUESTION, SABOTAGE_FIX, CONCERN_PLAN } from './essence.js';
 import {
   STEM_ONELINE, YEAR_ONELINE, TRAP, CONCERN_MAP, CONCERN_TAKE, CONCERN_DO,
   DOMAIN_LINE, DOMAIN_KW, GROUP_WORD, TIMING_NOTE, RX_NOTE,
@@ -75,7 +75,7 @@ function halfPhrase(avg) {
   if (avg >= 4.2) return '흐름이 아주 환한 편';
   if (avg >= 3.5) return '무난하게 풀리는 편';
   if (avg >= 2.8) return '오르내림이 있는 편';
-  return '정비와 준비가 필요한 편';
+  return '숨 고르며 가는 편';
 }
 
 function monthRange(list, i) {
@@ -277,7 +277,7 @@ export function buildReading(chart, opts = {}) {
 
   // ── 본질 부검 — 태어난 날의 기질을 일상 비유로 ─────────
   const st = STAMP[chart.dayStem];
-  const road = ROAD[group];
+  const road = SCENE[group];
   const trap = TRAP[group];
   const identity = {
     tag: st.tag,
@@ -285,7 +285,7 @@ export function buildReading(chart, opts = {}) {
     sub: chart.strong ? st.sub : st.subLow,
     tank: chart.strong ? st.tankFull : st.tankLow,
     balance: chart.balance,
-    fuel: '이 차의 연료는 칭찬이 아니라 ‘해냈다는 느낌’이에요. 하루에 작은 완료를 하나씩 만들면 연비가 확 올라가요.',
+    fuel: '이 사람의 힘은 칭찬이 아니라 ‘해냈다는 느낌’에서 나와요. 하루에 작은 완료를 하나씩 만들면 하루가 확 가벼워져요.',
   };
   const mask = {
     outer: st.mask.outer, inner: st.mask.inner,
@@ -344,19 +344,19 @@ export function buildReading(chart, opts = {}) {
     line: `${worst.map(m => `${m.m}월`).join('·')}은 피하고, ${best.map(m => `${m.m}월`).join('·')}에 움직이세요.`,
   };
 
-  // ── ③ 2027년 화학반응 — 내 차 × 올해 도로 ────────
+  // ── ③ 2027년 화학반응 — 나라는 사람 × 올해의 장면 ────────
   const chem = {
     tag: st.tag,
     roadName: road.name,
     road: road.text,
     collide: road.collide,
-    open: `당신의 차는 ‘${st.tag}’. 그 차로 2027년 ‘${road.name}’을 달리면 이렇게 돼요.`,
+    open: `당신은 ‘${st.tag}’. 그런 당신에게 2027년은 ‘${road.name}’. 이 둘이 만나면 이렇게 돼요.`,
     note: SIP_YEAR_NOTE[sw.sip],
-    move: ROAD_MOVE[group],
-    peak: `가속이 잘 먹히는 달이에요. 미뤄 둔 연락과 지원을 이 두 달에 몰아서 하세요. 여기서 건 일이 다음 계절까지 굴러갑니다.`,
-    pit: `브레이크를 밟아야 하는 달이에요. 새로 시작하지 말고, 이미 벌인 일을 정리하는 데만 쓰세요. 큰 지출은 이 두 달을 피하는 게 좋아요.`,
+    move: SCENE_MOVE[group],
+    peak: `힘이 잘 오르는 달이에요. 미뤄 둔 연락과 지원을 이 두 달에 몰아서 하세요. 여기서 건 일이 다음 계절까지 굴러갑니다.`,
+    pit: `숨을 고르며 가야 하는 달이에요. 새로 시작하지 말고, 이미 벌인 일을 정리하는 데만 쓰세요. 큰 지출은 이 두 달을 피하는 게 좋아요.`,
   };
-  chem.first = `상반기는 ${halves.first.phrase}이에요. ${halves.first.phrase.includes('정비') ? '시동을 걸기 전에 정비부터 하세요. 급하게 출발하면 반드시 어딘가에서 다시 멈춰요.' : '이 구간에서는 속도를 조금 올려도 괜찮아요. 다만 앞차와 거리를 두는 건 잊지 마세요.'}`;
+  chem.first = `상반기는 ${halves.first.phrase}이에요. ${halves.first.phrase.includes('숨 고르') ? '먼저 숨을 고르고 시작하세요. 급하게 나서면 반드시 어딘가에서 다시 멈춰요.' : '이 구간에서는 조금 서둘러도 괜찮아요. 다만 앞사람과 거리를 두는 건 잊지 마세요.'}`;
   chem.second = `하반기는 ${halves.second.phrase}이에요. ${halves.advice}`;
 
   // ── 네 가지 운세 (한 줄 요약) ───────────────────
@@ -381,7 +381,7 @@ export function buildReading(chart, opts = {}) {
     inner: INNER_NAME[sw.branchSip],
     halves,
     note: SIP_YEAR_NOTE[sw.sip],
-    move: ROAD_MOVE[group],
+    move: SCENE_MOVE[group],
   };
 
   // ── 처방 (한 줄) ───────────────────────────
@@ -398,9 +398,9 @@ export function buildReading(chart, opts = {}) {
   };
 
   const intro = {
-    bomb: '자폭은 성격이 나빠서가 아니라, 지칠 때마다 같은 순서로 무너지기 때문에 생겨요. 그래서 패턴을 알면 미리 브레이크를 밟을 수 있어요.',
+    bomb: '자폭은 성격이 나빠서가 아니라, 지칠 때마다 같은 순서로 무너지기 때문에 생겨요. 그래서 패턴을 알면 미리 멈출 수 있어요.',
     cheat: '치트키는 재능이 아니라 조건이에요. 조건이 맞으면 같은 사람이 두 배로 나가고, 안 맞으면 반도 못 내요.',
-    timing: '사고는 예고 없이 오지 않아요. 대개 사람이 지치는 달, 돈이 크게 움직이는 달에 몰려서 와요.',
+    timing: '큰일은 예고 없이 오지 않아요. 대개 사람이 지치는 달, 돈이 크게 움직이는 달에 몰려서 와요.',
     closing: `${stemEssay.care} 이 한 줄만 저장해 두고, 결정이 흔들릴 때 꺼내 보세요. 그리고 달력에 표시한 세 달만 지키면 나머지는 잊어도 괜찮아요.`,
   };
 

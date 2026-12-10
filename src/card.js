@@ -45,67 +45,81 @@ function textLines(ctx, text, x, y, maxW, lh, maxLines = 99) {
   return ls.length;
 }
 
-// 탐정 캐릭터 (canvas) — 웹 SVG와 같은 얼굴
-function drawDetective(ctx, cx, cy, k = 1, tint = '#FFD8C9') {
+// 거북이 탐정 (canvas) — 웹 SVG와 같은 얼굴
+function drawTurtle(ctx, cx, cy, k = 1, tint = '#FFD8C9') {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.scale(k, k);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 
-  // 그림자 · 발
+  // 그림자
   ctx.fillStyle = 'rgba(43,38,34,.07)';
-  ctx.beginPath(); ctx.ellipse(0, 66, 40, 8, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#F6D9CB';
-  ctx.beginPath(); ctx.ellipse(-18, 58, 12, 8, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(18, 58, 12, 8, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, 60, 45, 8, 0, 0, Math.PI * 2); ctx.fill();
 
-  // 몸통 (계란형 젤리)
-  ctx.beginPath();
-  ctx.moveTo(0, -52);
-  ctx.bezierCurveTo(31, -52, 51, -26, 51, 9);
-  ctx.bezierCurveTo(51, 38, 29, 56, 0, 56);
-  ctx.bezierCurveTo(-29, 56, -51, 38, -51, 9);
-  ctx.bezierCurveTo(-51, -26, -31, -52, 0, -52);
-  ctx.closePath();
-  ctx.fillStyle = tint; ctx.fill();
-  ctx.strokeStyle = 'rgba(43,38,34,.07)'; ctx.lineWidth = 2; ctx.stroke();
+  // 다리 · 앞발
+  const limb = (x, y, rx, ry) => {
+    ctx.fillStyle = tint; ctx.strokeStyle = 'rgba(43,38,34,.06)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  };
+  limb(-36, 48, 13, 9); limb(36, 48, 13, 9);
+  limb(-52, 14, 11, 8); limb(52, 14, 11, 8);
+
+  // 등딱지
+  ctx.fillStyle = tint;
+  ctx.strokeStyle = 'rgba(43,38,34,.12)'; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.ellipse(0, 16, 50, 33, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(43,38,34,.14)'; ctx.lineWidth = 2.2;
+  const hexScute = (hx, hy, r) => {
+    const h = r * 0.866;
+    ctx.beginPath();
+    ctx.moveTo(hx - r, hy);
+    ctx.lineTo(hx - r / 2, hy - h); ctx.lineTo(hx + r / 2, hy - h);
+    ctx.lineTo(hx + r, hy); ctx.lineTo(hx + r / 2, hy + h);
+    ctx.lineTo(hx - r / 2, hy + h); ctx.closePath(); ctx.stroke();
+  };
+  hexScute(0, 16, 13); hexScute(-24, 16, 10); hexScute(24, 16, 10);
+  hexScute(-12, 35, 9); hexScute(12, 35, 9);
+
+  // 머리
+  ctx.fillStyle = tint; ctx.strokeStyle = 'rgba(43,38,34,.07)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0, -34, 29, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
   // 눈
   ctx.fillStyle = '#2B2320';
-  ctx.beginPath(); ctx.arc(-17, 8, 9.2, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(17, 8, 9.2, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(-11, -34, 7.2, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(11, -34, 7.2, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#fff';
-  ctx.beginPath(); ctx.arc(-14, 4.6, 3.1, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(20, 4.6, 3.1, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(-8.6, -36.8, 2.6, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(13.4, -36.8, 2.6, 0, Math.PI * 2); ctx.fill();
 
   // 볼 · 입
   ctx.fillStyle = C.blush; ctx.globalAlpha = .55;
-  ctx.beginPath(); ctx.ellipse(-30, 23, 7.6, 4.8, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(30, 23, 7.6, 4.8, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-24, -22, 7, 4.4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(24, -22, 7, 4.4, 0, 0, Math.PI * 2); ctx.fill();
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = '#2B2320'; ctx.lineWidth = 2.8;
-  ctx.beginPath(); ctx.moveTo(-5.6, 25.4); ctx.quadraticCurveTo(-2.5, 28, .5, 25.4); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(4.6, 25.4); ctx.quadraticCurveTo(7.7, 28, 10.8, 25.4); ctx.stroke();
+  ctx.strokeStyle = '#2B2320'; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(-4.8, -22.6); ctx.quadraticCurveTo(-3.3, -20.3, -1.8, -22.6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(4.3, -22.6); ctx.quadraticCurveTo(5.8, -20.3, 7.3, -22.6); ctx.stroke();
 
   // 탐정 모자
   ctx.fillStyle = C.brown;
-  ctx.beginPath(); ctx.moveTo(-32, -31); ctx.quadraticCurveTo(-32, -55, 0, -55); ctx.quadraticCurveTo(32, -55, 32, -31); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-24, -51); ctx.quadraticCurveTo(-24, -75, 0, -75); ctx.quadraticCurveTo(24, -75, 24, -51); ctx.closePath(); ctx.fill();
   ctx.fillStyle = C.coral;
-  rr(ctx, -32, -36.5, 64, 7.4, 3.7); ctx.fill();
+  rr(ctx, -24, -57, 48, 6.4, 3.2); ctx.fill();
   ctx.fillStyle = C.brown;
-  ctx.beginPath(); ctx.ellipse(0, -30.4, 51, 8.6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, -48.6, 36, 7, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#FFE07A';
-  ctx.beginPath(); ctx.arc(0, -46.5, 3.4, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, -66, 3.2, 0, Math.PI * 2); ctx.fill();
 
   // 돋보기
   ctx.strokeStyle = '#6E9BC4'; ctx.lineWidth = 5;
   ctx.fillStyle = 'rgba(207,232,255,.5)';
-  ctx.beginPath(); ctx.arc(48, 34, 14.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(50, 30, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(40, 27); ctx.quadraticCurveTo(42, 24, 45, 23); ctx.stroke();
+  ctx.beginPath(); ctx.arc(50, 30, 7.5, Math.PI * 1.05, Math.PI * 1.5); ctx.stroke();
   ctx.strokeStyle = C.brown; ctx.lineWidth = 7;
-  ctx.beginPath(); ctx.moveTo(58, 44); ctx.lineTo(68, 54); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(58, 38); ctx.lineTo(67, 47); ctx.stroke();
 
   // 반짝이
   ctx.fillStyle = '#FFD166';
@@ -116,7 +130,7 @@ function drawDetective(ctx, cx, cy, k = 1, tint = '#FFD8C9') {
     ctx.lineTo(x - s, y); ctx.lineTo(x - s * .42, y - s * .42);
     ctx.closePath(); ctx.fill();
   };
-  ctx.globalAlpha = .9; spark(-56, -18, 7); ctx.fillStyle = '#FFC2CF'; spark(56, -24, 5.5);
+  ctx.globalAlpha = .9; spark(-54, -40, 7); ctx.fillStyle = '#FFC2CF'; spark(54, -32, 5.5);
   ctx.globalAlpha = 1;
 
   ctx.restore();
@@ -160,7 +174,7 @@ export async function renderCard(reading, chart, url) {
   ctx.fillText(SUB, 77, 208);
 
   const tint = TINT[reading.hero.el] || TINT[2];
-  drawDetective(ctx, 900, 150, 1.5, tint);
+  drawTurtle(ctx, 902, 140, 1.35, tint);
 
   // 구분선
   const DX = 76, DW = W - 152;
@@ -234,9 +248,9 @@ export async function renderCard(reading, chart, url) {
   chip(DX + 28 + (DW - 72) / 2 + 12, '✓ 움직일 달', reading.concern.timing.best.map(m => `${m.m}월`).join('·'), false, (DW - 72) / 2);
   y += cH + 26;
 
-  // 사고 구간 · 풀악셀 구간
+  // 소나기 달 · 햇살 달
   ctx.fillStyle = C.ink2; ctx.font = `700 20px ${F}`;
-  ctx.fillText('2027년 사고 구간 · 풀악셀 구간', DX, y);
+  ctx.fillText('2027년 소나기 오는 달 · 햇살 좋은 달', DX, y);
   y += 20;
   const colH = 152;
   const col = (x, title, items, bad, w) => {
@@ -257,8 +271,8 @@ export async function renderCard(reading, chart, url) {
     });
   };
   const cw = (DW - 16) / 2;
-  col(DX, '🚧 사고 다발', reading.timing.worst, true, cw);
-  col(DX + cw + 16, '🏁 풀악셀', reading.timing.best, false, cw);
+  col(DX, '☔ 소나기 달', reading.timing.worst, true, cw);
+  col(DX + cw + 16, '🌞 햇살 달', reading.timing.best, false, cw);
   y += colH + 30;
 
   // 점수 한 줄
@@ -324,10 +338,10 @@ export async function renderOg() {
   rr(ctx, 84, 306, 700, 132, 26); ctx.fill();
   ctx.strokeStyle = C.coralLine; ctx.lineWidth = 2; ctx.stroke();
   ctx.fillStyle = C.ink; ctx.font = `400 36px ${T}`;
-  ctx.fillText('“엔진은 스포츠카인데,', 116, 358);
-  ctx.fillText('브레이크는 자전거 브레이크”', 116, 406);
+  ctx.fillText('“불붙으면 새벽 세 시까지 가는데,', 116, 358);
+  ctx.fillText('불 끄는 스위치가 없어요”', 116, 406);
 
-  const tags = ['본질 부검 무료', '자폭 버튼 3가지', '사고 구간 · 풀악셀 구간', '990원 전체 풀이'];
+  const tags = ['본질 부검 무료', '자폭 버튼 3가지', '소나기 달 · 햇살 달', '990원 전체 풀이'];
   let tx = 84;
   ctx.font = `600 21px ${F}`;
   for (const t of tags) {
@@ -342,7 +356,7 @@ export async function renderOg() {
   ctx.fillStyle = C.ink3; ctx.font = `400 20px ${F}`;
   ctx.fillText('입춘·절기 시각까지 계산 · 입력한 생년월일은 서버로 보내지 않아요', 84, 566);
 
-  drawDetective(ctx, 1010, 300, 2.3, '#FFD8C9');
+  drawTurtle(ctx, 1010, 300, 2.0, '#FFD8C9');
 
   return canvas;
 }

@@ -16,55 +16,67 @@ const UNLOCK_KEY = 'sajutamjung2027.unlock';
 let lastInput = null;
 
 /* ── 그림(인라인 SVG) ───────────────────────── */
+// 등딱지 무늬 — 육각형 조각(scute)으로 거북이 등짝처럼
+const hexPath = (cx, cy, r) => {
+  const h = r * 0.866;
+  return `M${cx - r} ${cy}L${cx - r / 2} ${cy - h}L${cx + r / 2} ${cy - h}L${cx + r} ${cy}L${cx + r / 2} ${cy + h}L${cx - r / 2} ${cy + h}Z`;
+};
+const SHELL_SCUTES = [
+  [80, 112, 13], [56, 112, 10], [104, 112, 10], [68, 131, 9], [92, 131, 9],
+].map(([x, y, r]) => `<path class="m-shell-line" d="${hexPath(x, y, r)}"/>`).join('');
+
 const ART = {
-  // 탐정 캐릭터 (얼굴) — 색은 오행에 따라 입혀요
-  mascotBody: (c) => `<svg viewBox="0 0 160 160" class="mascot-svg" aria-hidden="true">
-    <ellipse class="m-shadow" cx="80" cy="147" rx="40" ry="8"/>
-    <ellipse class="m-foot" cx="62" cy="139" rx="12" ry="8"/>
-    <ellipse class="m-foot" cx="98" cy="139" rx="12" ry="8"/>
-    <path class="m-body" style="fill:${c}" d="M80 26c31 0 51 27 51 62 0 31-22 51-51 51s-51-20-51-51c0-35 20-62 51-62z"/>
+  // 거북이 탐정 (얼굴) — 등딱지·몸통 색은 오행에 따라 입혀요
+  mascotBody: (c) => `<svg viewBox="0 0 160 168" class="mascot-svg" aria-hidden="true">
+    <ellipse class="m-shadow" cx="80" cy="156" rx="45" ry="8"/>
+    <ellipse class="m-limb" cx="44" cy="144" rx="13" ry="9" style="fill:${c}"/>
+    <ellipse class="m-limb" cx="116" cy="144" rx="13" ry="9" style="fill:${c}"/>
+    <ellipse class="m-limb" cx="28" cy="110" rx="11" ry="8" style="fill:${c}"/>
+    <ellipse class="m-limb" cx="132" cy="110" rx="11" ry="8" style="fill:${c}"/>
+    <ellipse class="m-shell" cx="80" cy="112" rx="50" ry="33" style="fill:${c}"/>
+    ${SHELL_SCUTES}
+    <circle class="m-head" cx="80" cy="62" r="29" style="fill:${c}"/>
     <g class="m-face">
-      <circle class="m-eye" cx="63" cy="86" r="9.2"/>
-      <circle class="m-eye" cx="97" cy="86" r="9.2"/>
-      <circle class="m-glint" cx="66" cy="82.6" r="3.1"/>
-      <circle class="m-glint" cx="100" cy="82.6" r="3.1"/>
-      <ellipse class="m-blush" cx="50" cy="101" rx="7.6" ry="4.8"/>
-      <ellipse class="m-blush" cx="110" cy="101" rx="7.6" ry="4.8"/>
-      <path class="m-mouth" d="M74.4 103.4c1.8 2.6 4.8 2.6 6.6 0"/>
-      <path class="m-mouth" d="M84.6 103.4c1.8 2.6 4.8 2.6 6.6 0"/>
+      <circle class="m-eye" cx="69" cy="62" r="7.2"/>
+      <circle class="m-eye" cx="91" cy="62" r="7.2"/>
+      <circle class="m-glint" cx="71.4" cy="59.2" r="2.6"/>
+      <circle class="m-glint" cx="93.4" cy="59.2" r="2.6"/>
+      <ellipse class="m-blush" cx="56" cy="74" rx="7" ry="4.4"/>
+      <ellipse class="m-blush" cx="104" cy="74" rx="7" ry="4.4"/>
+      <path class="m-mouth" d="M75.2 73.4c1.5 2.3 4 2.3 5.5 0"/>
+      <path class="m-mouth" d="M84.3 73.4c1.5 2.3 4 2.3 5.5 0"/>
     </g>
     <g class="m-hat">
-      <path class="m-crown" d="M48 47c0-17 14-27 32-27s32 10 32 27z"/>
-      <rect class="m-band" x="48" y="41.5" width="64" height="7.4" rx="3.7"/>
-      <ellipse class="m-brim" cx="80" cy="49.4" rx="51" ry="9.4"/>
-      <ellipse class="m-brim-top" cx="80" cy="47.6" rx="51" ry="8.6"/>
-      <circle class="m-badge" cx="80" cy="30.5" r="3.4"/>
+      <path class="m-crown" d="M56 45c0-15 10-24 24-24s24 9 24 24z"/>
+      <rect class="m-band" x="56" y="39" width="48" height="6.4" rx="3.2"/>
+      <ellipse class="m-brim" cx="80" cy="47.4" rx="36" ry="7"/>
+      <circle class="m-badge" cx="80" cy="30" r="3.2"/>
     </g>
     <g class="m-glass">
-      <circle class="m-lens" cx="128" cy="112" r="14.5"/>
-      <path class="m-lens-shine" d="M120 105a11 11 0 0 1 7-4"/>
-      <path class="m-handle" d="M138 122l13 13"/>
+      <circle class="m-lens" cx="130" cy="126" r="12"/>
+      <path class="m-lens-shine" d="M123 119a9 9 0 0 1 6-3.4"/>
+      <path class="m-handle" d="M138 134l9 9"/>
     </g>
-    <path class="m-spark" d="M28 58l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
-    <path class="m-spark sm" d="M132 66l1.5 3.6 3.6 1.5-3.6 1.5-1.5 3.6-1.5-3.6-3.6-1.5 3.6-1.5z"/>
+    <path class="m-spark" d="M26 56l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+    <path class="m-spark sm" d="M134 64l1.5 3.6 3.6 1.5-3.6 1.5-1.5 3.6-1.5-3.6-3.6-1.5 3.6-1.5z"/>
   </svg>`,
-  detectiveHead: (c) => `<svg viewBox="20 10 120 118" class="head-svg" aria-hidden="true">
-    <path class="m-body" style="fill:${c}" d="M80 26c31 0 51 27 51 62 0 31-22 51-51 51s-51-20-51-51c0-35 20-62 51-62z"/>
+  detectiveHead: (c) => `<svg viewBox="42 14 76 84" class="head-svg" aria-hidden="true">
+    <circle class="m-head" cx="80" cy="62" r="29" style="fill:${c}"/>
     <g class="m-face">
-      <circle class="m-eye" cx="63" cy="86" r="9.2"/>
-      <circle class="m-eye" cx="97" cy="86" r="9.2"/>
-      <circle class="m-glint" cx="66" cy="82.6" r="3.1"/>
-      <circle class="m-glint" cx="100" cy="82.6" r="3.1"/>
-      <ellipse class="m-blush" cx="50" cy="101" rx="7.6" ry="4.8"/>
-      <ellipse class="m-blush" cx="110" cy="101" rx="7.6" ry="4.8"/>
-      <path class="m-mouth" d="M74.4 103.4c1.8 2.6 4.8 2.6 6.6 0"/>
-      <path class="m-mouth" d="M84.6 103.4c1.8 2.6 4.8 2.6 6.6 0"/>
+      <circle class="m-eye" cx="69" cy="62" r="7.2"/>
+      <circle class="m-eye" cx="91" cy="62" r="7.2"/>
+      <circle class="m-glint" cx="71.4" cy="59.2" r="2.6"/>
+      <circle class="m-glint" cx="93.4" cy="59.2" r="2.6"/>
+      <ellipse class="m-blush" cx="56" cy="74" rx="7" ry="4.4"/>
+      <ellipse class="m-blush" cx="104" cy="74" rx="7" ry="4.4"/>
+      <path class="m-mouth" d="M75.2 73.4c1.5 2.3 4 2.3 5.5 0"/>
+      <path class="m-mouth" d="M84.3 73.4c1.5 2.3 4 2.3 5.5 0"/>
     </g>
     <g class="m-hat">
-      <path class="m-crown" d="M48 47c0-17 14-27 32-27s32 10 32 27z"/>
-      <rect class="m-band" x="48" y="41.5" width="64" height="7.4" rx="3.7"/>
-      <ellipse class="m-brim-top" cx="80" cy="47.6" rx="51" ry="8.6"/>
-      <circle class="m-badge" cx="80" cy="30.5" r="3.4"/>
+      <path class="m-crown" d="M56 45c0-15 10-24 24-24s24 9 24 24z"/>
+      <rect class="m-band" x="56" y="39" width="48" height="6.4" rx="3.2"/>
+      <ellipse class="m-brim" cx="80" cy="47.4" rx="36" ry="7"/>
+      <circle class="m-badge" cx="80" cy="30" r="3.2"/>
     </g>
   </svg>`,
   sprout: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7"/><path d="M12 14c0-3.3-2.7-6-6-6 0 3.3 2.7 6 6 6z" fill="currentColor" fill-opacity=".14"/><path d="M12 12c0-3.3 2.7-6 6-6 0 3.3-2.7 6-6 6z" fill="currentColor" fill-opacity=".1"/></svg>`,
@@ -128,28 +140,39 @@ function initForm() {
   renderConcernPick();
 }
 
+const CONCERN_SHORT = { money: '돈·재물', work: '일·직장', love: '연애·인연', health: '건강·마음' };
+
+function concernChips(active) {
+  return CONCERNS.map(c => `
+    <button class="pick${c.key === active ? ' is-on' : ''}" type="button" data-concern="${c.key}" aria-pressed="${c.key === active}">
+      <span class="pick-emoji">${c.emoji}</span><span class="pick-label">${CONCERN_SHORT[c.key] || c.label}</span>
+    </button>`).join('');
+}
+
 function renderConcernPick() {
   const box = $('#concernPick');
   if (!box) return;
-  const SHORT = { money: '돈·재물', work: '일·직장', love: '연애·인연', health: '건강·마음' };
-  box.innerHTML = CONCERNS.map(c => `
-    <button class="pick${c.key === state.concern ? ' is-on' : ''}" type="button" data-concern="${c.key}" aria-pressed="${c.key === state.concern}">
-      <span class="pick-emoji">${c.emoji}</span><span class="pick-label">${SHORT[c.key] || c.label}</span>
-    </button>`).join('');
-  $$('.pick', box).forEach(b => {
-    b.onclick = () => {
-      state.concern = b.dataset.concern;
-      renderConcernPick();
-      if (lastInput) {
-        const chart = computeChart(lastInput);
-        if (!chart.error) {
-          const reading = buildReading(chart, { concern: state.concern });
-          renderResult(chart, reading, { scroll: 'none' });
-          syncUrl(lastInput);
-        }
-      }
-    };
-  });
+  box.innerHTML = concernChips(state.concern);
+}
+
+/* 고민을 바꾸면 고민 맞춤 풀이·움직일 달/피할 달·요약 카드까지 그 자리에서 다시 그립니다 */
+function setConcern(key) {
+  if (!CONCERNS.some(c => c.key === key)) return;
+  const changed = state.concern !== key;
+  state.concern = key;
+  renderConcernPick();
+  if (!lastInput) return;
+  const chart = computeChart(lastInput);
+  if (chart.error) return;
+  const before = $('#free') ? $('#free').getBoundingClientRect().top : null;
+  renderResult(chart, buildReading(chart, { concern: key }), { scroll: 'none' });
+  syncUrl(lastInput);
+  const after = $('#free') ? $('#free').getBoundingClientRect().top : null;
+  if (before !== null && after !== null) window.scrollBy(0, after - before);
+  if (changed) {
+    const c = CONCERNS.find(x => x.key === key);
+    if (c) toast(`${c.emoji} ${c.label} 기준으로 다시 풀었어요`);
+  }
 }
 
 function monthDays(y, m, calendar, leap) {
@@ -300,6 +323,8 @@ function renderMask(r) {
 /* ── 무료 맛보기 — 2027년 한 줄 예고 + 함정 ─── */
 function renderPreview(r) {
   const f = r.free;
+  const one = r.identity.title.replace(/[.。]$/, '');
+  const preview = `나는 '${r.identity.tag}' 타입이래 ㅋㅋ — ${one} …`;
   return `
   <section class="card preview-card" id="free">
     <div class="free-tag">🔍 여기까지는 무료</div>
@@ -312,9 +337,15 @@ function renderPreview(r) {
     </div>
     <div class="free-concern">
       <span class="fc-k">내 고민 · ${f.concern.emoji} ${f.concern.label}</span>
-      <p>이 고민의 답은 아래 잠금 안에 있어요. ${f.tip}</p>
+      <div class="pick-row" id="freeConcernPick" role="group" aria-label="고민 분야 바꾸기">${concernChips(r.concern.key)}</div>
+      <p>고민을 바꾸면 아래 풀이와 달이 그 자리에서 다시 풀려요. ${f.tip}</p>
     </div>
-    <button class="linkish center" id="btnLinkFree" type="button">🔗 이 사주 링크 복사</button>
+    <div class="share-cta">
+      <p class="sc-k">💌 친구한테 내 결과 보내고, 너도 해보라고 하기</p>
+      <p class="sc-preview">“${preview}”</p>
+      <button class="btn-share" id="btnShareFree" type="button">내 결과 공유하기 💌</button>
+      <button class="linkish center" id="btnLinkFree" type="button">링크만 복사</button>
+    </div>
   </section>`;
 }
 
@@ -364,8 +395,6 @@ function renderCheats(r) {
 /* ── ③ 2027년 화학반응 + 내 고민 맞춤 ────────── */
 function renderChem(r) {
   const c = r.concern, x = r.chem;
-  const chips = CONCERNS.map(k => `<button class="pick${k.key === c.key ? ' is-on' : ''}" type="button" data-concern="${k.key}">
-      <span class="pick-emoji">${k.emoji}</span><span class="pick-label">${k.short}</span></button>`).join('');
   const scores = r.domains.map(d => `
     <div class="score-item">
       <span class="si-ico">${ico(d.icon, 15)}</span>
@@ -376,9 +405,9 @@ function renderChem(r) {
     </div>`).join('');
   return `
   <section class="card chem-card" id="sel3">
-    ${secHead('sky', 'target', '2027년 화학반응', '당신이라는 차 × 2027년이라는 도로', '3')}
+    ${secHead('sky', 'target', '2027년 화학반응', '당신이라는 사람 × 2027년의 장면', '3')}
     <div class="road">
-      <span class="road-name">2027년 도로 · ${x.roadName}</span>
+      <span class="road-name">2027년은 · ${x.roadName}</span>
       <p>${x.road}</p>
     </div>
     <div class="bubble chem-bubble">
@@ -390,8 +419,8 @@ function renderChem(r) {
       <p>${x.second}</p>
       <p class="chem-note">${x.note}</p>
       <div class="chem-pair">
-        <div class="cp good"><b>🏁 ${r.timing.best.map(m => m.m + '월').join('·')}</b><span>${x.peak}</span></div>
-        <div class="cp bad"><b>🚧 ${r.timing.worst.map(m => m.m + '월').join('·')}</b><span>${x.pit}</span></div>
+        <div class="cp good"><b>🌞 ${r.timing.best.map(m => m.m + '월').join('·')}</b><span>${x.peak}</span></div>
+        <div class="cp bad"><b>☔ ${r.timing.worst.map(m => m.m + '월').join('·')}</b><span>${x.pit}</span></div>
       </div>
     </div>
     <div class="score-strip">${scores}</div>
@@ -401,7 +430,7 @@ function renderChem(r) {
         <h4>그래서 내 고민은?</h4>
         <span>${c.q}</span>
       </div>
-      <div class="pick-row">${chips}</div>
+      <div class="concern-current"><span class="cc-e">${c.emoji}</span><b>${c.label}</b><i>위쪽 ‘내 고민’에서 바꾸면 이 풀이가 바로 바뀌어요</i></div>
       <p class="cb-why">${c.why}</p>
       <p class="cb-take">${c.take}</p>
       <ol class="cb-plan">${c.plan.map(v => `<li>${v}</li>`).join('')}</ol>
@@ -429,13 +458,13 @@ function renderTiming(r) {
     </article>`;
   return `
   <section class="card timing-card" id="sel4">
-    ${secHead('coral', 'calendar', '2027년 사고 다발 구간 vs 풀악셀 구간', '브레이크 꽉 밟을 달 2곳, 엑셀 밟을 달 2곳', '4')}
+    ${secHead('coral', 'calendar', '2027년 소나기 오는 달 vs 햇살 좋은 달', '우산 챙길 달 2곳, 소풍 가는 달 2곳', '4')}
     <p class="sec-lead-line">${r.timing.line}</p>
     <p class="sec-intro">${r.intro.timing}</p>
-    <h4 class="tl-h bad">🚧 사고 다발 구간</h4>
+    <h4 class="tl-h bad">☔ 소나기 오는 달</h4>
     <p class="tl-note bad">${r.timing.worstNote}</p>
     <div class="tl-col">${r.timing.worst.map(m => card(m, 'bad')).join('')}</div>
-    <h4 class="tl-h good">🏁 풀악셀 구간</h4>
+    <h4 class="tl-h good">🌞 햇살 좋은 달</h4>
     <p class="tl-note good">${r.timing.bestNote}</p>
     <div class="tl-col">${r.timing.best.map(m => card(m, 'good')).join('')}</div>
     <div class="halves">
@@ -495,6 +524,7 @@ function saveBar(id) {
     <span class="save-label">간직하기</span>
     <button class="sbtn" data-act="card" type="button">🖼 요약 카드</button>
     <button class="sbtn" data-act="pdf" type="button">📄 PDF 저장</button>
+    <button class="sbtn share" data-act="share" type="button">💌 공유하기</button>
     <button class="sbtn" data-act="link" type="button">🔗 링크 복사</button>
   </div>`;
 }
@@ -540,7 +570,7 @@ function renderResult(chart, r, opts = {}) {
         <ul class="pw-list">
           <li>내 인생 자폭 버튼 3가지 · 치트키 3가지</li>
           <li>2027년 화학반응 + ${r.concern.emoji} ${r.concern.label} 맞춤 풀이</li>
-          <li>사고 다발 구간 2곳 · 풀악셀 구간 2곳</li>
+          <li>소나기 오는 달 2곳 · 햇살 좋은 달 2곳</li>
           <li>열두 달 흐름 · 만세력 원국표</li>
         </ul>
         <button class="btn-primary" id="btnUnlock" type="button">990원으로 열기</button>
@@ -571,26 +601,18 @@ function bindResult(r, chart) {
         if (act === 'card') saveCard(r, chart);
         if (act === 'pdf') { toast('인쇄 창에서 ‘PDF로 저장’을 고르세요'); setTimeout(() => window.print(), 350); }
         if (act === 'link') copy(location.href, '링크를 복사했습니다');
+        if (act === 'share') shareResult(r);
       };
     });
   });
-  $$('.pick-row .pick').forEach(b => {
-    b.onclick = () => {
-      state.concern = b.dataset.concern;
-      const c = computeChart(lastInput);
-      if (c.error) return;
-      renderResult(c, buildReading(c, { concern: state.concern }), { scroll: 'none' });
-      syncUrl(lastInput);
-      const el = $('#sel1');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
-  });
+  const freeShare = $('#btnShareFree');
+  if (freeShare) freeShare.onclick = () => shareResult(r);
+  const freeLink = $('#btnLinkFree');
+  if (freeLink) freeLink.onclick = () => copy(location.href, '링크를 복사했습니다');
   const unlockBtn = $('#btnUnlock');
   if (unlockBtn) unlockBtn.onclick = openPayModal;
   const testBtn = $('#btnTestUnlock');
   if (testBtn) testBtn.onclick = () => unlock('체험판으로 열었습니다 — 실제 결제는 없었어요');
-  const freeLink = $('#btnLinkFree');
-  if (freeLink) freeLink.onclick = () => copy(location.href, '링크를 복사했습니다');
   const relock = $('#btnRelock');
   if (relock) relock.onclick = () => {
     state.unlocked = false;
@@ -678,6 +700,23 @@ async function copy(text, msg) {
     document.execCommand('copy'); ta.remove();
     toast(msg);
   }
+}
+
+/* ── 공유 (바이럴) — 모바일은 네이티브 공유 시트, 미지원 브라우저는 복사 ── */
+function sharePayload(r) {
+  const url = location.href.split('#')[0];
+  const one = r.identity.title.replace(/[.。]$/, '');
+  const text = `[사주탐정 2027] 나는 '${r.identity.tag}' 타입이래 ㅋㅋ "${one}" … 내 방구석 본성 소름 돋았어. 너는 뭐 나오는지 해봐!`;
+  return { title: '사주탐정 2027 · 방구석의 나를 뜯어보는 비밀수첩', text, url };
+}
+
+async function shareResult(r) {
+  const p = sharePayload(r);
+  if (navigator.share) {
+    try { await navigator.share(p); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; /* 사용자가 닫음 */ }
+  }
+  await copy(`${p.text}\n${p.url}`, '공유 문구를 복사했어요 — 카톡에 붙여넣으면 돼요');
 }
 
 let toastTimer;
@@ -773,6 +812,11 @@ function bind() {
     if ($('#fNoHour').checked) $('#fHour').value = HOUR_OPTIONS.length;
   };
   $('#btnCalc').onclick = () => run('smooth');
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.pick[data-concern]');
+    if (!b) return;
+    setConcern(b.dataset.concern);
+  });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closePayModal(); });
 }
 

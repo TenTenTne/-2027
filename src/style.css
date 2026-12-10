@@ -116,8 +116,8 @@ ul,ol{margin:0;padding:0;list-style:none}
   background:var(--coral-soft);display:inline-flex;align-items:center;justify-content:center;overflow:hidden;
 }
 .head-mascot::after{
-  content:"";width:34px;height:34px;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='20 10 120 118'%3E%3Cpath d='M80 26c31 0 51 27 51 62 0 31-22 51-51 51s-51-20-51-51c0-35 20-62 51-62z' fill='%23FFD8C9'/%3E%3Ccircle cx='63' cy='86' r='9.2' fill='%232B2320'/%3E%3Ccircle cx='97' cy='86' r='9.2' fill='%232B2320'/%3E%3Ccircle cx='66' cy='82.6' r='3.1' fill='%23fff'/%3E%3Ccircle cx='100' cy='82.6' r='3.1' fill='%23fff'/%3E%3Cellipse cx='50' cy='101' rx='7.6' ry='4.8' fill='%23FF9FB2' opacity='.55'/%3E%3Cellipse cx='110' cy='101' rx='7.6' ry='4.8' fill='%23FF9FB2' opacity='.55'/%3E%3Cpath d='M74.4 103.4c1.8 2.6 4.8 2.6 6.6 0M84.6 103.4c1.8 2.6 4.8 2.6 6.6 0' stroke='%232B2320' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M48 47c0-17 14-27 32-27s32 10 32 27z' fill='%238B5E3C'/%3E%3Crect x='48' y='41.5' width='64' height='7.4' rx='3.7' fill='%23FF6B8B'/%3E%3Cellipse cx='80' cy='47.6' rx='45' ry='8.6' fill='%238B5E3C'/%3E%3C/svg%3E") center/contain no-repeat;
+  content:"";width:36px;height:36px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='44 14 72 84'%3E%3Ccircle cx='80' cy='62' r='29' fill='%23FFD8C9'/%3E%3Ccircle cx='69' cy='62' r='7' fill='%232B2320'/%3E%3Ccircle cx='91' cy='62' r='7' fill='%232B2320'/%3E%3Ccircle cx='71.4' cy='59.2' r='2.5' fill='%23fff'/%3E%3Ccircle cx='93.4' cy='59.2' r='2.5' fill='%23fff'/%3E%3Cellipse cx='56' cy='74' rx='7' ry='4.4' fill='%23FF9FB2' opacity='.55'/%3E%3Cellipse cx='104' cy='74' rx='7' ry='4.4' fill='%23FF9FB2' opacity='.55'/%3E%3Cpath d='M75.2 73.4c1.5 2.3 4 2.3 5.5 0M84.3 73.4c1.5 2.3 4 2.3 5.5 0' stroke='%232B2320' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M56 45c0-15 10-24 24-24s24 9 24 24z' fill='%238B5E3C'/%3E%3Crect x='56' y='39' width='48' height='6.4' rx='3.2' fill='%23FF6B8B'/%3E%3Cellipse cx='80' cy='47.4' rx='36' ry='7' fill='%238B5E3C'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 .head-mascot.q{background:var(--sky-soft)}
 .head-mascot.q::after{filter:hue-rotate(-14deg)}
@@ -128,6 +128,10 @@ ul,ol{margin:0;padding:0;list-style:none}
 .m-shadow{fill:rgba(43,38,34,.07)}
 .m-foot{fill:#F6D9CB}
 .m-body{stroke:rgba(43,38,34,.07);stroke-width:2}
+.m-limb{stroke:rgba(43,38,34,.06);stroke-width:2}
+.m-shell{stroke:rgba(43,38,34,.12);stroke-width:2.4}
+.m-shell-line{fill:none;stroke:rgba(43,38,34,.14);stroke-width:2.4;stroke-linecap:round}
+.m-head{stroke:rgba(43,38,34,.07);stroke-width:2}
 .m-eye{fill:#2B2320}
 .m-glint{fill:#fff}
 .m-blush{fill:#FF9FB2;opacity:.55}
@@ -318,6 +322,37 @@ ul,ol{margin:0;padding:0;list-style:none}
 }
 .fc-k{font-size:12px;font-weight:800;color:var(--ink)}
 .free-concern p{font-size:11.5px;color:var(--ink-3)}
+.free-concern .pick-row{margin:8px 0 5px}
+.free-concern .pick{padding:7px 2px;background:#fff}
+
+/* ── 공유 CTA (무료 맛보기 끝) ─────────── */
+.share-cta{
+  margin-top:14px;padding:14px 13px 10px;border-radius:20px;text-align:center;
+  background:linear-gradient(160deg,#FFF3F6 0%,#F4FBF7 100%);
+  border:1px solid var(--coral-line);
+}
+.sc-k{font-size:11.8px;font-weight:800;color:var(--coral-deep);letter-spacing:-.01em}
+.sc-preview{
+  margin:7px 0 10px;font-size:11.5px;color:var(--ink-2);line-height:1.6;
+  background:#fff;border:1px dashed var(--coral-line);border-radius:12px;padding:8px 10px;
+  text-align:left;
+}
+.btn-share{
+  width:100%;border:0;border-radius:14px;padding:13px 16px;
+  background:linear-gradient(135deg,#FF7E9B,#FF5F83);color:#fff;
+  font-size:14.5px;font-weight:800;letter-spacing:-.02em;
+  box-shadow:0 8px 18px rgba(255,95,131,.26);cursor:pointer;
+}
+.btn-share:active{transform:translateY(1px) scale(.995)}
+
+/* ── 지금 고른 고민 (잠금 안) ──────────── */
+.concern-current{
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 10px;
+  background:var(--coral-soft);border:1px solid var(--coral-line);border-radius:12px;padding:8px 11px;
+}
+.concern-current .cc-e{font-size:15px;line-height:1}
+.concern-current b{font-size:12.5px;color:var(--coral-deep)}
+.concern-current i{flex-basis:100%;font-size:10.5px;font-style:normal;color:var(--ink-3);line-height:1.5}
 
 /* ── 잠금 ─────────────────────────────── */
 .locked-wrap{position:relative}
@@ -558,6 +593,7 @@ ul,ol{margin:0;padding:0;list-style:none}
   font-size:11.5px;font-weight:700;color:var(--ink-2);padding:7px 10px;cursor:pointer;
 }
 .sbtn:active{transform:scale(.98)}
+.sbtn.share{border-color:var(--coral-line);background:var(--coral-soft);color:var(--coral-deep);font-weight:800}
 .share-card .save-bar{margin-top:2px}
 
 /* ── 안내 · 푸터 ──────────────────────── */
@@ -654,7 +690,7 @@ ul,ol{margin:0;padding:0;list-style:none}
   body{background:#fff;font-size:11pt}
   .cover{min-height:0;padding:0 0 12pt}
   .cover-arts{width:90px}
-  .quicknav,.save-bar,.linkish,.modal,.toast,.advised,.advanced,#inputCard,.guide-card{display:none !important}
+  .quicknav,.save-bar,.linkish,.modal,.toast,.advised,.advanced,#inputCard,.guide-card,.share-cta{display:none !important}
   .card{box-shadow:none;border:1px solid #ddd;break-inside:avoid;page-break-inside:avoid;margin-bottom:10pt}
   .locked-wrap:not(.is-open) .locked-inner{filter:none;opacity:1;max-height:none}
   .pw-list,.paywall{display:none !important}
