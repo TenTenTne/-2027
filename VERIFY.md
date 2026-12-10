@@ -27,6 +27,12 @@
 | `single.html` (file://) | 같은 카피·잠금 동작 · 오류 0 |
 | 스크린샷 | `shots/60-copy-hero.png` · `61-copy-paywall.png`(`61b` 카드) · `62-copy-share.png` · `63-copy-modal.png` · `64-copy-320-hero.png` · `65-copy-320-paywall.png` |
 
+### 배포 · 라이브
+
+- 배포 커밋: **`ae65ec3`** — `6b2bcdd..ae65ec3 main -> main` 푸시, `git rev-parse HEAD` = `gh api commits/main` = `ae65ec3e8790d7b6097e1bf709af82772b33ad4a`.
+- GitHub Pages 라이브 **HTTP 200** · 390×844 실측에서 표지 말풍선·서브, 잠금 카드(제목·설명·버튼), 공유 박스 문구가 모두 반영, 콘솔 오류 0. 스크린샷 `shots/66-live-copy-hero.png` · `67-live-copy-share.png` · `68-live-copy-paywall.png`.
+- Vercel 배포는 메인 에이전트가 이어서 진행합니다.
+
 ## 0. 2026-12-10 개편 (6차) — 거북이 탐정 · 말랑한 비유 · 공유 강화
 
 사용자 지시 *"캐릭터를 거북이 탐정으로 해줘 ㅋㅋ"* · *"비유를 남녀 모두, 특히 2030 여성도 공감할 수 있는 부드러운 일상 비유로"* · *"공유 유입 늘리기"* · *"아래쪽에 궁금한 거 선택하는 창이 한 번 더 나오던데 아무 일도 안 일어나더라"* 에 따른 개편입니다.
