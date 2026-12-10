@@ -315,8 +315,15 @@ const API_BASE = (() => {
 const ENTRY_KEY = 'sajutamjung2027.entry';       // 결제 완료 기록 (다시 볼 때 서버에 재확인)
 const PENDING_KEY = 'sajutamjung2027.pending';   // 결제창 왕복용
 const pay = { ready: false, storeId: '', channelKey: '', preview: false, loaded: false };
-// run() 이 주소의 입력값을 다시 쓰기 때문에, ?preview 플래그는 첫 로드에서 미리 기억해 둔다
-const PREVIEW_REQUESTED = new URLSearchParams(location.search).has('preview');
+// run() 이 주소의 입력값을 다시 쓰기 때문에, ?preview 플래그는 첫 로드에서 미리 기억해 둔다.
+// 새로고침해도 미리보기가 유지되게 같은 탭(sessionStorage)에도 남겨 둔다.
+// ?preview=1로 들어온 로드에서만 플래그를 세우니, 미리보기 없이 들어온 탭에는 안 생긴다.
+const PREVIEW_FLAG_KEY = 'sajutamjung2027.preview';
+let PREVIEW_REQUESTED = new URLSearchParams(location.search).has('preview');
+try {
+  if (PREVIEW_REQUESTED) sessionStorage.setItem(PREVIEW_FLAG_KEY, '1');
+  else PREVIEW_REQUESTED = sessionStorage.getItem(PREVIEW_FLAG_KEY) === '1';
+} catch (e) { /* 저장소 차단 */ }
 
 async function loadPayConfig() {
   try {
@@ -700,7 +707,8 @@ function inputQuery(input) {
 }
 
 function syncUrl(input) {
-  history.replaceState(null, '', `${location.pathname}?${inputQuery(input)}`);
+  // 미리보기 중이면 결과 주소에도 preview=1을 남겨 새로고침해도 버튼이 사라지지 않게 한다
+  history.replaceState(null, '', `${location.pathname}?${inputQuery(input)}${PREVIEW_REQUESTED ? '&preview=1' : ''}`);
 }
 
 // 포트원 결제창에서 돌아온 경우 — 저장해 둔 입력으로 화면을 되돌린다
@@ -713,7 +721,10 @@ function restoreReturnQuery() {
   try { pending = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null'); } catch (e) { /* 저장소 차단 */ }
   if (!pending || pending.paymentId !== pid) return;
   returnPay = { paymentId: pid, code: q.get('code') || '' };
-  history.replaceState(null, '', `${location.pathname}?${pending.query || ''}`);
+  // 결제창에서 돌아올 때도 미리보기 중이면 preview=1을 주소에 남긴다
+  const back = new URLSearchParams(pending.query || '');
+  if (PREVIEW_REQUESTED) back.set('preview', '1');
+  history.replaceState(null, '', `${location.pathname}?${back.toString()}`);
 }
 
 // 결제했던 브라우저에서 다시 열면: 결제 기록으로 서버에 한 번 더 확인해 열어 준다
