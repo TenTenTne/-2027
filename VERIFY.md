@@ -608,3 +608,46 @@ solar→lunar→solar     894건  실패 0
 - PG 연동 시 `체험판 미리 열기` 버튼과 `잠금 다시 걸기` 제거, 유료 본문 서버 분리
 - 사업자 정보·통신판매업 신고·청약철회 안내(전자상거래 표시의무)
 - Vercel 배포
+
+---
+
+## 11차 — PG 심사 요건 · 서버 유료 본문 · 포트원 V2 (2026-12-10)
+
+### ① 유료 본문 API (`tools/test_api.mjs`)
+
+| 검사 | 결과 |
+|---|---|
+| 결제 미확인 요청 | 402 `payment_required` · 본문 없음 |
+| 남의 결제 ID 재사용(입력 서명 불일치) | 403 `binding` |
+| 포트원 환경변수 미설정 | 503 `not_configured` · 본문 없음 |
+| PAID · 990원 · KRW | 200 · `mode=paid` · 유료 HTML(시냅스~원국표 9개 섹션) 반환 |
+| READY(미결제) | 402 `not_paid` |
+| 금액 1000원 | 402 `amount` |
+| 없는 결제(404) | 402 `not_found` |
+| 미리보기 | `ALLOW_PREVIEW` 없으면 403, `true`면 200 `mode=preview` |
+| 입력 오류·메서드·CORS | 400 / 405 / OPTIONS 204 · GitHub Pages 오리진만 허용 |
+
+### ② 화면·결제 흐름 (Playwright 390px)
+
+| 스크립트 | 결과 |
+|---|---|
+| `tools/shots/pg_check.py` | 통과 — 결제 전 `#paidInner` 비어 있음·유료 섹션 DOM에 없음·테스트용 버튼 0 · 푸터 사업자 8항목 표시 · 약관 3종 모달 본문 800자↑ · 결제 모달 990원/상품명/청약철회 동의 · 환경변수 없으면 결제 버튼 비활성 · `?preview=1`에서 서버 본문 9섹션 · **콘솔 오류 0건** |
+| `tools/shots/pay_flow_check.py` (SIMULATE_PAID) | 통과 — 다른 입력의 결제 ID 403 · 결제 검증 통과 시 유료 본문 · 새로고침해도 결제 기록으로 재열람 · 새 방문은 잠금 유지 |
+| `tools/shots/pages_api_check.py` | 통과 — 정적 호스트(비-localhost)에서 `/api/config`·`/api/reading` 이 `https://saju-2027-six.vercel.app` 으로 나감 |
+| 스크린샷 | `shots/99-pg-ready.png`(잠금 카드) · `99-pg-footer.png`(사업자 정보) · `99-pg-policy-terms/privacy/refund.png` · `99-pg-paymodal.png` · `99-pg-unlocked.png` · `99-pg-paid-flow.png` |
+| `single.html` | 275.7KB 재빌드 · 같은 pg_check 통과 · `renderSynapse` 등 유료 화면 코드 없음 |
+
+### ③ 기존 엔진 테스트
+
+| 파일 | 결과 |
+|---|---|
+| `tools/test_engine.mjs` (tools/ 안에서) | 250건 대조 · 음양력 왕복 실패 0 |
+| `tools/test_reading.mjs` | 전 케이스 통과 |
+| `tools/test_synapse.mjs` | 전 케이스 통과 (문장 겹침 0%) |
+| `tools/test_dup.mjs` | 통과 (전체 4.9%) |
+
+### ④ 남은 일 (메인에서)
+
+- Vercel 프로젝트 환경변수 `PORTONE_STORE_ID` · `PORTONE_CHANNEL_KEY` · `PORTONE_API_SECRET` 등록 후 재배포 (등록 전에는 결제 버튼이 '결제 준비 중'으로 잠김)
+- 포트원 콘솔에서 채널(카드) 연결·심사 서류 제출, 심사 통과 후 실결제 1건 테스트
+- `ALLOW_PREVIEW` 는 심사 확인이 끝나면 지우기

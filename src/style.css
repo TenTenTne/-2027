@@ -648,6 +648,32 @@ ul,ol{margin:0;padding:0;list-style:none}
 }
 .foot p{font-size:11px;color:var(--ink-3);line-height:1.65}
 
+/* ── 사업자 정보 · 약관 고지 ─────────── */
+.biz{margin-top:18px;padding-top:14px;border-top:1px solid var(--line,#EFE6DC);text-align:left}
+.biz-list{display:grid;gap:3px;margin:0}
+.biz-list div{display:flex;gap:8px;font-size:10.5px;line-height:1.55}
+.biz-list dt{flex:0 0 96px;color:var(--ink-3);font-weight:800}
+.biz-list dd{margin:0;color:var(--ink-2,#5A5148);word-break:keep-all}
+.biz-list a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.biz-goods{margin:10px 0 0;font-size:10.5px;color:var(--ink-3);line-height:1.6}
+.policy-nav{display:flex;flex-wrap:wrap;gap:6px 12px;margin:10px 0 0;font-size:11px;font-weight:800}
+.policy-nav a{color:var(--ink-2,#5A5148);text-decoration:underline;text-underline-offset:2px}
+.policy-nav a:hover{color:var(--coral-deep)}
+
+/* ── 약관 모달 ───────────────────────── */
+.policy-sheet{max-width:560px;max-height:86vh;overflow:auto}
+.policy-body{font-size:12.2px;line-height:1.75;color:var(--ink-2,#5A5148);letter-spacing:-.01em}
+.policy-doc h4{margin:14px 0 4px;font-size:12.6px;color:var(--ink);letter-spacing:-.01em}
+.policy-doc p{margin:0 0 6px}
+.policy-doc a,.policy-meta{color:var(--ink-3)}
+.policy-meta{margin:0 0 10px;font-size:11px}
+.pay-meta{margin:6px 0 10px;font-size:11px;color:var(--ink-3);line-height:1.6}
+.pay-agree{margin:2px 0 12px;align-items:flex-start}
+.pay-agree span{font-size:11.6px;line-height:1.6;color:var(--ink-2,#5A5148)}
+.pay-agree a{color:var(--coral-deep);text-decoration:underline}
+.pay-terms a{color:var(--ink-3);text-decoration:underline;text-underline-offset:2px}
+.btn-primary[disabled]{opacity:.55;cursor:default}
+
 /* ── 모달 ─────────────────────────────── */
 .modal{
   position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;

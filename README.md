@@ -60,6 +60,28 @@
 - **심층 풀이**: 십성 · 12운성 · 지장간 · 납음오행 30종 · 공망(순중공망) · 2027년 겉운/속운 · 합충형파해 · 용신 처방 · 절입 기준 12개월 · 대운
 - **공유**: 요약 카드 PNG(1080×1500) · 네이티브 공유 시트(카톡·인스타·메시지) + 복사 폴백 · 링크 복사
 
+## 사업자 표시 · 유료 본문 서버 분리 (2026-12-10 11차)
+
+PG 심사와 실제 판매를 위해 다음을 넣었습니다.
+
+- **하단 사업자 정보**: 상호 스코티 · 대표자 정효준 · 사업자등록번호 503-49-12886 · 통신판매업신고번호 제2026-전북김제-0016호 · 사업장 주소 · 고객센터(010-4735-8650, kikacat19@gmail.com) · 상품명/가격/제공 기간, 그리고 **이용약관 · 개인정보처리방침 · 환불·청약철회 규정** 모달(`#terms` `#privacy` `#refund` 로 바로 열림).
+- **유료 본문은 서버에서만 조립**: `src/paid-view.js`(유료 화면)와 `src/reading.js`(해석)는 브라우저 번들에서 빠지고, `api/reading.js`(Vercel Serverless Function)가 결제 검증을 통과한 요청에만 유료 HTML을 돌려줍니다. 브라우저는 그 HTML을 `#paidInner`에 붙이기만 합니다.
+- **공개 UI에서 테스트 버튼 제거**: `체험판 미리 열기 (테스트용)` · `잠금 다시 걸기 (테스트용)` 삭제. 화면 확인이 필요하면 `ALLOW_PREVIEW=true` 서버 + `?preview=1` 일 때만 뜨는 운영자용 버튼을 씁니다.
+- **포트원 V2 연동**: 결제는 `PortOne.requestPayment`(storeId·channelKey·paymentId·990원·KRW), 검증은 서버가 `GET https://api.portone.io/payments/{paymentId}` 를 `Authorization: PortOne {PORTONE_API_SECRET}` 로 호출해 `status=PAID`, `amount.total=990`, `currency=KRW` 를 확인합니다.
+- **결제 ID 바인딩**: `saju27-{입력서명}-{랜덤}` 형식이라, 한 건의 결제로 다른 생년월일·답변의 리포트를 열 수 없습니다(서버가 같은 서식으로 서명을 다시 계산해 대조, 불일치 403).
+- **정적 호스팅 대응**: GitHub Pages처럼 `/api`가 없는 호스트에서는 `https://saju-2027-six.vercel.app/api/...` 로 요청합니다(`API_BASE`). Vercel 배포본에서는 같은 도메인의 `/api`를 씁니다. `single.html` 빌드도 그대로 유지됩니다.
+
+### 환경변수 (Vercel 프로젝트 설정)
+
+| 이름 | 값 | 없을 때 |
+|---|---|---|
+| `PORTONE_STORE_ID` | 포트원 상점 ID | 결제 버튼이 '결제 준비 중'으로 비활성 |
+| `PORTONE_CHANNEL_KEY` | 포트원 채널 키 (공개 값) | 위와 같음 |
+| `PORTONE_API_SECRET` | 포트원 V2 API Secret (비밀) | 위와 같음 |
+| `ALLOW_PREVIEW` | `true` 일 때만 `?preview=1` 미리보기 허용 | 미리보기 꺼짐 |
+
+`PORTONE_*` 세 개가 모두 있어야 `/api/config` 가 `ready:true` 를 내려주고 결제창이 열립니다. 심사 전에는 세 값이 비어 있어 결제 버튼이 잠긴 상태로 보입니다.
+
 ## 파일
 
 ```
@@ -77,9 +99,18 @@ src/
   content.js        십성·12운성·오행·공망·관계 해설 (원국표용)
   essay.js          일간별 장문·배우자 자리·2027 네 가지 운세 (긴 원문 보관)
   card.js           요약 카드 PNG · OG (Canvas 직접 렌더 · 탐정 캐릭터 포함)
-  app.js            화면 조립 · 탐정 캐릭터 SVG · 무료/잠금 · 결제 모달 · 저장/공유
+  ui.js             화면 조각(순수 문자열) — 탐정 캐릭터 SVG·아이콘·섹션 머리 (클라이언트·서버 공용)
+  paid-view.js      유료 리포트 화면 — single.html 번들에 넣지 않고 서버(api/reading.js)에서만 씀
+  app.js            화면 조립 · 무료 맛보기 · 잠금/결제 흐름 · 약관 모달 · 저장/공유
   style.css         피클 스타일 테마 (오프화이트·순백 카드·코랄 포인트) + 잠금/모달/인쇄
+api/
+  config.js         GET /api/config — 결제 준비 여부·공개 키·미리보기 허용만 내려줌
+  reading.js        POST /api/reading — 포트원 결제 검증 후 유료 본문 HTML 반환
+  _lib.js           CORS·응답·입력 검증·결제 ID 서명·포트원 V2 조회
+vercel.json         함수 메모리/실행시간·API 캐시 금지
 tools/
+  dev_server.mjs    로컬 확인용(정적 + api/*.js 한 포트). SIMULATE_PAID=true 면 모의 결제
+  test_api.mjs      유료 본문 API 검증(402/403/503, PAID·금액·통화, 결제 ID 바인딩)
   gen_data.py       KASI 음력 테이블 생성
   gen_js_data.py    JS 데이터 파일 생성
   gen_ref.py        대조용 기준 명식 생성 (lunar_python)
@@ -91,8 +122,11 @@ tools/
   deploy.sh         GitHub Pages 배포
   shots/            Playwright 스크린샷·검증 스크립트
     new_ui.py         피클 스타일 검증(입력·잠금·해제·섹션·카드·OG·PDF·single)
-    final_check.py    입력·모달·카드PNG·PDF·유지/재잠금
+    final_check.py    입력·모달·카드PNG·PDF·유지/재잠금 (11차 이전 스크립트 — window.__app.unlock 제거됨)
     print_check.py    인쇄 페이지 수 확인
+    pg_check.py       PG 심사 화면: 사업자 정보·약관 3종·결제 버튼·결제 전 DOM에 유료 본문 없음
+    pay_flow_check.py 모의 결제(SIMULATE_PAID)로 결제 검증 → 유료 본문 → 새로고침 재열람
+    pages_api_check.py 정적 호스트에서 Vercel API 주소로 요청하는지
 VERIFY.md           검증 기록 (대조 결과·화면 검증·스크린샷)
 ```
 
@@ -101,7 +135,9 @@ VERIFY.md           검증 기록 (대조 결과·화면 검증·스크린샷)
 정적 파일 그대로 올리면 됩니다. `tools/bundle.mjs`는 `single.html`을 다시 만들 때만 필요합니다.
 
 ```bash
-node tools/bundle.mjs            # single.html 재생성
+node tools/bundle.mjs            # single.html 재생성 (유료 화면은 번들에서 제외)
+node tools/test_api.mjs          # 유료 본문 API 검증
+node tools/dev_server.mjs 8791   # 정적 + api 로컬 서버 (ALLOW_PREVIEW=true 기본)
 node tools/test_engine.mjs       # tools/ 안에서 실행 (data/ref.json 기준)
 node tools/test_reading.mjs      # 구조·용어·분량 검증
 node tools/test_concern.mjs      # 고민 4분기(무료 티저~요약 카드) 검증
@@ -116,5 +152,8 @@ python3 tools/shots/new_ui.py http://127.0.0.1:8791/index.html   # 5차 UI 종�
 python3 tools/shots/fix_check.py http://127.0.0.1:8791/index.html  # 6차: 거북이·비유·공유·고민 선택 동작
 python3 tools/shots/concern_branch_check.py http://127.0.0.1:8791/index.html  # 8차: 고민 money/health 무료·유료 분기
 python3 tools/shots/concern_sections_check.py http://127.0.0.1:8791/index.html # 8차: 자폭·치트·타이밍·single.html
-python3 tools/shots/final_check.py                              # 모달·카드PNG·PDF·재잠금
+python3 tools/shots/final_check.py                              # 모달·카드PNG·PDF·재잠금 (11차 이전)
+python3 tools/shots/pg_check.py http://127.0.0.1:8791/index.html?...&preview=1   # PG 심사 화면
+SIMULATE_PAID=true node tools/dev_server.mjs 8793 & python3 tools/shots/pay_flow_check.py  # 결제 흐름
+python3 tools/shots/pages_api_check.py 8791                      # GitHub Pages → Vercel API 경로
 ```
