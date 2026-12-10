@@ -7,6 +7,7 @@ import { buildReading } from './reading.js';
 import { ELEM_STYLE } from './content.js';
 import { renderCard, renderOg } from './card.js';
 import { QUESTIONS } from './synapse.js';
+import { PAY_FREE_RATIO } from './flow.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -343,6 +344,7 @@ function renderPreview(r) {
       </div>
       <p class="fr-hit">${f.read.hit}</p>
       <p class="fr-cost">${f.read.cost}</p>
+      <p class="fr-more">여기서 끊었어요 — 그다음에 벌어지는 일은 1장에서 이어집니다.</p>
     </div>
     <h3 class="free-h">2027년, 한 줄 예고</h3>
     <p class="pv-line">${f.yearLine}</p>
@@ -365,15 +367,16 @@ function renderPreview(r) {
 function renderSynapse(r) {
   const s = r.synapse;
   const blocks = s.lines.map(l => `
-    <div class="syn-block${l.align ? ' is-align' : ' is-clash'}">
+    <div class="syn-block${l.align ? ' is-align' : l.near ? ' is-near' : ' is-clash'}">
       <div class="sb-head">
         <span class="sb-no">${l.no}</span>
         <div><b>${l.k}</b><span>고른 답 · ${l.pick}</span></div>
-        <span class="sb-tag">${l.align ? '사주와 같은 쪽' : '사주와 엇갈리는 쪽'}</span>
+        <span class="sb-tag">${l.align ? '사주와 같은 쪽' : l.near ? '비슷하지만 다름' : '사주와 엇갈리는 쪽'}</span>
       </div>
       <p class="sb-psy">${l.psy}</p>
       <p class="sb-echo"><b>${l.echoLabel}</b> ${l.echo}</p>
       <p class="sb-bridge">${l.bridge}</p>
+      ${l.mix ? `<p class="sb-mix">${l.mix}</p>` : ''}
     </div>`).join('');
   return `
   <section class="card synapse-card" id="sel1">
@@ -399,6 +402,8 @@ function renderManual(r) {
         <span class="rp-score">${d.score}</span>
       </div>
       <p class="rp-take">${d.take}</p>
+      <p class="rp-why">${d.why}</p>
+      <p class="rp-calc">${d.calc}</p>
       <p class="rp-psy"><b>당신의 경우</b> ${d.psy}</p>
       <div class="doavoid">
         <div class="do"><b>챙길 것</b><div class="da-list">${d.do.map(v => `<span>${v}</span>`).join('')}</div></div>
@@ -532,25 +537,40 @@ function weatherIcon(key) {
   return `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 15.4h9.4a3 3 0 0 0 0-6 4.2 4.2 0 0 0-8-1 3.4 3.4 0 0 0-1.4 7z" fill="${c}" fill-opacity=".14"/><path d="M8.5 18.4l-.9 2M12 18.4l-.9 2M15.5 18.4l-.9 2"/></svg>`;
 }
 
-/* ── ⑤ 열두 달 흐름 ───────────────────────── */
-function renderMonths(r) {
-  const rows = r.months.map(m => `
-    <li class="mrow s${m.stars}">
-      <div class="mrow-top">
-        <span class="mm">${m.m}월</span>
-        <span class="mi">${weatherIcon(m.weather.key)}</span>
-        <span class="ms">${starsOf(m.stars)}</span>
-        <span class="mr">${m.range}</span>
+/* ── ⑦ 2027년 흐름 — 사계절 4장 + 결정적 3달 ───── */
+function renderFlow(r) {
+  const seasons = r.quarters.map(q => `
+    <article class="se-card">
+      <div class="se-top">
+        <b class="se-name">${q.key}</b>
+        <span class="se-range">${q.range}</span>
+        <span class="se-stars">${starsOf(q.stars)}</span>
       </div>
-      <div class="mrow-body"><b>${m.tag}</b><span>${m.line}</span></div>
-      <p class="mrow-todo">${m.todo}</p>
-      ${m.extra ? `<p class="mrow-extra">${m.extra}</p>` : ''}
-    </li>`).join('');
+      <p class="se-tag">${q.title}</p>
+      <p class="se-lead">${q.lead}</p>
+      <p class="se-line soft">${q.bandLine}</p>
+      <p class="se-act">${q.actLine}</p>
+    </article>`).join('');
+  const decisive = r.decisive.map(d => `
+    <article class="dc-card ${d.role}">
+      <div class="dc-top">
+        <span class="dc-role">${d.title}</span>
+        <span class="dc-m">${d.m}월</span>
+        <span class="mi">${weatherIcon(d.weather.key)}</span>
+        <span class="dc-range">${d.range}</span>
+        <span class="ms">${starsOf(d.stars)}</span>
+      </div>
+      <p>${d.text}</p>
+    </article>`).join('');
   return `
-  <section class="card months-card" id="sel7">
-    ${secHead('honey', 'leaf', '2027년 열두 달 흐름', '달마다 날씨를 보듯 훑어보고, 세 달만 표시해 두세요', '7')}
-    <ul class="mlist">${rows}</ul>
-    <p class="tiny">별이 많을수록 흐름이 환한 달이에요. 별 2개 이하인 달은 큰 결정을 미루세요.</p>
+  <section class="card flow-card" id="sel7">
+    ${secHead('honey', 'leaf', '2027년 흐름 — 사계절 네 번, 결정적 세 달', '달마다 같은 말을 반복하지 않고, 갈리는 석 달만 짚어요', '7')}
+    <p class="flow-note">${r.calNote}</p>
+    <p class="flow-year">올해의 기본 방향 — ${r.yearLineNote}</p>
+    <div class="se-grid">${seasons}</div>
+    <h4 class="tl-h">결정적 세 달 — 여기만 달력에 표시하세요</h4>
+    <div class="dc-list">${decisive}</div>
+    <p class="tiny">별은 절기 기준 그 달의 흐름이에요. 별 2개 이하인 달은 큰 결정을 미루세요.</p>
   </section>`;
 }
 
@@ -599,7 +619,7 @@ function renderResult(chart, r, opts = {}) {
     ${renderCheats(r)}
     ${renderChem(r)}
     ${renderTiming(r)}
-    ${renderMonths(r)}
+    ${renderFlow(r)}
     ${renderWongukCard(r)}
     ${renderShare(r)}`;
 
@@ -614,14 +634,14 @@ function renderResult(chart, r, opts = {}) {
     <div class="paywall" id="paywall">
       <div class="paywall-card">
         <div class="pw-mascot">${mascot(2, 'pw')}</div>
-        <p class="pw-kicker">무료로 본 건 전체의 10%</p>
+        <p class="pw-kicker">${PAY_FREE_RATIO}</p>
         <b class="pw-title">방금 찔렸죠? 붕어빵 1개 값 990원</b>
         <p class="pw-desc">당신이 고른 세 답까지 사주에 엮어서, 어디서 새는지 순서대로 짚어 둔 장이에요.</p>
         <ul class="pw-list">
           <li>내 사주 × 내가 고른 답 — 세 장면 교차 풀이</li>
           <li>2027년 돈 · 일 · 인연 · 건강 통합 풀이</li>
           <li>내 인생 자폭 버튼 3가지 · 치트키 3가지</li>
-          <li>2027년 화학반응 · 소나기 오는 달 · 열두 달 흐름 · 원국표</li>
+          <li>2027년 화학반응 · 소나기 오는 달 · 사계절 흐름 · 원국표</li>
         </ul>
         <button class="btn-primary" id="btnUnlock" type="button">지금 990원으로 막아두기</button>
         <button class="linkish" id="btnTestUnlock" type="button">체험판 미리 열기 (테스트용)</button>

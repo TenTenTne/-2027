@@ -564,6 +564,42 @@ ul,ol{margin:0;padding:0;list-style:none}
 .mrow-body span{color:var(--ink-2)}
 .mrow-extra{font-size:11px;color:var(--ink-3);line-height:1.6;margin-top:3px;padding-left:44px}
 
+/* ── 사계절 · 결정적 세 달 ───────────────── */
+.flow-note{font-size:12px;line-height:1.72;color:var(--ink-2);background:var(--bg-soft);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.flow-year{font-size:12px;line-height:1.7;color:var(--ink);background:#FFFDF3;border:1px solid var(--butter-line);border-radius:12px;padding:9px 12px;margin:-4px 0 12px}
+.se-grid{display:grid;gap:9px}
+.se-card{border:1px solid var(--line-2);border-radius:16px;padding:12px 13px;background:#fff}
+.se-card:nth-child(1){background:#FBFFFD;border-color:var(--mint-line)}
+.se-card:nth-child(2){background:#FFFBF6;border-color:#FBE7D2}
+.se-card:nth-child(3){background:#FFFDF3;border-color:var(--butter-line)}
+.se-card:nth-child(4){background:#F8FBFF;border-color:#DCE8F5}
+.se-top{display:flex;align-items:center;gap:8px}
+.se-name{font-family:var(--font-cute);font-size:17px;font-weight:400;color:var(--ink)}
+.se-range{font-size:10.5px;color:var(--ink-3);flex:1}
+.se-stars{font-size:9.5px;letter-spacing:.5px;color:#FFC24B;white-space:nowrap}
+.se-tag{font-size:12.5px;font-weight:800;color:var(--ink);margin-top:4px}
+.se-lead{font-size:12.4px;line-height:1.74;color:var(--ink);margin-top:5px}
+.se-line{font-size:12px;line-height:1.68;color:var(--ink-2);margin-top:4px}
+.se-line.soft{color:var(--ink-3)}
+.se-act{font-size:11.8px;line-height:1.66;color:var(--coral-deep);margin-top:6px;background:#FFF6F4;border-radius:10px;padding:7px 9px}
+.dc-list{display:grid;gap:8px;margin-top:6px}
+.dc-card{border:1px solid var(--line-2);border-radius:16px;padding:11px 13px;background:#fff}
+.dc-card.best{background:#FBFFFD;border-color:var(--mint-line)}
+.dc-card.worst{background:#FFF9F8;border-color:#FBE4E4}
+.dc-card.money{background:#FFFDF3;border-color:var(--butter-line)}
+.dc-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.dc-role{font-size:10.6px;font-weight:800;color:#fff;background:var(--ink);border-radius:999px;padding:3px 9px}
+.dc-card.best .dc-role{background:#3F9C77}
+.dc-card.worst .dc-role{background:var(--coral-deep)}
+.dc-card.money .dc-role{background:#B08A2E}
+.dc-m{font-family:var(--font-cute);font-size:17px;font-weight:400}
+.dc-range{font-size:10px;color:var(--ink-3);flex:1}
+.dc-card p{font-size:12.2px;line-height:1.72;color:var(--ink-2);margin-top:6px}
+.sb-mix{margin-top:6px;font-size:11.6px;line-height:1.64;color:var(--ink);background:#F7F9FF;border-radius:10px;padding:8px 10px}
+.rp-why{font-size:11.4px;line-height:1.68;color:var(--ink-2);background:var(--bg-soft);border-radius:10px;padding:8px 10px;margin-top:7px}
+.rp-calc{font-size:10.6px;line-height:1.6;color:var(--ink-3);margin-top:4px;padding-left:2px;letter-spacing:-.01em}
+.fr-more{font-size:10.6px;color:var(--ink-3);line-height:1.6;margin-top:5px}
+
 /* ── 원국표 ───────────────────────────── */
 .wonguk{border:1px solid var(--line);border-radius:16px;background:var(--bg-soft);overflow:hidden}
 .wonguk summary{
@@ -741,6 +777,7 @@ ul,ol{margin:0;padding:0;list-style:none}
   .tl-col{grid-template-columns:1fr 1fr}
   .mlist{grid-template-columns:1fr 1fr}
   .mlist .mrow:nth-child(12){grid-column:1 / -1}
+  .se-grid{grid-template-columns:1fr 1fr}
 }
 @media (min-width:900px){
   .cover{padding:34px 24px 40px}
@@ -827,6 +864,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 .syn-block{border:1px solid var(--line);border-radius:18px;padding:13px;margin-top:10px;background:var(--bg-soft)}
 .syn-block.is-align{border-color:var(--mint-line);background:linear-gradient(180deg,#F8FDFB,#fff)}
 .syn-block.is-clash{border-color:var(--sky-line);background:linear-gradient(180deg,#F8FBFF,#fff)}
+.syn-block.is-near{border-color:#E7DFF4;background:linear-gradient(180deg,#FBF8FF,#fff)}
 .sb-head{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
 .sb-no{flex:0 0 20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line);font-size:11px;font-weight:800;color:var(--ink-2)}
 .sb-head b{display:block;font-size:12.6px;letter-spacing:-.02em}
@@ -836,6 +874,7 @@ ul,ol{margin:0;padding:0;list-style:none}
   background:var(--mint-soft);color:#2F7F5F;border:1px solid var(--mint-line);
 }
 .syn-block.is-clash .sb-tag{background:var(--sky-soft);color:#3C6B9E;border-color:var(--sky-line)}
+.syn-block.is-near .sb-tag{background:#F3ECFF;color:#6B4E9E;border-color:#E7DFF4}
 .sb-psy{font-size:12.8px;line-height:1.7;color:var(--ink)}
 .sb-echo{margin-top:8px;font-size:12px;line-height:1.66;color:var(--ink-2);background:#fff;border-radius:12px;padding:9px 10px;border:1px dashed var(--line)}
 .sb-echo b{display:block;font-size:10.6px;color:var(--ink-3);margin-bottom:2px;letter-spacing:-.01em}
@@ -964,7 +1003,7 @@ ul,ol{margin:0;padding:0;list-style:none}
   </section>
 
   <nav class="quicknav" id="quicknav" hidden>
-    <a href="#sel1">시냅스</a><a href="#sel2">통합 풀이</a><a href="#sel3">자폭 버튼</a><a href="#sel4">치트키</a><a href="#sel5">화학반응</a><a href="#sel6">소나기 달</a><a href="#sel7">열두 달</a><a href="#sel8">원국표</a>
+    <a href="#sel1">시냅스</a><a href="#sel2">통합 풀이</a><a href="#sel3">자폭 버튼</a><a href="#sel4">치트키</a><a href="#sel5">화학반응</a><a href="#sel6">소나기 달</a><a href="#sel7">사계절</a><a href="#sel8">원국표</a>
   </nav>
   <div id="result" hidden></div>
 
@@ -979,7 +1018,7 @@ ul,ol{margin:0;padding:0;list-style:none}
     <ol class="guide">
       <li><b>입춘·절기 시각</b><span>1월 1일이 아니라 입춘(2027년 2월 4일 10:46)에 해가 바뀌고, 절기 12개가 달을 바꿔요. 그래서 1~2월 초 생일은 해가 하나 앞설 수 있습니다.</span></li>
       <li><b>내 답까지 함께</b><span>사주는 태어난 날의 결만 알아요. 연락·압박·결정 세 장면에서 고른 답을 겹쳐야, 같은 사주라도 사람마다 다른 지점이 나옵니다.</span></li>
-      <li><b>피할 달 · 기회 달</b><span>열두 달을 절입일 기준으로 나눠 기상도로 표시해요. 큰 결정은 별이 많은 달로 미루면 됩니다.</span></li>
+      <li><b>피할 달 · 기회 달</b><span>사계절 네 번(석 달씩)과 결정적 세 달로 나눠 기상도로 표시해요. 큰 결정은 별이 많은 달로 미루면 됩니다.</span></li>
     </ol>
   </section>
 </main>
@@ -994,14 +1033,14 @@ ul,ol{margin:0;padding:0;list-style:none}
 <div class="modal" id="payModal" hidden>
   <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="payTitle">
     <button class="modal-x" id="payClose" type="button" aria-label="닫기">✕</button>
-    <p class="modal-kicker">무료로 본 건 전체의 10%</p>
+    <p class="modal-kicker">무료로 본 건 맛보기 한 조각</p>
     <h3 id="payTitle">방금 찔렸죠? 붕어빵 1개 값 990원</h3>
     <p class="modal-desc">당신이 고른 세 답까지 사주에 엮어서, 어디서 새는지 순서대로 짚어 둔 장이에요.</p>
     <ul class="pay-list">
       <li>내 사주 × 내가 고른 답 — 세 장면 교차 풀이</li>
       <li>2027년 돈 · 일 · 인연 · 건강 통합 풀이</li>
       <li>자폭 버튼 3가지 · 치트키 3가지 · 화학반응</li>
-      <li>소나기 오는 달 · 열두 달 흐름 · 만세력 원국표</li>
+      <li>소나기 오는 달 · 사계절 흐름 · 만세력 원국표</li>
     </ul>
     <div class="pay-price"><b>990원</b><span>1회 결제 · 링크로 다시 보기</span></div>
     <button class="btn-primary" id="btnPay" type="button">지금 990원으로 막아두기</button>
@@ -1493,8 +1532,8 @@ const SIPSEONG = {
     plus: '자립·동료·추진',
     minus: '경쟁·고집·분산',
     line: '내 힘으로 밀고 나가는 때예요. 좋은 동료가 생기지만, 그만큼 몫을 나눠야 합니다.',
-    month: '내 이름을 걸고 시작하는 일에 힘이 붙는 달이에요. 작게라도 내 이름으로 된 일을 시작해 보세요. 대신 같은 자리를 두고 겨루는 사람도 늘어나니, 비교보다 내 속도에 집중하세요.',
-    tip: '내 이름으로 하는 일을 하나 시작해 보세요.',
+    month: '내 이름을 걸고 시작하는 일에 힘이 붙는 달이에요. 작게라도 내 이름으로 된 일을 하나 정해 두세요. 대신 같은 자리를 두고 겨루는 사람도 늘어나니, 비교보다 내 속도에 집중하세요.',
+    tip: '내 이름으로 하는 일을 하나 정해 두세요.',
     caution: '친구와 같은 일을 두고 경쟁하지 마세요.',
     year: '올해는 남이 내 자리를 넘보는 일이 생겨요. 실력으로 보여 주면 오히려 든든한 동지가 됩니다.',
   },
@@ -2120,7 +2159,7 @@ const YEAR_DOMAIN = {
         '내 이름을 걸고 하는 일이 힘을 받는 해예요. 회의에서 "제가 하겠습니다" 한마디가 다음 자리를 만들어 주는 때입니다. 다만 같은 자리를 두고 겨루는 사람도 함께 생기니, 말보다 결과로 보여 주세요.',
         '동업으로 크게 벌이기보다 내 실력을 먼저 증명하는 순서가 좋아요. 실력이 쌓이면 경쟁자는 어느새 든든한 동료가 됩니다.',
       ],
-      tip: '내 이름으로 하는 일 하나를 시작해 보세요.',
+      tip: '내 이름으로 하는 일 하나를 정해 두세요.',
       care: '친구와 같은 일을 두고 경쟁하지 마세요.',
     },
     people: {
@@ -2180,7 +2219,7 @@ const YEAR_DOMAIN = {
         '돈이 실제로 도는 해예요. 거래처, 고객, 부업처럼 사람을 만나 발품을 팔수록 통장이 움직입니다. 이 해에는 앉아서 기다리는 돈보다 걸어가서 만나는 돈이 큽니다.',
         '다만 욕심이 앞서면 한 곳에 몰빵하게 되니 분산을 규칙으로 두세요. 확실한 수입과 불확실한 수입을 계좌로 나눠 두면 판단이 흔들리지 않습니다.',
       ],
-      tip: '거래처와 고객을 직접 만나세요.',
+      tip: '만날 약속을 달력에 먼저 박아 두세요.',
       care: '한 곳에 몰빵하거나 빚내서 투자하지 마세요.',
     },
     work: {
@@ -2547,7 +2586,7 @@ const CONCERN_TAKE = {
 // 고민별로 반드시 챙기고 피할 것
 const CONCERN_DO = {
   money: { do: ['들어온 돈의 일부를 자동으로 떼어 두기', '계약·정산서 직접 확인하기'], avoid: ['보증·동업·지인 대여', '한 곳에 몰빵하기'] },
-  work: { do: ['내 이름으로 하는 일 하나 시작하기', '성과를 숫자와 문서로 남기기'], avoid: ['윗사람과 말로 승부하기', '마감을 미루기'] },
+  work: { do: ['내 이름을 거는 일 하나 정해 두기', '성과를 숫자와 문서로 남기기'], avoid: ['윗사람과 말로 승부하기', '마감을 미루기'] },
   love: { do: ['싫은 건 그 자리에서 짧게 말하기', '오래된 인연에게 먼저 연락하기'], avoid: ['감정을 SNS에 올리기', '돈과 사람을 한자리에서 섞기'] },
   health: { do: ['잠 시간 지키기', '가볍게 매일 움직이기'], avoid: ['밤샘과 과로', '몸 신호를 참고 버티기'] },
 };
@@ -2658,7 +2697,7 @@ const STAMP = {
     cheat: [
       { k: '좋은 사람 옆', h: '좋은 사람 하나가 운을 바꿔요', t: '혼자 10년 걸릴 일을 옆자리 사람이 1년으로 줄여 줘요. 그 사람이 있는 자리를 먼저 찾는 게 이 사주의 첫 기술이에요.' },
       { k: '연결하는 자리', h: '사람 사이를 이으면 돈이 돼요', t: '소개, 중개, 안내, 기획. 누가 누구를 필요로 하는지 아는 게 무기예요. 한 달에 한 번은 누군가를 이어 주세요.' },
-      { k: '부드러운 반복', h: '세게 한 번보다 조용히 열 번', t: '정면 충돌은 손해야요. 같은 요구를 열 번 부드럽게 하면 결국 통과돼요. 그게 이 사주의 방식이에요.' },
+      { k: '부드러운 반복', h: '세게 한 번보다 조용히 열 번', t: '정면 충돌은 손해예요. 같은 요구를 열 번 부드럽게 하면 결국 통과돼요. 그게 이 사주의 방식이에요.' },
     ],
   },
   2: {
@@ -3139,14 +3178,14 @@ const CONTACT = {
     fold: { nick: '조용히 문을 잠그는 사람', hit: '답장이 없는 밤, 대화방을 나가지는 않아도 다시는 먼저 말을 걸지 않기로 마음먹어요. 한 번 실망한 관계에 계속 매달리는 건 스스로 세운 기준을 무너뜨리는 일처럼 느껴지거든요.', cost: '상대가 뒤늦게 손을 내밀어도 이미 닫힌 마음을 다시 여는 데 시간이 걸려요.' },
   },
   1: {
-    push: { nick: '웃으며 한 번 더 묻는 사람', hit: '점심시간이 끝날 무렵, 상대가 부담스럽지 않을 만한 말투를 골라 카톡을 하나 더 보내요. 서운하다는 말은 삼키면서도 관계가 어색해지는 건 싫어서 먼저 다리를 놓는 거예요.', cost: '상대의 기분을 살피느라 정작 내가 원하는 답은 자꾸 뒤로 밀려요.' },
+    push: { nick: '웃으며 한 번 더 묻는 사람', hit: '밤 열한 시, 상대가 부담스럽지 않을 만한 말투를 골라 카톡을 하나 더 보내요. 서운하다는 말은 삼키면서도 관계가 어색해지는 건 싫어서 먼저 다리를 놓는 거예요.', cost: '상대의 기분을 살피느라 정작 내가 원하는 답은 자꾸 뒤로 밀려요.' },
     hold: { nick: '속으로 명단을 지우는 사람', hit: '저녁에 친구들과 웃고 떠들다가도 답장 없는 그 사람의 이름을 한 번 확인해요. 겉으로는 아무렇지 않게 넘어가지만 속으로는 다음부터 어디까지 마음을 줄지 조용히 정리해요.', cost: '말하지 않은 서운함이 쌓이면 상대는 어느 날 갑자기 달라진 태도에 당황해요.' },
     move: { nick: '챙기다 잊는 사람', hit: '그 친구가 지금쯤 뭘 하고 있을지 잠깐 헤아리다가, 다른 모임 단톡에 답을 달며 내가 보낸 말을 잊어요. 저녁에 친구가 좋아하는 간식을 사 두고도, 정작 힘들다고 꺼낸 얘기는 기억하지 못해요.', cost: '챙기는 마음은 큰데 말로 한 약속을 잊어서, 친구는 다정함과 무심함을 같이 느껴요.' },
     fold: { nick: '웃으며 선을 긋는 사람', hit: '며칠 뒤 상대에게서 연락이 와도 예전처럼 반갑게 답하지 않아요. 이미 마음속으로 몇 번이나 관계를 정리했고, 그동안 상대에게 보여주지 않은 실망도 꽤 쌓였거든요.', cost: '끝내겠다는 말을 하지 않아 서로 다른 관계의 끝을 생각할 수 있어요.' },
   },
   2: {
     push: { nick: '마음을 바로 밝히는 사람', hit: '밤에 친구들과 헤어져 집에 가는 택시 안에서 결국 카톡을 하나 더 보내요. 기다리는 동안 쌓인 서운함을 밝은 말투로 감추려 해도, 마음 한구석에서는 나를 신경 써줬으면 하는 바람이 커요.', cost: '반응이 기대에 못 미치면 처음보다 더 크게 서운해질 수 있어요.' },
-    hold: { nick: '웃음 뒤에 불을 끄는 사람', hit: '금요일 밤 단체 채팅방에서는 평소처럼 농담을 주고받다가도, 그 친구의 개인 카톡에는 답하지 않아요. 먼저 다가가 인정받으려는 모습은 보이고 싶지 않아도, 상대가 나를 찾는지는 계속 궁금해요.', cost: '괜찮은 척하는 사이 관계에서 원하는 애정 표현이 무엇인지 전하지 못해요.' },
+    hold: { nick: '웃음 뒤에 불을 끄는 사람', hit: '그날 밤 다른 친구들과 단체 채팅방에서는 평소처럼 농담을 주고받다가도, 그 친구의 개인 카톡에는 답하지 않아요. 먼저 다가가 인정받으려는 모습은 보이고 싶지 않아도, 상대가 나를 찾는지는 계속 궁금해요.', cost: '괜찮은 척하는 사이 관계에서 원하는 애정 표현이 무엇인지 전하지 못해요.' },
     move: { nick: '훌훌 털고 웃는 사람', hit: '보낸 카톡은 금방 잊고 저녁에 사람들과 크게 웃어요. 다음 날 친구가 늦게 답을 주면 ‘아, 그 얘기’ 하고 밝게 받아 주고, 그사이 친구가 답장을 쓰다 지운 밤은 생각하지 않아요.', cost: '웃고 지나간 만큼, 친구가 혼자 고민한 시간은 알아채지 못해요.' },
     fold: { nick: '웃다가 돌아서는 사람', hit: '상대의 답이 늦어지는 하루 동안에는 별일 아닌 듯 웃다가, 그날 밤 집에 돌아와 짧게 대화를 끝내요. 마음을 줬을 때 돌아오는 반응이 시원찮으면 더는 애써 밝은 모습을 보여주고 싶지 않아요.', cost: '한순간의 실망으로 관계 전체를 판단하면 다시 웃을 기회도 줄어들어요.' },
   },
@@ -3158,7 +3197,7 @@ const CONTACT = {
   },
   4: {
     push: { nick: '큰 마음으로 기다리는 사람', hit: '퇴근하고 집에 돌아와도 답장이 없으면 저녁을 먹고 나서 다시 안부를 보내요. 웬만한 일은 품어줄 수 있다는 마음이 있지만, 기다리는 시간이 길어지면 내가 먼저 관계를 붙들고 있다는 생각도 들어요.', cost: '참아주는 일이 반복되면 어느 순간 내 마음이 감당할 수 있는 선을 넘어요.' },
-    hold: { nick: '말없이 자리를 지키는 사람', hit: '주말 내내 휴대폰을 손 닿는 곳에 두면서도 먼저 연락하지 않아요. 한번 마음을 준 사람을 쉽게 밀어내지는 못하지만, 상대가 먼저 다가와 주기를 바라며 묵묵히 자리를 지켜요.', cost: '기다림이 길어지면 관계를 지키는 일과 나를 방치하는 일의 경계가 흐려져요.' },
+    hold: { nick: '말없이 자리를 지키는 사람', hit: '그날 밤부터 휴대폰을 손 닿는 곳에 두면서도 먼저 연락하지 않아요. 한번 마음을 준 사람을 쉽게 밀어내지는 못하지만, 상대가 먼저 다가와 주기를 바라며 묵묵히 자리를 지켜요.', cost: '기다림이 길어지면 관계를 지키는 일과 나를 방치하는 일의 경계가 흐려져요.' },
     move: { nick: '내 하루를 지키는 사람', hit: '보낸 메시지는 잊고 가족 밥상과 다음 날 준비에 하루를 써요. 친구가 늦게 답을 주면 ‘그런 일이 있었지’ 하며 미안해하고, 그 친구 몫까지 챙기려 해요.', cost: '정작 내가 힘들었던 마음은 아무도 받아주지 못한 채 그날로 지나가요.' },
     fold: { nick: '마지막까지 품다 놓는 사람', hit: '몇 주 동안 별말 없이 지내다가 어느 주말, 그 사람의 연락처를 즐겨찾기에서 빼요. 오래 품은 관계일수록 쉽게 포기하지 못하지만, 더는 마음을 쓰지 않겠다고 정하면 말없이 물러나요.', cost: '참는 시간이 너무 길어져 관계를 회복할 수 있는 순간까지 지나칠 수 있어요.' },
   },
@@ -3169,26 +3208,26 @@ const CONTACT = {
     fold: { nick: '정리를 미뤄온 사람', hit: '일요일 밤, 지난 대화를 위로 올려보며 내가 먼저 보낸 메시지가 몇 개인지 세어봐요. 괜찮다고 넘긴 일들이 생각보다 많았다는 걸 깨닫고, 이번에는 아무 말 없이 대화방을 닫아요.', cost: '오래 참다가 한꺼번에 마음을 거두면 상대에게는 갑작스러운 이별처럼 느껴질 수 있어요.' },
   },
   6: {
-    push: { nick: '답을 받아내는 사람', hit: '점심시간이 끝나기 전, 답장이 없는 상대에게 무슨 일인지 짧고 분명하게 다시 물어요. 기다리면서 혼자 해석하는 것보다 직접 확인하고 끝내는 게 낫다고 생각해요.', cost: '분명한 대답을 원하다가 상대가 마음을 정리할 시간까지 재촉할 수 있어요.' },
+    push: { nick: '답을 받아내는 사람', hit: '밤 열두 시가 넘기 전, 답장이 없는 상대에게 무슨 일인지 짧고 분명하게 다시 물어요. 기다리면서 혼자 해석하는 것보다 직접 확인하고 끝내는 게 낫다고 생각해요.', cost: '분명한 대답을 원하다가 상대가 마음을 정리할 시간까지 재촉할 수 있어요.' },
     hold: { nick: '선을 먼저 긋는 사람', hit: '퇴근길 엘리베이터에서 카톡을 확인하고는 휴대폰을 주머니에 넣어요. 먼저 연락하지 않겠다고 정한 순간부터 그 약속을 지키는 데 별다른 미련을 두지 않아요.', cost: '깔끔하게 넘어간 일이라도 상대에게는 설명 한마디 없는 차가운 태도로 남을 수 있어요.' },
     move: { nick: '끝내고 넘기는 사람', hit: '보낸 뒤엔 폰을 내려놓고 그날 할 일 목록을 하나씩 지워 나가요. 답이 오면 짧게 받고, 안 오면 ‘바쁜가 보다’로 끝내요.', cost: '빠르게 정리한 만큼, 친구가 나중에 사정을 말해도 이미 마음이 닫혀 있을 수 있어요.' },
     fold: { nick: '칼같이 돌아서는 사람', hit: '밤 열 시, 대화방을 한 번 읽고 더는 답하지 않기로 결정해요. 반복되는 무응답을 존중의 문제로 받아들이면 설명을 요구하거나 붙잡는 과정 자체가 불필요하게 느껴져요.', cost: '빠르게 끝낸 관계일수록 상대에게는 마지막 대화를 나눌 기회조차 남지 않아요.' },
   },
   7: {
     push: { nick: '문장 끝을 살피는 사람', hit: '밤 열두 시, 보낸 메시지를 다시 읽고 상대가 왜 답하지 않는지 말투까지 되짚어요. 결국 부담스럽지 않을 문장을 몇 번 고쳐서 하나 더 보내지만, 사실 확인하고 싶은 건 답장보다 달라진 마음이에요.', cost: '작은 반응 하나에도 의미를 붙이다 보면 스스로 만든 걱정에서 빠져나오기 어려워요.' },
-    hold: { nick: '차갑게 기억하는 사람', hit: '주말 오후 카페에서 친구와 이야기하다가도 예전에 상대가 보냈던 무심한 말이 문득 떠올라요. 먼저 연락하지 않는 건 어렵지 않지만, 이미 받은 상처를 아무 일도 없었던 것처럼 지우기는 힘들어요.', cost: '상대가 달라진 뒤에도 과거의 장면이 현재의 관계를 판단하는 기준으로 남아요.' },
+    hold: { nick: '차갑게 기억하는 사람', hit: '그날 밤 방을 정리하다가도, 예전에 상대가 보냈던 무심한 말이 문득 떠올라요. 먼저 연락하지 않는 건 어렵지 않지만, 이미 받은 상처를 아무 일도 없었던 것처럼 지우기는 힘들어요.', cost: '상대가 달라진 뒤에도 과거의 장면이 현재의 관계를 판단하는 기준으로 남아요.' },
     move: { nick: '몰입하다 잊는 사람', hit: '저녁에 손볼 것들을 정리하고 문장을 다듬으며 몰입하다가, 알림이 없던 걸 까맣게 잊어요. 이틀 뒤 답을 보고서야 ‘그때 내 말이 무거웠나’ 하며 다시 읽어요.', cost: '내 기준으로 고른 문장이었으니 답이 없으면 상대 탓으로 정리해 버리기 쉬워요.' },
     fold: { nick: '마지막 점을 찍는 사람', hit: '주말 밤, 예전에 주고받은 사진과 메시지를 하나씩 넘겨보다가 결국 대화방을 정리해요. 쉽게 마음을 접는 편은 아니지만, 더는 기대할 게 없다고 판단하면 마지막 인사조차 아껴요.', cost: '완벽하게 정리하려는 마음 때문에 끝내 전하지 못한 진심까지 남을 수 있어요.' },
   },
   8: {
     push: { nick: '흐름을 되돌리는 사람', hit: '주말 오후, 답장이 없는 상대에게 다른 이야기를 꺼내며 카톡을 하나 더 보내요. 한 번의 침묵으로 관계 전체를 판단하고 싶지는 않고, 대화를 다시 이어갈 가능성은 열어두고 싶어요.', cost: '여러 가능성을 열어두다 보면 상대가 보여주는 무관심까지 오래 받아줄 수 있어요.' },
-    hold: { nick: '큰마음으로 기다리는 사람', hit: '주말 아침 여행지 숙소에서 창밖을 보며 답을 살피다가, 휴대폰을 뒤집어 놓아요. 당장 답이 없어도 별일 아닐 수 있다고 생각하면서, 상대가 먼저 연락할 때까지 상황을 지켜봐요.', cost: '여유롭게 기다리는 사이 상대에게 관계를 이어갈 의지가 있는지 확인할 시점을 놓칠 수 있어요.' },
+    hold: { nick: '큰마음으로 기다리는 사람', hit: '그날 밤, 방 창밖을 한 번 내다보며 답이 왔나 확인하고는 휴대폰을 뒤집어 놓아요. 당장 답이 없어도 별일 아닐 수 있다고 생각하면서, 상대가 먼저 연락할 때까지 기다려 보기로 해요.', cost: '여유롭게 기다리는 사이 상대에게 관계를 이어갈 의지가 있는지 확인할 시점을 놓칠 수 있어요.' },
     move: { nick: '흘려보내는 사람', hit: '보낸 얘기는 큰물에 흘려보내듯 두고, 며칠 뒤 친구가 답을 주면 그때 이어가요. 그사이 나는 다른 사람들과 다른 일로 바빠요.', cost: '답이 늦어도 내 쪽에선 아무 일도 아니라서, 친구가 언제 마음을 접었는지 모를 수 있어요.' },
     fold: { nick: '한번에 물길을 바꾸는 사람', hit: '평소처럼 대화를 이어가다가도 어느 날 상대의 연락을 보고 답하지 않기로 해요. 오래 고민하는 듯 보여도 마음속에서 가능성이 사라지면 관계에 쓰던 시간을 다른 곳으로 돌리는 결정은 빨라요.', cost: '상대는 여전히 이어지고 있다고 생각하는데 혼자 다음 장으로 넘어갈 수 있어요.' },
   },
   9: {
     push: { nick: '말보다 표정을 읽는 사람', hit: '밤 아홉 시, 상대의 카톡 프로필과 마지막 대화 내용을 번갈아 살펴보다가 조심스럽게 안부를 하나 더 보내요. 답장이 늦어진 이유보다 혹시 내가 뭔가 잘못했는지 먼저 살피게 돼요.', cost: '상대의 기분을 알아내려다 내 감정까지 상대의 반응에 맡기게 될 수 있어요.' },
-    hold: { nick: '침묵 속을 읽는 사람', hit: '출근길 지하철에서 상대의 메시지를 다시 읽고도 아무 답을 보내지 않아요. 말하지 않아도 분위기가 달라진 걸 느끼고 있어서, 먼저 다가가기보다 상대가 어떤 태도를 보이는지 지켜봐요.', cost: '눈치로 알아낸 사실과 혼자 짐작한 이유가 뒤섞이면 오해가 오래 남아요.' },
+    hold: { nick: '침묵 속을 읽는 사람', hit: '그날 밤 집으로 돌아가는 지하철에서 상대의 메시지를 다시 읽고도 아무 답을 보내지 않아요. 말하지 않아도 분위기가 달라진 걸 느끼고 있어서, 먼저 다가가기보다 상대가 어떤 태도를 보이는지 지켜봐요.', cost: '눈치로 알아낸 사실과 혼자 짐작한 이유가 뒤섞이면 오해가 오래 남아요.' },
     move: { nick: '조용히 잊는 사람', hit: '카톡을 보내고 나서 그 친구의 하루를 조용히 상상하다가, 내일 아침 일정을 챙기며 잊어요. 며칠 뒤 비슷한 장면이 떠오르면 혼자 마음이 무거워져요.', cost: '잊은 듯 지내다 늦게 떠올라서, 답을 바라던 쪽은 이미 마음을 정리한 뒤예요.' },
     fold: { nick: '말없이 흔적을 거두는 사람', hit: '새벽에 상대의 프로필을 한 번 확인하고는 채팅방 알림을 끄고 휴대폰을 내려놔요. 말로 따지거나 서운함을 드러내지는 않지만, 작은 말투 변화와 반복된 침묵을 이미 오래 기억하고 있었어요.', cost: '아무 말 없이 사라지는 방식은 내 마음을 보호해도 상대에게는 이유를 알 수 없는 상처로 남아요.' },
   },
@@ -3354,16 +3393,32 @@ const SAJU_NATURAL = {
 // 선택이 사주의 기본값과 같은 방향일 때 / 다른 방향일 때 붙는 한 줄
 const AXIS_BRIDGE = {
   contact: {
-    align: '사주가 기우는 쪽과 고른 답이 같아요. 그래서 이 장면에서는 망설임이 적은 대신, 한 번 어긋나면 같은 방식으로 오래 반복돼요.',
-    clash: '사주는 이 자리에서 ‘{nat}’, 고른 답은 ‘{pick}’. 겉으로 보이는 반응과 속에서 실제로 하는 행동이 달라서, 곁에 있는 사람은 당신의 속도를 예측하지 못해요.',
+    align: '사주도 고른 답도 ‘{pick}’ — 망설임은 없지만 한 번 어긋나면 같은 방식으로 오래 반복돼요.',
+    clash: '사주는 ‘{nat}’, 고른 답은 ‘{pick}’ — 겉으로 보이는 반응과 속에서 실제로 하는 행동이 갈려요.',
   },
   stress: {
-    align: '사주가 기우는 쪽과 고른 답이 같아요. 그래서 이 자리에서는 망설임이 적은 대신, 한 번 굳은 방식이 오래 남아요.',
-    clash: '사주는 압박이 오면 ‘{nat}’, 고른 답은 ‘{pick}’. 그래서 같은 일을 두 번 겪어요 — 한 번은 기질대로, 한 번은 고른 방식대로.',
+    align: '사주도 고른 답도 ‘{pick}’ — 망설임은 적지만 한 번 굳은 방식이 오래 남아요.',
+    clash: '사주는 ‘{nat}’, 고른 답은 ‘{pick}’ — 같은 일을 기질대로 한 번, 고른 방식대로 한 번 겪어요.',
   },
   decide: {
-    align: '사주가 기우는 쪽과 고른 답이 같아요. 그래서 이 자리에서는 스스로를 덜 의심하는 대신, 같은 망설임이 오래 반복돼요.',
-    clash: '사주는 결정 앞에서 ‘{nat}’, 고른 답은 ‘{pick}’. 그래서 정하고 나서도 혼자 다시 따져 보게 돼요.',
+    align: '사주도 고른 답도 ‘{pick}’ — 스스로를 덜 의심하는 대신 같은 망설임이 오래 반복돼요.',
+    clash: '사주는 ‘{nat}’, 고른 답은 ‘{pick}’ — 정하고 나서도 혼자 다시 따져 보게 돼요.',
+  },
+};
+
+// ── 라벨은 다르지만 행동이 가까운 쌍 — '엇갈림'이 어색하게 읽히지 않게 따로 설명한다
+const AXIS_NEAR = {
+  contact: {
+    pairs: [['hold', 'fold']],
+    text: '사주도 고른 답도 상대에게 먼저 나서기보다 물러나는 쪽이에요 — 다만 사주는 ‘{nat}’처럼 버티다 지치는 쪽이고, 고른 답은 ‘{pick}’처럼 아예 닫아 버리는 쪽이라 끝난 뒤에 남는 게 달라요.',
+  },
+  stress: {
+    pairs: [['alone', 'stall']],
+    text: '둘 다 조용히 물러나는 쪽이에요 — 사주는 ‘{nat}’처럼 하루 미루는 쪽, 고른 답은 ‘{pick}’처럼 혼자 삭이는 쪽이라, 같은 침묵도 다음 날 결과가 달라요.',
+  },
+  decide: {
+    pairs: [['safe', 'data']],
+    text: '둘 다 신중한 쪽이에요 — 사주는 ‘{nat}’처럼 될지를 보고 정하는 쪽, 고른 답은 ‘{pick}’처럼 조건을 따져 정하는 쪽이라, 결론은 비슷해도 후회하는 자리가 달라요.',
   },
 };
 
@@ -3449,12 +3504,204 @@ const YEAR_COLLIDE = {
 
 // ── 사주에서 가장 두꺼운 자리(십성 묶음) — 같은 일간이라도 여기서 갈린다 ──
 const FLAVOR = {
-  비겁: '기운이 나와 같은 쪽에 몰려 있어요. 힘도 판단도 내 몸에서 나오는 대신, 남에게 기대는 일이 서툴러요.',
+  비겁: '하는 일도 판단도 내 몸에서 나오는 쪽이에요. 남에게 기대는 일이 서툰 대신, 내가 정한 것은 오래 가요.',
   식상: '기운이 밖으로 나가는 쪽에 몰려 있어요. 만들고 말하고 보여 주는 자리에서 값이 붙고, 안으로만 쌓으면 답답해져요.',
   재성: '기운이 현실로 나가는 쪽에 몰려 있어요. 손에 잡히는 것, 숫자로 남는 것에 민감하고, 그게 이 사람의 무기예요.',
   관성: '기운이 책임과 규칙 쪽에 몰려 있어요. 기준이 있으면 강해지고, 기준이 없으면 하루가 흐트러져요.',
   인성: '기운이 품고 배우는 쪽에 몰려 있어요. 이해하고 나서야 움직이고, 모르는 채로 뛰어드는 걸 견디지 못해요.',
 };
+
+
+// ==== src/flow.js ====
+// ───────────────────────────────────────────────────────────────
+//  흐름 풀이 — 2027년을 '열두 달 12장'이 아니라 '사계절 4장 + 결정적 3달'로 읽는다
+//  · 모든 문장이 그 사람의 사주(일간 오행·강약·올해 십성)에 따라 갈리게 조립된다
+//  · 두 사람을 나란히 놓았을 때 같은 문장이 나오지 않도록, 고정 문장을 최소화한다
+//  · 문체: 해요체. 한자·전문용어 없음
+// ───────────────────────────────────────────────────────────────
+
+const SEASON_Q = [
+  { key: '봄', el: 0, from: 0, to: 2, range: '2.4 ~ 4.30', months: '2월 · 3월 · 4월' },
+  { key: '여름', el: 1, from: 3, to: 5, range: '5.5 ~ 7.6', months: '5월 · 6월 · 7월' },
+  { key: '가을', el: 3, from: 6, to: 8, range: '8.7 ~ 10.7', months: '8월 · 9월 · 10월' },
+  { key: '겨울', el: 4, from: 9, to: 11, range: '11.7 ~ 2.3', months: '11월 · 12월 · 1월' },
+];
+
+const EL_KO = ['나무', '불', '흙', '쇠', '물'];
+
+// 계절 기운과 내 기운의 관계 — 신강(힘 넘침) / 신약(힘 모자람)으로 두 갈래
+const REL_Q = {
+  same: {
+    strong: '내 기운과 같은 결이 겹쳐서, 밀어붙이는 만큼 그대로 돌아와요. 다만 옆 사람과 누가 더 앞서는지 견주기 시작하면 그 힘이 먼저 닳아요.',
+    weak: '내 기운과 같은 결이 와서 숨통이 트여요. 혼자 감당하기보다 같은 결을 가진 사람을 곁에 두면 훨씬 가벼워져요.',
+  },
+  out: {
+    strong: '내가 만들어 내보내는 결이 세져서, 준비해 둔 것이 밖으로 나가기 좋아요. 다만 말이 먼저 나가면 애써 만든 것이 소문만 남아요.',
+    weak: '내가 만들어 내보내는 결이지만 지금은 내보낼 힘이 적어요. 새로 벌이기보다 하나를 골라 끝까지 다듬는 쪽이 손에 남아요.',
+  },
+  in: {
+    strong: '내가 손에 쥐려는 결이 눈앞에 와서, 돈과 거래가 실제로 움직여요. 쥐는 힘이 센 만큼 욕심이 앞서면 한 번에 잃어요.',
+    weak: '내가 쥐려는 결이 와도 지금은 손아귀가 약해요. 벌이는 작게, 조건은 문서로 남기는 쪽이 안전해요.',
+  },
+  press: {
+    strong: '나를 조이는 결이 들어와서, 마감과 평가가 한꺼번에 몰려요. 이 압박을 견딘 자리가 다음 계절의 자리를 바꿔요.',
+    weak: '나를 조이는 결이 세게 들어와 체력이 먼저 빠져요. 일을 줄이고 잠을 확보하는 것부터가 이때의 숙제예요.',
+  },
+  feed: {
+    strong: '나를 받쳐 주는 결이 차올라서, 배우고 갖추기에 좋아요. 넘치면 준비만 하다 끝나니 배운 것 하나를 바로 써 보세요.',
+    weak: '나를 받쳐 주는 결이 들어와 기운을 되찾아요. 큰일은 여기서 벌이지 말고 힘을 모아 두면 다음이 가벼워져요.',
+  },
+};
+
+const REL_ACTION = {
+  same: '내 몫과 역할을 글로 남기세요.',
+  out: '만들어 둔 것 하나를 꺼내 놓으세요.',
+  in: '큰 지출은 두 번에 나눠 결제하세요.',
+  press: '마감은 남보다 하루 먼저 끝내세요.',
+  feed: '배운 것 하나를 그 주에 바로 써먹어 보세요.',
+};
+
+const BAND_Q = {
+  bright: '흐름이 아주 환한 편이에요.',
+  fine: '무난하게 풀리는 편이에요.',
+  mixed: '오르내림이 있는 편이에요.',
+  low: '숨을 고르며 가야 하는 편이에요.',
+};
+
+// 올해 기운(2027년 십성 묶음) — 계절 카드에 한 줄씩 붙어 '왜 이 사람에게 이 계절인지'를 만든다
+const GROUP_Q = {
+  비겁: '올해는 내 이름을 거는 쪽이 힘을 받으니, 남의 판에 얹혀 가는 일은 줄이세요.',
+  겁재: '올해는 사람이 몰려오는 해라, 누구와 같이 갈지를 먼저 정하세요.',
+  식상: '올해는 꺼내 놓는 쪽이 값을 만드니, 만들기만 하고 쌓아 두지 마세요.',
+  재성: '올해는 발품을 파는 쪽에 돈이 붙으니, 집에 있는 날을 줄이세요.',
+  관성: '올해는 서류와 절차가 무기가 되니, 마감을 어기지 마세요.',
+  인성: '올해는 채우는 쪽이 힘이 되니, 언제까지 하겠다는 날짜를 정해 두세요.',
+};
+
+// 계절 카드 제목 — 관계 × 강약으로 갈린다
+const Q_TITLE = {
+  same: { strong: '힘이 겹치는 석 달', weak: '숨이 트이는 석 달' },
+  out: { strong: '꺼내 놓는 석 달', weak: '다듬는 석 달' },
+  in: { strong: '돈이 도는 석 달', weak: '작게 버는 석 달' },
+  press: { strong: '시험을 보는 석 달', weak: '버티는 석 달' },
+  feed: { strong: '채우는 석 달', weak: '되찾는 석 달' },
+};
+
+// ── 결정적 세 달 — 달마다 붙는 개인 사유 ─────────────────────
+const SIP_MONTH = {
+  비견: { ph: '내 편이 늘어나는 달', act: '내 이름을 걸고 시작하기 좋지만, 몫을 나누는 말을 먼저 하세요.' },
+  겁재: { ph: '사람과 지출이 같이 늘어나는 달', act: '누구와 갈지 정하고, 돈은 나눠 두세요.' },
+  식신: { ph: '만들어 둔 것이 값이 되는 달', act: '꺼내 놓을 것 하나를 이 달 전에 정해 두세요.' },
+  상관: { ph: '말이 먼저 나가는 달', act: '중요한 말은 하루 묵혔다가 보내세요.' },
+  편재: { ph: '돈이 크게 도는 달', act: '큰 거래는 조건을 문서로 남기세요.' },
+  정재: { ph: '들어오는 돈이 정리되는 달', act: '정산과 계약을 이 달 안에 끝내세요.' },
+  편관: { ph: '압박이 세게 오는 달', act: '벌이는 줄이고 몸을 먼저 챙기세요.' },
+  정관: { ph: '평가와 절차가 오는 달', act: '서류와 마감을 남보다 하루 먼저 끝내세요.' },
+  편인: { ph: '혼자 깊어지는 달', act: '사람 만나는 약속을 하나는 남겨 두세요.' },
+  정인: { ph: '배우고 채우는 달', act: '배운 것을 그 달 안에 한 번 써 보세요.' },
+};
+
+const BRANCH_REL = {
+  충: '내 태어난 자리와 정면으로 부딪히는 달이라',
+  육합: '내 태어난 자리와 정답게 붙는 달이라',
+  삼합: '내 태어난 자리와 힘을 합치는 달이라',
+  파: '내 태어난 자리와 금이 가는 달이라',
+  해: '내 태어난 자리와 어긋나기 쉽게 흐르는 달이라',
+  none: '내 태어난 자리와 다투지 않고 지나가는 달이라',
+};
+
+const ROLE_TITLE = {
+  best: '올해 가장 힘이 오르는 달',
+  worst: '올해 가장 조심할 달',
+  money: '돈이 실제로 움직이는 달',
+};
+
+// 달 카드 문장 조립용 — 강약에 따라 앞머리가 갈린다
+const STRONG_LEAD = {
+  true_best: '힘이 넘치는 해라, 이 달에 몰아서 해도 버틸 수 있어요.',
+  true_worst: '힘이 넘치는 해지만, 이 달에는 그 힘을 아껴 두는 게 좋아요.',
+  true_money: '힘이 넘치는 해라, 이 달의 거래는 크게 잡아도 됩니다.',
+  false_best: '올해는 힘이 모자란 편이라, 이 달엔 하나만 골라 끝까지 가져가세요.',
+  false_worst: '올해는 힘이 모자란 편이라, 이 달엔 벌이는 일을 접고 지키는 일만 하세요.',
+  false_money: '올해는 힘이 모자란 편이라, 이 달의 거래도 작게 나눠서 하세요.',
+};
+
+// ── 무료 맛보기 — 고른 답의 '장면'은 유료로 넘기고, 여기선 한 줄만 ──
+// (유료 1장은 사주 기본값 장면으로 시작한다. 그래서 두 문장이 겹치지 않는다)
+const TEASE_TELL = {
+  0: '답이 없는 화면을 한 번 더 열어 보고, 오늘 내가 뭘 잘못했나를 스스로 되짚어요.',
+  1: '상대의 마지막 말투를 몇 번이고 다시 읽으면서, 괜히 내가 말을 무겁게 했나 살펴요.',
+  2: '오늘 있었던 일을 누군가에게 말하고 싶어서 단톡방을 열었다가, 아무 말 없이 닫아요.',
+  3: '불을 끄고 누워서 그 대화를 자막처럼 다시 돌려요. 결론은 새벽까지 안 나요.',
+  4: '이 친구와 지나온 시간을 하나씩 세어 보고, 이번에도 내가 참아야 하나 고민해요.',
+  5: '친구 몫으로 뭐라도 챙겨 두고, 정작 내가 힘들었다는 말은 꺼내지 못해요.',
+  6: '답이 없다는 걸 확인하고 나면 마음이 오히려 차분해져요. 기준에 안 맞으면 정리하면 되니까요.',
+  7: '보낸 문장의 마침표까지 다시 보고, 내가 너무 무거운 말을 한 건 아닌지 채점해요.',
+  8: '답이 없다는 걸 알면서도 결론을 내리지 않고 며칠 더 두고 봐요.',
+  9: '아무에게도 말하지 않고 조용히 알림을 꺼 두고, 다음 날 아무 일 없던 얼굴로 나가요.',
+};
+
+const TEASE_HOOK = {
+  push: '기다리는 게 싫어서 결국 손이 먼저 움직여요.',
+  hold: '먼저 손 내미는 쪽이 되기 싫어서, 알림이 뜨는지 화면만 몇 번 확인해요.',
+  move: '그런데 그사이 저녁 먹을 것을 챙기고 내일 입을 옷을 고르느라 그 일은 잊혀요.',
+  fold: '그리고 이 사람에게 얼마나 마음을 쓸지 혼자 조용히 정리해요.',
+};
+
+// ── 기운의 근거를 '느낌'이 아니라 '이유'로 — 힘의 세기 말로 바꾸기 ──
+function magWord(v, key) {
+  const up = key === 'health' || key === 'people';
+  if (v >= 6) return up ? '크게 보태' : '크게 보태';
+  if (v >= 3) return '보태';
+  if (v >= 1) return '조금 보태';
+  if (v === 0) return '거의 손대지 않';
+  if (v > -3) return '조금 깎';
+  if (v > -6) return '깎';
+  return '크게 깎';
+}
+
+// ── 힘이 나오는 자리 — 일간마다 다르다(같은 문장이 두 사람에게 나오지 않게) ──
+const FUEL = {
+  0: '이 사람은 칭찬보다 ‘여기까지 하면 된다’는 선을 그어 줄 때 힘이 나요. 하루에 하나만 끝내도 다음 날 불이 잘 붙어요.',
+  1: '이 사람은 혼자 결론 내리는 것보다 누군가 한 번 들어 줄 때 힘이 나요. 말로 꺼낸 다음 날, 손이 훨씬 가벼워져요.',
+  2: '이 사람은 반응이 보일 때 힘이 나요. 만든 것을 하나 올려 두면, 그 반응이 다음 한 주의 연료가 돼요.',
+  3: '이 사람은 방해 없는 두 시간이 있을 때 힘이 나요. 그 두 시간을 지키면 남의 하루만큼 나와요.',
+  4: '이 사람은 같은 자리에서 매일 반복할 때 힘이 나요. 특별한 날보다 같은 시간의 루틴이 하루를 지켜요.',
+  5: '이 사람은 내 몫을 하나 정해 둘 때 힘이 나요. 남을 챙기는 목록과 내 목록을 따로 적으면 하루가 가벼워져요.',
+  6: '이 사람은 끝낼 수 있는 크기로 잘라 놓을 때 힘이 나요. 3분 안에 끝나는 일부터 지우면 판이 정리돼요.',
+  7: '이 사람은 기준을 하나로 줄일 때 힘이 나요. ‘이 정도면 충분하다’를 숫자로 정해 두면 예민함이 재능으로 바뀌어요.',
+  8: '이 사람은 결론을 먼저 정해 둘 때 힘이 나요. 생각은 많은데 결정이 늦어서, 마감을 스스로 앞당기면 물이 트여요.',
+  9: '이 사람은 조용히 준비할 시간을 보장받을 때 힘이 나요. 준비를 다 보여 주지 않아도 된다는 걸 알면 훨씬 편해져요.',
+};
+
+// 가면과 방구석 사이 — 힘이 넘치는 사람과 모자란 사람은 오가는 방향이 반대다
+const MASK_BRIDGE = {
+  true: '이 두 사람이 하루에도 몇 번씩 오가는데, 이 사주는 밖에서 쓴 힘이 집에 와서도 그대로 남아요. 그래서 혼자 있을 때 오히려 더 세게 나가요.',
+  false: '이 두 사람이 하루에도 몇 번씩 오가는데, 이 사주는 밖에서 쓴 힘을 집에서 되찾지 못해요. 그만큼 혼자 있을 때 더 지쳐요.',
+};
+
+// 올해 기운을 어려운 말 없이 — 점수 근거 문장에 쓴다
+const GROUP_PLAIN = {
+  비겁: '내 이름을 거는 쪽',
+  겁재: '사람과 판이 같이 커지는 쪽',
+  식상: '만들어서 꺼내 놓는 쪽',
+  재성: '돈과 거래가 도는 쪽',
+  관성: '책임과 절차가 오는 쪽',
+  인성: '배우고 채우는 쪽',
+};
+
+
+// 기운의 두께가 다르면 같은 성향도 다르게 읽힌다 (강한 사람·모자란 사람에게 같은 문장이 나가지 않게)
+const FLAVOR_TAIL = {
+  strong: ' 넘치는 힘은 밖으로 써야 줄어들어서, 가만히 두면 오히려 답답해져요.',
+  weak: ' 지금은 그 힘이 얇아서, 혼자 다 감당하기보다 나눠 드는 게 먼저예요.',
+};
+
+// ── 무료 맛보기 아래 잠금 카드 문구 ─────────────────────────
+const PAY_LINE = '방금 찔렸죠? 붕어빵 1개 값 990원';
+const PAY_FREE_RATIO = '무료로 본 건 맛보기 한 조각';
+
+const CAL_NOTE = '2027년은 2월 4일 입춘부터 시작해요 — 지금 12월에 사도 새해 첫 달은 두 달 뒤인 2월이라, 아래 흐름도 2월부터 석 달씩 묶었어요.';
 
 
 // ==== src/engine.js ====
@@ -3981,6 +4228,7 @@ const HOUR_OPTIONS = [
 
 
 
+
 const R_YUKHAP = { 0: 1, 1: 0, 2: 11, 11: 2, 3: 10, 10: 3, 4: 9, 9: 4, 5: 8, 8: 5, 6: 7, 7: 6 };
 const R_CHUNG = { 0: 6, 6: 0, 1: 7, 7: 1, 2: 8, 8: 2, 3: 9, 9: 3, 4: 10, 10: 4, 5: 11, 11: 5 };
 const R_PA = { 0: 9, 9: 0, 1: 4, 4: 1, 2: 11, 11: 2, 3: 6, 6: 3, 5: 8, 8: 5, 7: 10, 10: 7 };
@@ -4025,6 +4273,15 @@ const GROUP_ADJ = {
 
 const ELEM_NAME = ['나무', '불', '흙', '쇠', '물'];
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const magPhrase = (v, subject) => {
+  if (v >= 6) return `${subject}에 크게 보태고`;
+  if (v >= 3) return `${subject}에 보태고`;
+  if (v >= 1) return `${subject}에 조금 보태고`;
+  if (v === 0) return `${subject}에는 거의 닿지 않고`;
+  if (v > -3) return `${subject}에서 조금 깎고`;
+  if (v > -6) return `${subject}에서 깎고`;
+  return `${subject}에서 크게 깎고`;
+};
 const firstSentence = t => {
   if (!t) return '';
   const i = t.indexOf('. ');
@@ -4036,6 +4293,35 @@ function halfPhrase(avg) {
   if (avg >= 3.5) return '무난하게 풀리는 편';
   if (avg >= 2.8) return '오르내림이 있는 편';
   return '숨 고르며 가는 편';
+}
+
+// 계절 기운 ↔ 내 기운 — 생극 관계를 다섯 갈래로
+function relKey(seasonEl, dayEl) {
+  if (seasonEl === dayEl) return 'same';
+  if ((dayEl + 1) % 5 === seasonEl) return 'out';
+  if ((dayEl + 2) % 5 === seasonEl) return 'in';
+  if ((seasonEl + 2) % 5 === dayEl) return 'press';
+  return 'feed';
+}
+
+function bandOf(avg) {
+  if (avg >= 4.2) return 'bright';
+  if (avg >= 3.5) return 'fine';
+  if (avg >= 2.8) return 'mixed';
+  return 'low';
+}
+
+const REL_JOIN = { 육합: '정답게 붙어', 삼합: '힘을 합쳐', 충: '정면으로 부딪혀', 파: '금이 가서', 해: '어긋나서' };
+
+// 점수 근거 문장에 쓰는 '왜' — 실제 계산에 들어간 네 값을 말로 푼다
+function whyClause(v, subject) {
+  if (v >= 6) return `${subject}에 크게 보태`;
+  if (v >= 3) return `${subject}에 보태`;
+  if (v >= 1) return `${subject}에 조금 보태`;
+  if (v === 0) return `${subject}에는 거의 닿지 않`;
+  if (v > -3) return `${subject}에서 조금 깎`;
+  if (v > -6) return `${subject}에서 깎`;
+  return `${subject}에서 크게 깎`;
 }
 
 function monthRange(list, i) {
@@ -4082,6 +4368,22 @@ const AXIS_META = {
   contact: { no: '1', k: '친구의 답이 하루 비었을 때', domain: '사람' },
   stress: { no: '2', k: '발표 전날 자료가 날아갔을 때', domain: '압박' },
   decide: { no: '3', k: '모은 돈을 걸라는 제안 앞에서', domain: '결정' },
+};
+
+// 사주 쪽과 고른 답이 만나는 자리 — 두 쪽이 겹칠 때와 엇갈릴 때 생기는 일
+const MIX = {
+  contact: {
+    align: '사주도 당신도 ‘{pick}’ 쪽이라 이 장면에서 망설임이 없고, 대신 같은 방식이 반복돼서 상대는 당신의 속도를 고칠 기회를 못 가져요.',
+    clash: '같은 밤에도 ‘{pick}’ 쪽과 ‘{nat}’ 쪽이 번갈아 올라와서, 가까운 사람도 당신을 한쪽으로만 기억하지 못해요.',
+  },
+  stress: {
+    align: '압박이 오면 사주도 당신도 ‘{pick}’ 쪽이라 그 자리에서 고민 없이 몸이 먼저 움직이고, 대신 그 방식이 굳어 다른 방법을 떠올리지 못해요.',
+    clash: '일이 터진 직후엔 ‘{pick}’ 쪽으로 가지만 며칠 뒤엔 사주가 말하는 ‘{nat}’ 쪽이 남아서, 끝난 일을 다시 손대게 돼요.',
+  },
+  decide: {
+    align: '결정 앞에서 사주도 당신도 ‘{pick}’이라 정하는 데 오래 걸리지 않고, 대신 정하고 나서도 같은 자리에서 다시 망설여요.',
+    clash: '답을 달라면 ‘{pick}’에서 손이 나가지만 혼자 남으면 ‘{nat}’으로 마음이 돌아서서, 남들 앞에서 정한 것과 혼자 정한 것이 달라져요.',
+  },
 };
 
 const ANSWER_DEFAULT = { contact: 'move', stress: 'solve', decide: 'safe' };
@@ -4134,8 +4436,9 @@ function buildReading(chart, opts = {}) {
     health: (relTypes.includes('충') ? -6 : 0) + (relTypes.includes('파') ? -2 : 0),
   };
 
-  // ── 열두 달 ────────────────────────────────────
-  const raw = sewoonMonths(2027).map((mo, i) => {
+  // ── 달별 점수 (화면에는 사계절 4장 + 결정적 3달만 보여 준다) ──────
+  const list = sewoonMonths(2027);
+  const months = list.map((mo, i) => {
     const sip = sipOfMonth(chart.dayStem, mo.stem);
     const info = SIPSEONG[sip] || SIPSEONG['비견'];
     let score = 3;
@@ -4156,45 +4459,97 @@ function buildReading(chart, opts = {}) {
 
     const stars = clamp(Math.round(score), 1, 5);
     const weather = WEATHER[stars - 1]; // WEATHER[0] = 1★
+    const mainRel = ['충', '육합', '삼합', '파', '해'].find(t => dRel.includes(t)) || 'none';
 
     return {
       order: i,
       m: mo.m,
       d: mo.d,
-      range: '',
+      range: monthRange(list, i),
       season: SEASON[i % 12],
       stars,
       weather: { key: weather.key, name: weather.name, desc: weather.desc },
       score,
       tag: weather.desc,
       line: stars <= 2 ? info.caution : info.tip,
-      extra: MONTH_EXTRA[BRANCHES[mo.branch]] || '',
-      act: stars <= 2 ? info.tip : info.caution,
       todo: stars <= 2 ? `대신 이 달엔 ${info.tip}` : `이 달엔 ${info.caution}`,
       do: info.tip,
       avoid: info.caution,
+      sip,
+      mainRel,
       rels: [...dRel, ...mRel],
-      _sip: sip,
     };
   });
-  const list = sewoonMonths(2027);
-  raw.forEach((m, i) => { m.range = monthRange(list, i); });
-  const months = raw;
 
   // 상·하반기
   const firstAvg = months.slice(0, 6).reduce((a, m) => a + m.stars, 0) / 6;
   const secondAvg = months.slice(6).reduce((a, m) => a + m.stars, 0) / 6;
+  const weakFirst = [...months.slice(0, 6)].sort((a, b) => a.stars - b.stars)[0];
+  const weakSecond = [...months.slice(6)].sort((a, b) => a.stars - b.stars)[0];
   const halves = {
-    first: { name: HALF_NAME[0], phrase: halfPhrase(firstAvg), avg: firstAvg.toFixed(1) },
-    second: { name: HALF_NAME[1], phrase: halfPhrase(secondAvg), avg: secondAvg.toFixed(1) },
+    first: { name: HALF_NAME[0], phrase: halfPhrase(firstAvg), avg: firstAvg.toFixed(1), weak: weakFirst },
+    second: { name: HALF_NAME[1], phrase: halfPhrase(secondAvg), avg: secondAvg.toFixed(1), weak: weakSecond },
     advice: firstAvg < secondAvg
-      ? '중요한 시작은 하반기로 미루고, 상반기는 준비와 정리에 쓰세요.'
-      : '중요한 일은 상반기에 매듭짓고, 하반기는 거둔 것을 지키는 데 쓰세요.',
+      ? `중요한 시작은 하반기로 미루고 상반기는 준비에 쓰세요 — 상반기에서 가장 흔들리는 달은 ${weakFirst.m}월이에요.`
+      : `중요한 일은 상반기에 매듭짓고 하반기는 지키는 데 쓰세요 — 하반기에서 가장 흔들리는 달은 ${weakSecond.m}월이에요.`,
   };
 
   const byStars = [...months].sort((a, b) => (b.stars - a.stars) || (b.score - a.score) || (a.order - b.order));
   const best = byStars.slice(0, 2).sort((a, b) => a.order - b.order);
   const worst = [...byStars].reverse().filter(m => !best.includes(m)).slice(0, 2).sort((a, b) => a.order - b.order);
+
+  // ── 사계절 네 장 — 계절 기운과 내 기운의 관계로 문장이 갈린다 ──────────
+  const quarters = SEASON_Q.map(q => {
+    const set = months.slice(q.from, q.to + 1);
+    const avg = set.reduce((a, m) => a + m.stars, 0) / set.length;
+    const rel = relKey(q.el, chart.dayMaster.el);
+    const band = bandOf(avg);
+    const head = `${q.key}(${q.months})은 ${EL_KO[q.el]} 기운이 도는 석 달이라 ${REL_Q[rel][chart.strong ? 'strong' : 'weak']}`;
+    const bandLine = `${q.key} 석 달의 별은 ${set.map(m => m.stars).join('·')}개 — ${BAND_Q[band]}`;
+    const top = [...set].sort((a, b) => (b.stars - a.stars) || (b.score - a.score) || (a.order - b.order))[0];
+    const actLine = `${top.m}월엔 ${REL_ACTION[rel]}`;
+    return {
+      key: q.key,
+      range: q.range,
+      months: q.months,
+      avg: avg.toFixed(1),
+      stars: Math.round(avg),
+      title: Q_TITLE[rel][chart.strong ? 'strong' : 'weak'],
+      lead: head,
+      bandLine,
+      actLine,
+      text: `${head} ${bandLine} ${actLine}`,
+    };
+  });
+
+  // ── 결정적 세 달 — 가장 좋은 달 · 가장 조심할 달 · 돈이 움직이는 달 ────
+  const bestM = byStars[0];
+  const worstM = [...byStars].reverse()[0];
+  const moneyM = byStars.find(m => m !== bestM && m !== worstM && (m.sip === '편재' || m.sip === '정재'))
+    || byStars.find(m => m !== bestM && m !== worstM)
+    || bestM;
+  const decisiveOf = (m, role) => {
+    const sm = SIP_MONTH[m.sip] || SIP_MONTH['비견'];
+    const tail = role === 'best'
+      ? (chart.strong
+        ? `${m.m}월엔 미뤄 둔 연락과 지원을 한꺼번에 꺼내고, 그 달에 건 일은 다음 계절까지 그대로 밀고 가세요.`
+        : `${m.m}월엔 미뤄 둔 연락과 지원 중 하나를 골라 이 달 안에 매듭지으세요.`)
+      : role === 'worst'
+        ? `${m.m}월엔 새로 벌이지 말고 이미 벌인 일만 정리하고, 큰 지출은 다음 달로 넘기세요.`
+        : `${m.m}월엔 정산·계약·영업을 모아서 받은 돈이 오래 남게 하세요 — 조건은 그 자리에서 문서로 남기고요.`;
+    return {
+      role,
+      title: ROLE_TITLE[role],
+      m: m.m,
+      range: m.range,
+      stars: m.stars,
+      weather: m.weather,
+      text: `${BRANCH_REL[m.mainRel]}, ${sm.ph}이에요. ${STRONG_LEAD[`${chart.strong}_${role}`]} ${sm.act} ${tail}`,
+      action: sm.act,
+    };
+  };
+  const decisive = [decisiveOf(bestM, 'best'), decisiveOf(worstM, 'worst'), decisiveOf(moneyM, 'money')];
+
 
   // ── 점수 — 사주 축 + 선택 축을 함께 반영(같은 사주라도 답이 다르면 점수가 갈린다) ──
   const avgStars = months.reduce((a, m) => a + m.stars, 0) / 12;
@@ -4213,9 +4568,65 @@ function buildReading(chart, opts = {}) {
   };
   const totalScore = Math.round((domScores.money + domScores.work + domScores.people + domScores.health) / 4);
 
+  // ── 점수 근거 — 화면에 같이 적어 '왜 이 점수인지'를 말로 남긴다 ─────
+  const DKEY = { money: '돈', work: '일', people: '인연', health: '건강' };
+  const DOM_REL = {
+    money: { up: '돈이 잘 붙고', zero: '돈에는 크게 닿지 않고', down: '돈이 새기 쉽고' },
+    work: { up: '일이 잘 풀리고', zero: '일에는 크게 닿지 않고', down: '일이 자주 흔들리고' },
+    people: { up: '사람이 붙고', zero: '인연에는 크게 닿지 않고', down: '사람 사이가 엇갈리고' },
+    health: { up: '몸이 편하게 가고', zero: '몸에는 크게 닿지 않고', down: '몸이 흔들리고' },
+  };
+  const DPR = {
+    money: { safe: '잃을 걸 세어 보는 쪽', go: '해볼 만한 쪽', data: '끝까지 따지는 쪽', gut: '끌리는 쪽' },
+    work: { solve: '손부터 움직이는 쪽', talk: '말하며 푸는 쪽', alone: '혼자 삭이는 쪽', stall: '내일로 넘기는 쪽' },
+    people: { push: '한 번 더 보내는 쪽', hold: '나도 안 보내는 쪽', move: '까먹고 내 일 하는 쪽', fold: '조용히 접는 쪽' },
+    health: { solve: '손부터 움직이는 쪽', talk: '말하며 푸는 쪽', alone: '혼자 삭이는 쪽', stall: '내일로 넘기는 쪽' },
+  };
+  const sign = v => (v > 0 ? 'up' : v === 0 ? 'zero' : 'down');
+  const magLast = v => {
+    if (v >= 6) return '크게 보태요';
+    if (v >= 3) return '보태요';
+    if (v >= 1) return '조금 보태요';
+    if (v === 0) return '영향은 없어요';
+    if (v > -3) return '조금 깎아요';
+    if (v > -6) return '깎아요';
+    return '크게 깎아요';
+  };
+  const AXIS_OF = { money: 'decide', work: 'stress', people: 'contact', health: 'stress' };
+  const relWordFor = (key) => {
+    const v = relAdj[key];
+    if (v > 0) return '붙는 자리가 있어';
+    if (v === 0) return '부딪히지도 붙지도 않아';
+    return relTypes.includes('충') ? '부딪히는 자리가 있어' : '부딪히는 자리가 있어';
+  };
+  const EXTRA_LINE = {
+    money: () => (jaeCount > 0
+      ? `내 사주에 재물 기운이 ${jaeCount === 1 ? '하나' : jaeCount === 2 ? '둘' : jaeCount + '개'} 있어 ${jaeCount >= 2 ? '한 번 더 보태고' : '조금 보태고'}`
+      : '내 사주에 재물 기운이 거의 없어 조금 깎고'),
+    work: () => (gmHits.length ? '내 사주에 비어 있는 자리가 있어 조금 깎고' : '내 사주에 비어 있는 자리가 없어 조금 보태고'),
+    people: () => '인연 쪽은 올해가 특별히 민지도 당기지도 않아 그대로 가고',
+    health: () => (chart.strong ? '기운이 넘치는 편이라 버틸 힘이 있고' : '기운이 모자란 편이라 회복이 느리고'),
+  };
+  const EXTRA = { money: jaeCount * 2, work: gmHits.length ? -2 : 1, people: 0, health: chart.strong ? 1 : -1 };
+  const whyOf = (key) => {
+    const ax = AXIS_OF[key];
+    const p1 = `올해 기운이 ‘${GROUP_PLAIN[group]}’이라 ${magPhrase(GROUP_ADJ[group][key], DKEY[key])}`;
+    const p2 = `2027년이 내 사주와 ${relWordFor(key)} ${DOM_REL[key][sign(relAdj[key])]}`;
+    const p3 = EXTRA_LINE[key]();
+    const p4 = `고른 답 ‘${DPR[key][ans[ax]]}’도 ${magLast(axAdj[key] || 0)}`;
+    const flow = Number((avgStars * 4).toFixed(1));
+    const j = v => (v >= 0 ? `+${v}` : `-${Math.abs(v)}`);
+    const extra = EXTRA[key] || 0;
+    const calc = `점수 계산: 기본 56 · 흐름 ${j(flow)}(12달 별 평균 × 4) · 올해 기운 ${j(GROUP_ADJ[group][key])} · 사주 관계 ${j(relAdj[key])} · 사주 요소 ${j(extra)} · 고른 답 ${j(axAdj[key] || 0)} = ${domScores[key]}점`;
+    return { why: `왜 ${domScores[key]}점이냐면 — ${p1}, ${p2}, ${p3}, ${p4}. 이 다섯을 겹친 값이에요.`, calc };
+  };
+
   // ── 표지 ────────────────────────────────────
   const hourAnimal = chart.hourKnown ? ANIMAL_LOCAL[chart.pillars.find(p => p.key === 'hour').branch] : null;
   const read = CONTACT[chart.dayStem][contact];
+  // 사주가 이 자리에서 '기본으로' 하는 행동 — 고른 답과 견줄 기준이다(교차 판정의 엉킴 수정)
+  const nat = SAJU_NATURAL[chart.dayStem];
+  const natRead = CONTACT[chart.dayStem][nat.contact];
   const hero = {
     dayTitle: ilgan.title,
     el: chart.dayMaster.el,
@@ -4241,24 +4652,37 @@ function buildReading(chart, opts = {}) {
     sub: chart.strong ? st.sub : st.subLow,
     tank: chart.strong ? st.tankFull : st.tankLow,
     balance: chart.balance,
-    flavor: FLAVOR[domGroup],
-    fuel: '이 사람의 힘은 칭찬이 아니라 ‘해냈다는 느낌’에서 나와요. 하루에 작은 완료를 하나씩 만들면 하루가 확 가벼워져요.',
+    flavor: FLAVOR[domGroup] + FLAVOR_TAIL[chart.strong ? 'strong' : 'weak'],
+    fuel: FUEL[chart.dayStem],
   };
 
   const mask = {
     outer: st.mask.outer,
     inner: st.mask.inner,
-    bridge: '이 두 사람이 하루에도 몇 번씩 오가요. 밖에서 웃느라 쓴 힘을 집에서 되찾지 못하면 다음 날 가면이 더 두꺼워지고, 그만큼 혼자 있을 때 더 지쳐요.',
+    bridge: chart.strong ? MASK_BRIDGE.true : MASK_BRIDGE.false,
     clash: (RELATION[chart.dayStem] || {}).clash || '',
     breakAt: (RELATION[chart.dayStem] || {}).breakAt || '',
   };
 
   // ── ① 시냅스 — 세 선택 × 사주 ───────────────────
   const stemEcho = STEM_ECHO[chart.dayStem];
-  const nat = SAJU_NATURAL[chart.dayStem];
-  const bridgeOf = (axis) => AXIS_BRIDGE[axis][nat[axis] === ans[axis] ? 'align' : 'clash']
-    .replace('{nat}', questionOption(axis, nat[axis]).label)
-    .replace('{pick}', questionOption(axis, ans[axis]).label);
+  // 라벨은 다르지만 행동이 가까운 쌍이면 '엇갈림' 대신 그 차이를 설명한다
+  const nearOf = (axis) => {
+    const spec = AXIS_NEAR[axis];
+    if (!spec) return '';
+    const mine = [nat[axis], ans[axis]];
+    const hit = spec.pairs.some(([a, b]) => mine.includes(a) && mine.includes(b));
+    return hit
+      ? spec.text
+        .replace('{nat}', questionOption(axis, nat[axis]).label)
+        .replace('{pick}', questionOption(axis, ans[axis]).label)
+      : '';
+  };
+  const bridgeOf = (axis) => (nat[axis] === ans[axis]
+    ? AXIS_BRIDGE[axis].align.replace('{nat}', questionOption(axis, nat[axis]).label).replace('{pick}', questionOption(axis, ans[axis]).label)
+    : (nearOf(axis) || AXIS_BRIDGE[axis].clash
+      .replace('{nat}', questionOption(axis, nat[axis]).label)
+      .replace('{pick}', questionOption(axis, ans[axis]).label)));
   const lines = [
     {
       axis: 'contact',
@@ -4267,10 +4691,14 @@ function buildReading(chart, opts = {}) {
       pick: questionOption('contact', contact).label,
       note: questionOption('contact', contact).note,
       psy: PSY.contact[contact].text,
-      echoLabel: '사주가 보는 같은 장면',
-      echo: `${read.hit} ${read.cost}`,
+      echoLabel: '사주가 이 자리에서 하는 쪽',
+      echo: `${natRead.hit} ${natRead.cost}`,
       bridge: bridgeOf('contact'),
+      mix: nearOf('contact') && nat.contact !== contact ? '' : MIX.contact[nat.contact === contact ? 'align' : 'clash']
+        .replace('{nat}', questionOption('contact', nat.contact).label)
+        .replace('{pick}', questionOption('contact', contact).label),
       align: nat.contact === contact,
+      near: !!(nearOf('contact') && nat.contact !== contact),
     },
     {
       axis: 'stress',
@@ -4282,7 +4710,11 @@ function buildReading(chart, opts = {}) {
       echoLabel: '사주의 기본값',
       echo: stemEcho.stress,
       bridge: bridgeOf('stress'),
+      mix: nearOf('stress') && nat.stress !== stress ? '' : MIX.stress[nat.stress === stress ? 'align' : 'clash']
+        .replace('{nat}', questionOption('stress', nat.stress).label)
+        .replace('{pick}', questionOption('stress', stress).label),
       align: nat.stress === stress,
+      near: !!(nearOf('stress') && nat.stress !== stress),
     },
     {
       axis: 'decide',
@@ -4294,7 +4726,11 @@ function buildReading(chart, opts = {}) {
       echoLabel: '사주의 기본값',
       echo: stemEcho.decide,
       bridge: bridgeOf('decide'),
+      mix: nearOf('decide') && nat.decide !== decide ? '' : MIX.decide[nat.decide === decide ? 'align' : 'clash']
+        .replace('{nat}', questionOption('decide', nat.decide).label)
+        .replace('{pick}', questionOption('decide', decide).label),
       align: nat.decide === decide,
+      near: !!(nearOf('decide') && nat.decide !== decide),
     },
   ];
   const alignCount = lines.filter(l => l.align).length;
@@ -4304,9 +4740,18 @@ function buildReading(chart, opts = {}) {
     stemTag: st.tag,
     lines,
     alignCount,
-    summary: alignCount >= 2
-      ? '세 답 중 둘 이상이 사주가 말하는 방향과 겹쳐요. 그래서 이 사람은 겉과 속이 크게 다르지 않고, 대신 약점도 숨기지 못해요.'
-      : '세 답 가운데 사주와 다른 방향이 많아요. 겉으로 보이는 모습과 실제로 움직이는 방식이 달라서, 가까운 사람도 당신을 한쪽으로만 기억해요.',
+    summary: (() => {
+      const nearCount = lines.filter(l => l.near).length;
+      const clashCount = 3 - alignCount - nearCount;
+      const tally = [
+        alignCount ? `${alignCount}개는 사주와 같은 쪽` : '',
+        nearCount ? `${nearCount}개는 비슷하지만 결이 다르고` : '',
+        clashCount ? `${clashCount}개는 사주와 다른 쪽` : '',
+      ].filter(Boolean).join(', ');
+      return alignCount >= 2
+        ? `세 답 중 ${tally}이에요 — 겉과 속이 크게 다르지 않은 대신, 약점도 숨기지 못해요.`
+        : `세 답 중 ${tally}이에요 — 그래서 스스로도 ‘내가 원래 이런 사람인가’ 싶을 때가 있어요.`;
+    })(),
   };
 
   // ── 무료로 보여 주는 부분 ───────────────
@@ -4321,9 +4766,9 @@ function buildReading(chart, opts = {}) {
     },
     read: {
       nick: read.nick,
-      hit: read.hit,
-      cost: read.cost,
-      line: `${read.nick} — ${firstSentence(read.hit)}`,
+      hit: TEASE_TELL[chart.dayStem],
+      cost: TEASE_HOOK[contact],
+      line: `${read.nick} — ${TEASE_TELL[chart.dayStem]}`,
     },
   };
 
@@ -4345,6 +4790,7 @@ function buildReading(chart, opts = {}) {
     do: CONCERN_DO[d.src].do,
     avoid: CONCERN_DO[d.src].avoid,
     tip: dom[d.key].tip,
+    ...(() => { const w = whyOf(d.key); return { why: w.why, calc: w.calc }; })(),
   }));
 
   const rxEl = ELEM_PRESC[chart.yongEl];
@@ -4356,7 +4802,7 @@ function buildReading(chart, opts = {}) {
     short: chart.strong
       ? `기운이 ${chart.balance}%로 넉넉해요. 넘치는 힘은 일로 풀고, ${yongName} 기운을 곁에 두면 균형이 맞아요.`
       : `기운이 ${chart.balance}%로 모자라요. ${yongName} 기운을 채워 나를 받쳐 주는 게 처방이에요.`,
-    note: RX_NOTE,
+    note: `${yongName} 기운은 ${rxEl.space[0]}에서 가장 잘 붙어요. ${rxEl.time}에 그 자리에 앉아 ${rxEl.act[0]}를 해 보세요. 색은 ${rxEl.color.slice(0, 2).join('·')} 중 하나만 골라 3주만 곁에 두면 돼요.`,
   };
 
   // ── ③ 자폭 버튼 — 세 답이 각각의 버릇을 정한다 ─────
@@ -4391,18 +4837,18 @@ function buildReading(chart, opts = {}) {
     collide: `${YEAR_COLLIDE[group]} 여기에 ‘${PSY.decide[decide].nick}’의 버릇이 겹치면, 그 장면은 올해 더 크게 반복돼요.`,
     open: `당신은 ‘${read.nick}’. 그런 당신에게 2027년은 ‘${road.name}’. 이 둘이 만나면 이렇게 돼요.`,
     note: SIP_YEAR_NOTE[sw.sip],
-    peak: '힘이 잘 오르는 달이에요. 미뤄 둔 연락과 지원을 이 두 달에 몰아서 하세요. 여기서 건 일이 다음 계절까지 굴러갑니다.',
-    pit: '숨을 고르며 가야 하는 달이에요. 새로 시작하지 말고, 이미 벌인 일을 정리하는 데만 쓰세요. 큰 지출은 이 두 달을 피하는 게 좋아요.',
+    peak: `${best.map(m => m.m + '월').join('·')}에 밀어 두었던 연락과 지원을 한꺼번에 꺼내면, 그 두 달에 건 일이 다음 계절까지 굴러갑니다.`,
+    pit: `${worst.map(m => m.m + '월').join('·')}엔 새로 시작하지 말고 이미 벌인 일만 정리하세요 — 큰 지출도 그 두 달은 피하는 게 좋아요.`,
   };
-  chem.first = `상반기는 ${halves.first.phrase}이에요. ${halves.first.phrase.includes('숨 고르') ? '먼저 숨을 고르고 시작하세요. 급하게 나서면 반드시 어딘가에서 다시 멈춰요.' : '이 구간에서는 조금 서둘러도 괜찮아요. 다만 앞사람과 거리를 두는 건 잊지 마세요.'}`;
-  chem.second = `하반기는 ${halves.second.phrase}이에요. ${halves.advice}`;
+  chem.first = `상반기는 ${halves.first.phrase}이라 ${firstAvg < secondAvg ? '준비에 쓰고 큰 시작은 다음으로 미루세요' : '중요한 일은 여기서 매듭지으세요'} — 이 구간에서 ${weakFirst.m}월이 가장 흔들려요.`;
+  chem.second = `하반기는 ${halves.second.phrase}이라 ${firstAvg < secondAvg ? '큰 시작을 이쪽으로 가져오세요' : '거둔 것은 여기서 지키는 데 쓰세요'} — 이 구간에서 ${weakSecond.m}월이 가장 흔들려요.`;
 
   // ── ⑥ 타이밍 ────────────────────────────────
   const timing = {
     best: best.map(monthCard),
     worst: worst.map(monthCard),
-    bestNote: `${TIMING_NOTE.money.best.label}이에요. ${TIMING_NOTE.money.best.act}`,
-    worstNote: `${TIMING_NOTE.money.worst.label}이에요. ${TIMING_NOTE.money.worst.act}`,
+    bestNote: `${best.map(m => m.m + '월').join('·')}에 계약·정산·영업을 몰아넣으세요 — 올해 돈이 붙는 자리가 그 두 달이에요.`,
+    worstNote: `${worst.map(m => m.m + '월').join('·')}엔 큰 지출과 보증을 다음 달로 미루세요 — 그 두 달은 돈이 새기 쉬워요.`,
     line: `${worst.map(m => `${m.m}월`).join('·')}은 피하고, ${best.map(m => `${m.m}월`).join('·')}에 움직이세요.`,
     psy: TIMING_PSY[decide],
   };
@@ -4417,13 +4863,17 @@ function buildReading(chart, opts = {}) {
     note: SIP_YEAR_NOTE[sw.sip],
   };
 
+  const sortedDom = [...domains].sort((a, b) => b.score - a.score);
+  const strongestName = sortedDom[0].name;
+  const weakestName = sortedDom[sortedDom.length - 1].name;
+
   const intro = {
-    synapse: '사주는 태어난 날의 결을 말해요. 아래 세 답은 그 결이 지금 어디로 쓰이고 있는지를 말해 줘요. 둘을 겹쳐 놓으면, 같은 사주라도 사람마다 다른 지점이 드러나요.',
-    manual: '2027년 이 네 영역은 한 줄씩 따로 떼어 보면 안 보이는 게 있어요. 돈이 새는 자리가 사람에게 있고, 몸이 먼저 지치는 자리가 일에 있어요. 그래서 네 개를 붙여서 읽어요.',
-    bomb: '자폭은 성격이 나빠서가 아니라, 지칠 때마다 같은 순서로 무너지기 때문에 생겨요. 그래서 패턴을 알면 미리 멈출 수 있어요.',
-    cheat: '치트키는 재능이 아니라 조건이에요. 조건이 맞으면 같은 사람이 두 배로 나가고, 안 맞으면 반도 못 내요.',
-    timing: '큰일은 예고 없이 오지 않아요. 대개 사람이 지치는 달, 돈이 크게 움직이는 달에 몰려서 와요.',
-    closing: `${stemEssay.care} 이 한 줄만 저장해 두고, 결정이 흔들릴 때 꺼내 보세요. 그리고 달력에 표시한 세 달만 지키면 나머지는 잊어도 괜찮아요.`,
+    synapse: `${read.nick}이라는 이름은 세 답 중 ‘${questionOption('contact', contact).label}’에서 나온 거예요 — 이 장은 그 답과 사주가 어디서 겹치고 어디서 어긋나는지를 장면 셋으로 봐요.`,
+    manual: `네 영역 중 올해 가장 센 곳은 ‘${strongestName}’, 가장 약한 곳은 ‘${weakestName}’이에요. ${GROUP_Q[group]}`,
+    bomb: `자폭은 성격이 나빠서가 아니라 지칠 때마다 같은 순서로 무너져서 생겨요 — 당신은 그 순서가 ‘${bombDefs[bombOrder[0]].k}’에서 시작해요.`,
+    cheat: `치트키는 재능이 아니라 조건이에요 — ‘${st.cheat[cheatTop].k}’, 이 치트키가 당신에게 먼저인 것도 조건이 맞아서예요.`,
+    timing: `큰일은 예고 없이 오지 않아요. 당신 사주에서는 ${worst[0].m}월이 그 자리라, 그 달을 기준으로 앞뒤를 봐요.`,
+    closing: `달력에 ${bestM.m}월·${moneyM.m}월·${worstM.m}월 세 달만 표시해 두세요. 결정이 흔들릴 때는 이 한 줄을 꺼내 보세요 — ${stemEssay.care}`,
   };
 
   // ── 원국표(접힘) ──────────────────────────────
@@ -4453,7 +4903,9 @@ function buildReading(chart, opts = {}) {
   return {
     ans,
     hero, free, identity, mask, synapse, bombs, cheat, cheatTop, cheatHint: CHEAT_HINT[decide],
-    chem, intro, timing, year, domains, months, prescription,
+    chem, intro, timing, year, domains, months, quarters, decisive, prescription,
+    calNote: CAL_NOTE,
+    yearLineNote: GROUP_Q[group],
     hanja, chart, unsungNote, sipLegend,
     domGroup,
     elements: [0, 1, 2, 3, 4].map(el => ({
@@ -4471,7 +4923,8 @@ function questionOption(axis, key) {
 
 function monthCard(m) {
   return {
-    m: m.m, range: m.range, stars: m.stars, weather: m.weather, tag: m.tag, line: m.line, act: m.act,
+    m: m.m, range: m.range, stars: m.stars, weather: m.weather, tag: m.tag, line: m.line,
+    act: m.stars <= 2 ? m.do : m.avoid,
   };
 }
 
@@ -4853,6 +5306,7 @@ async function renderOg() {
 
 
 
+
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -5188,6 +5642,7 @@ function renderPreview(r) {
       </div>
       <p class="fr-hit">${f.read.hit}</p>
       <p class="fr-cost">${f.read.cost}</p>
+      <p class="fr-more">여기서 끊었어요 — 그다음에 벌어지는 일은 1장에서 이어집니다.</p>
     </div>
     <h3 class="free-h">2027년, 한 줄 예고</h3>
     <p class="pv-line">${f.yearLine}</p>
@@ -5210,15 +5665,16 @@ function renderPreview(r) {
 function renderSynapse(r) {
   const s = r.synapse;
   const blocks = s.lines.map(l => `
-    <div class="syn-block${l.align ? ' is-align' : ' is-clash'}">
+    <div class="syn-block${l.align ? ' is-align' : l.near ? ' is-near' : ' is-clash'}">
       <div class="sb-head">
         <span class="sb-no">${l.no}</span>
         <div><b>${l.k}</b><span>고른 답 · ${l.pick}</span></div>
-        <span class="sb-tag">${l.align ? '사주와 같은 쪽' : '사주와 엇갈리는 쪽'}</span>
+        <span class="sb-tag">${l.align ? '사주와 같은 쪽' : l.near ? '비슷하지만 다름' : '사주와 엇갈리는 쪽'}</span>
       </div>
       <p class="sb-psy">${l.psy}</p>
       <p class="sb-echo"><b>${l.echoLabel}</b> ${l.echo}</p>
       <p class="sb-bridge">${l.bridge}</p>
+      ${l.mix ? `<p class="sb-mix">${l.mix}</p>` : ''}
     </div>`).join('');
   return `
   <section class="card synapse-card" id="sel1">
@@ -5244,6 +5700,8 @@ function renderManual(r) {
         <span class="rp-score">${d.score}</span>
       </div>
       <p class="rp-take">${d.take}</p>
+      <p class="rp-why">${d.why}</p>
+      <p class="rp-calc">${d.calc}</p>
       <p class="rp-psy"><b>당신의 경우</b> ${d.psy}</p>
       <div class="doavoid">
         <div class="do"><b>챙길 것</b><div class="da-list">${d.do.map(v => `<span>${v}</span>`).join('')}</div></div>
@@ -5377,25 +5835,40 @@ function weatherIcon(key) {
   return `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 15.4h9.4a3 3 0 0 0 0-6 4.2 4.2 0 0 0-8-1 3.4 3.4 0 0 0-1.4 7z" fill="${c}" fill-opacity=".14"/><path d="M8.5 18.4l-.9 2M12 18.4l-.9 2M15.5 18.4l-.9 2"/></svg>`;
 }
 
-/* ── ⑤ 열두 달 흐름 ───────────────────────── */
-function renderMonths(r) {
-  const rows = r.months.map(m => `
-    <li class="mrow s${m.stars}">
-      <div class="mrow-top">
-        <span class="mm">${m.m}월</span>
-        <span class="mi">${weatherIcon(m.weather.key)}</span>
-        <span class="ms">${starsOf(m.stars)}</span>
-        <span class="mr">${m.range}</span>
+/* ── ⑦ 2027년 흐름 — 사계절 4장 + 결정적 3달 ───── */
+function renderFlow(r) {
+  const seasons = r.quarters.map(q => `
+    <article class="se-card">
+      <div class="se-top">
+        <b class="se-name">${q.key}</b>
+        <span class="se-range">${q.range}</span>
+        <span class="se-stars">${starsOf(q.stars)}</span>
       </div>
-      <div class="mrow-body"><b>${m.tag}</b><span>${m.line}</span></div>
-      <p class="mrow-todo">${m.todo}</p>
-      ${m.extra ? `<p class="mrow-extra">${m.extra}</p>` : ''}
-    </li>`).join('');
+      <p class="se-tag">${q.title}</p>
+      <p class="se-lead">${q.lead}</p>
+      <p class="se-line soft">${q.bandLine}</p>
+      <p class="se-act">${q.actLine}</p>
+    </article>`).join('');
+  const decisive = r.decisive.map(d => `
+    <article class="dc-card ${d.role}">
+      <div class="dc-top">
+        <span class="dc-role">${d.title}</span>
+        <span class="dc-m">${d.m}월</span>
+        <span class="mi">${weatherIcon(d.weather.key)}</span>
+        <span class="dc-range">${d.range}</span>
+        <span class="ms">${starsOf(d.stars)}</span>
+      </div>
+      <p>${d.text}</p>
+    </article>`).join('');
   return `
-  <section class="card months-card" id="sel7">
-    ${secHead('honey', 'leaf', '2027년 열두 달 흐름', '달마다 날씨를 보듯 훑어보고, 세 달만 표시해 두세요', '7')}
-    <ul class="mlist">${rows}</ul>
-    <p class="tiny">별이 많을수록 흐름이 환한 달이에요. 별 2개 이하인 달은 큰 결정을 미루세요.</p>
+  <section class="card flow-card" id="sel7">
+    ${secHead('honey', 'leaf', '2027년 흐름 — 사계절 네 번, 결정적 세 달', '달마다 같은 말을 반복하지 않고, 갈리는 석 달만 짚어요', '7')}
+    <p class="flow-note">${r.calNote}</p>
+    <p class="flow-year">올해의 기본 방향 — ${r.yearLineNote}</p>
+    <div class="se-grid">${seasons}</div>
+    <h4 class="tl-h">결정적 세 달 — 여기만 달력에 표시하세요</h4>
+    <div class="dc-list">${decisive}</div>
+    <p class="tiny">별은 절기 기준 그 달의 흐름이에요. 별 2개 이하인 달은 큰 결정을 미루세요.</p>
   </section>`;
 }
 
@@ -5444,7 +5917,7 @@ function renderResult(chart, r, opts = {}) {
     ${renderCheats(r)}
     ${renderChem(r)}
     ${renderTiming(r)}
-    ${renderMonths(r)}
+    ${renderFlow(r)}
     ${renderWongukCard(r)}
     ${renderShare(r)}`;
 
@@ -5459,14 +5932,14 @@ function renderResult(chart, r, opts = {}) {
     <div class="paywall" id="paywall">
       <div class="paywall-card">
         <div class="pw-mascot">${mascot(2, 'pw')}</div>
-        <p class="pw-kicker">무료로 본 건 전체의 10%</p>
+        <p class="pw-kicker">${PAY_FREE_RATIO}</p>
         <b class="pw-title">방금 찔렸죠? 붕어빵 1개 값 990원</b>
         <p class="pw-desc">당신이 고른 세 답까지 사주에 엮어서, 어디서 새는지 순서대로 짚어 둔 장이에요.</p>
         <ul class="pw-list">
           <li>내 사주 × 내가 고른 답 — 세 장면 교차 풀이</li>
           <li>2027년 돈 · 일 · 인연 · 건강 통합 풀이</li>
           <li>내 인생 자폭 버튼 3가지 · 치트키 3가지</li>
-          <li>2027년 화학반응 · 소나기 오는 달 · 열두 달 흐름 · 원국표</li>
+          <li>2027년 화학반응 · 소나기 오는 달 · 사계절 흐름 · 원국표</li>
         </ul>
         <button class="btn-primary" id="btnUnlock" type="button">지금 990원으로 막아두기</button>
         <button class="linkish" id="btnTestUnlock" type="button">체험판 미리 열기 (테스트용)</button>
