@@ -42,6 +42,13 @@
 | PDF 인쇄 | A4 **8페이지** · 1.96MB (`shots/46-print.pdf`) |
 | 잠금 동작 | 블러(`blur(7px)`) · `pointer-events:none` · 저장바 숨김 · 체험판 열기 · 고민 칩 전환(돈→건강) 통과 |
 
+### ④ 배포
+
+- 커밋 `ad6cbe7` → `TenTenTne/-2027` `main` 푸시 · GitHub Pages 반영 확인.
+- 라이브 `https://tententne.github.io/-2027/` — `<title>사주탐정 2027 · 방구석의 나를 뜯어보는 비밀수첩</title>` 교체 확인, `src/essence.js`(38KB)·`src/style.css`(35KB)·`og.png`(548KB) 200 응답.
+- 라이브 URL에서 Playwright 재검증: 콘솔·페이지 오류 **0건**, 잠금/해제·고민 전환·카드 PNG·`single.html` 모두 통과.
+- 스크린샷은 라이브 기준으로 다시 캡처했습니다.
+
 ### ④ 스크린샷
 
 | 파일 | 내용 |
