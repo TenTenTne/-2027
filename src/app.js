@@ -312,7 +312,10 @@ const PREVIEW_REQUESTED = new URLSearchParams(location.search).has('preview');
 
 async function loadPayConfig() {
   try {
-    const res = await fetch(`${API_BASE}/api/config`, { cache: 'no-store' });
+    const res = await fetch(`${API_BASE}/api/config`, {
+      cache: 'no-store',
+      signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined,
+    });
     if (!res.ok) throw new Error('config');
     const cfg = await res.json();
     pay.ready = !!cfg.ready;
@@ -321,7 +324,9 @@ async function loadPayConfig() {
     pay.preview = !!(cfg.previewAllowed && PREVIEW_REQUESTED);
     pay.loaded = true;
   } catch (e) {
+    // 서버가 아직 없거나(정적 호스팅만 배포) 응답이 늦으면 '결제 준비 기간'으로 안내한다
     pay.ready = false;
+    pay.loaded = true;
   }
   paintPay();
 }
