@@ -338,7 +338,7 @@ export async function renderOg() {
   rr(ctx, 84, 306, 700, 132, 26); ctx.fill();
   ctx.strokeStyle = C.coralLine; ctx.lineWidth = 2; ctx.stroke();
   ctx.fillStyle = C.ink; ctx.font = `400 36px ${T}`;
-  ctx.fillText('“불붙으면 새벽 세 시까지 가는데,', 116, 358);
+  ctx.fillText('“불이 붙으면 새벽 세 시까지 가는데,', 116, 358);
   ctx.fillText('불 끄는 스위치가 없어요”', 116, 406);
 
   const tags = ['본질 부검 무료', '자폭 버튼 3가지', '소나기 달 · 햇살 달', '990원 전체 풀이'];
