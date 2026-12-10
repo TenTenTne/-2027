@@ -14,7 +14,7 @@ const C = {
 };
 
 const TITLE = '사주탐정 2027';
-const SUB = '방구석의 나를 뜯어보는 비밀수첩';
+const SUB = '방구석에서 이불 킥하는 진짜 내 사용설명서';
 
 function rr(ctx, x, y, w, h, r) {
   ctx.beginPath();

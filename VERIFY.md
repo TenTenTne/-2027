@@ -26,6 +26,7 @@
 | 320×800 | 넘침 없음(doc 320 = win 320) · 말풍선 h 149 / scroll 147 · 잠금 카드 547px (설명 2줄) |
 | `single.html` (file://) | 같은 카피·잠금 동작 · 오류 0 |
 | 스크린샷 | `shots/60-copy-hero.png` · `61-copy-paywall.png`(`61b` 카드) · `62-copy-share.png` · `63-copy-modal.png` · `64-copy-320-hero.png` · `65-copy-320-paywall.png` |
+| OG·요약 카드 부제 | 같은 문구로 통일(`src/card.js` `SUB`) → `og.png` 재생성(1200×630, 넘침 0) · 요약 카드 PNG 1080×1500 정상(`shots/69-copy-sharecard.png`) |
 
 ### 배포 · 라이브
 
