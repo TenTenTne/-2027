@@ -43,7 +43,11 @@
 
 ### ④ 배포
 
-- 동기화: `작업/2027-정통명리-운세-deploy/`(index.html·single.html·src/·og.png·README.md·VERIFY.md)
+- 동기화: `작업/2027-정통명리-운세-deploy/`(index.html·single.html·src/·og.png·README.md·VERIFY.md) — 소스와 동일.
+- 배포 커밋: **`a1fa6d5`** — `3a8bea5..a1fa6d5 main -> main` 푸시, `git rev-parse HEAD` = `git ls-remote origin main` = `a1fa6d59d0aad26724787119d56264eeefaeb3a7`.
+- GitHub Pages 라이브 **https://tententne.github.io/-2027/** HTTP 200 · `src/app.js`의 ‘지금 고민 직결’, `src/reading.js`의 고민별 자폭 렌즈, `index.html` 7개 이동 메뉴가 라이브에서 응답 확인.
+- 라이브 390×844 재검증: 콘솔·페이지 오류 **0**, 무료 티저 4종 전환, 잠금 해제 후 첫 섹션 `sel1:내 고민 맞춤 풀이`, 나머지 8개 섹션 순서(②자폭 ③치트 ④화학반응 ⑤소나기 ⑥열두 달 ⑦원국표 ⑧공유) 정상, 가로 넘침 0. 스크린샷 `shots/70~73`은 라이브 기준으로 다시 캡처했습니다.
+- Vercel 배포는 메인 에이전트가 이어서 진행합니다.
 
 ## 0-D. 2026-12-10 카피 3종 디벨롭 (7차) — 첫 화면 · 990원 잠금 · 공유
 
