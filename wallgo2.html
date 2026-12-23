@@ -3,141 +3,386 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>벽바둑2 온라인</title>
+<title>벽바둑2 온라인 무료 게임 | 벽바둑 AI 대전·친구 대전</title>
+<meta name="description" content="벽바둑2를 온라인에서 무료로 즐기세요. AI 봇 대전, 코드번호·초대 링크로 친구와 1:1 대전, 레이팅과 전적 기록까지. 설치 없이 브라우저에서 바로 플레이하는 벽바둑 온라인 게임입니다.">
+<meta name="keywords" content="벽바둑,벽바둑2,벽바둑 온라인,벽바둑 게임,무료 보드게임,온라인 보드게임,AI 대전">
+<meta property="og:type" content="website">
+<meta property="og:title" content="벽바둑2 온라인 무료 게임">
+<meta property="og:description" content="말을 움직이고 벽을 세워 가장 넓은 땅을 차지하세요. AI 대전과 친구 초대 대전, 레이팅 기록 지원.">
+<meta property="og:locale" content="ko_KR">
+<!-- TODO(공유 이미지): 1200x630 썸네일을 만들어 같은 폴더에 올린 뒤 아래 주석을 풀고 경로를 맞추세요.
+<meta property="og:image" content="https://saju-2027-six.vercel.app/wallgo2-og.png">
+-->
+<meta name="twitter:card" content="summary_large_image">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   :root{
-    --blue:#2563eb; --blue-soft:#dbeafe; --red:#dc2626; --red-soft:#fee2e2;
-    --ink:#1f2937; --muted:#6b7280; --line:#d1d5db; --bg:#f6f3ec; --card:#fffdf8;
-    --wall:#374151; --hl:#f59e0b;
+    --bg:#161512; --bg2:#211f1a; --panel:#262421; --panel2:#2e2b27;
+    --green:#81b64c; --green-d:#5d8a37; --green-soft:#3a4a2c;
+    --ink:#ece8df; --muted:#a7a29a; --line:#3d3a34;
+    --blue:#5b8def; --blue-soft:#2c3a55; --red:#e0655a; --red-soft:#55302c;
+    --wall:#12110f; --hl:#f0c040; --board:#e8e0c8; --board-line:#c9bd9c;
+    --radius:14px;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   body{margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;
        background:var(--bg); color:var(--ink);}
-  .wrap{max-width:560px; margin:0 auto; padding:14px 12px 40px;}
-  h1{font-size:26px; margin:6px 0 2px; text-align:center;}
-  .sub{text-align:center; color:var(--muted); font-size:13px; margin:0 0 14px;}
-  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px;}
   button{font:inherit; cursor:pointer;}
-  .btn{display:block; width:100%; padding:13px; margin:8px 0; border:0; border-radius:11px;
-       background:var(--blue); color:#fff; font-weight:700; font-size:16px;}
-  .btn.secondary{background:#e5e7eb; color:var(--ink);}
-  .btn.red{background:var(--red);}
+  a{color:var(--green);}
+
+  /* ===== 상단 로고바 (chess.com 느낌) ===== */
+  .topbar{position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:12px;
+          padding:10px 16px; background:rgba(22,21,18,.94); border-bottom:1px solid var(--line);
+          backdrop-filter:blur(6px);}
+  .logo{display:flex; align-items:center; gap:9px; font-weight:900; font-size:21px; letter-spacing:-.5px;}
+  .logo .mark{width:34px; height:34px; border-radius:9px; background:var(--green);
+              display:flex; align-items:center; justify-content:center; font-size:19px; color:#fff;}
+  .logo small{color:var(--green); font-size:12px; font-weight:800; letter-spacing:1px;}
+  .topbar .spacer{flex:1;}
+  .rating-chip{display:flex; align-items:center; gap:7px; background:var(--panel); border:1px solid var(--line);
+               border-radius:999px; padding:6px 13px; font-size:14px; font-weight:800;}
+  .rating-chip .star{color:var(--hl);}
+  .icon-btn{background:var(--panel); border:1px solid var(--line); color:var(--ink);
+            border-radius:999px; width:38px; height:38px; font-size:17px;}
+
+  .wrap{max-width:1060px; margin:0 auto; padding:18px 14px 48px;}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+        padding:18px; margin-bottom:14px;}
+  .btn{display:block; width:100%; padding:14px; margin:8px 0; border:0; border-radius:11px;
+       background:var(--green); color:#fff; font-weight:800; font-size:16px;
+       box-shadow:0 4px 0 var(--green-d); transition:transform .05s;}
+  .btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--green-d);}
+  .btn.big{font-size:20px; padding:18px;}
+  .btn.secondary{background:var(--panel2); color:var(--ink); box-shadow:0 4px 0 #171512; border:1px solid var(--line);}
+  .btn.blue{background:var(--blue); box-shadow:0 4px 0 #3a5ea8;}
+  .btn.red{background:var(--red); box-shadow:0 4px 0 #a03a32;}
   .btn:disabled{opacity:.45; cursor:default;}
-  .code-row{display:flex; gap:8px; margin:8px 0;}
-  .code-row input{flex:1; min-width:0; padding:12px; font-size:20px; letter-spacing:4px; text-align:center;
-                  border:2px solid var(--line); border-radius:11px; background:#fff;}
-  .code-row .btn{width:auto; margin:0; padding:12px 18px;}
-  .big-code{font-size:40px; font-weight:800; letter-spacing:8px; text-align:center; margin:6px 0;}
+  .hidden{display:none !important;}
   .status{text-align:center; font-size:14px; color:var(--muted); min-height:20px;}
-  .status.ok{color:#15803d; font-weight:700;}
+  .status.ok{color:var(--green); font-weight:700;}
   .status.err{color:var(--red); font-weight:700;}
+
+  /* ===== 홈 ===== */
+  .hero{text-align:center; padding:26px 16px 8px;}
+  .hero h1{font-size:clamp(30px,6vw,46px); margin:0 0 8px; letter-spacing:-1px;}
+  .hero h1 .g{color:var(--green);}
+  .hero p{color:var(--muted); margin:0 0 6px; font-size:16px; line-height:1.6;}
+  .home-grid{display:grid; grid-template-columns:1fr; gap:14px;}
+  @media(min-width:820px){ .home-grid{grid-template-columns:1.25fr 1fr;} }
+  .diff-row{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0 2px;}
+  .diff-btn{padding:11px 4px; border-radius:11px; border:2px solid var(--line); background:var(--panel2);
+            color:var(--muted); font-weight:800; font-size:15px;}
+  .diff-btn small{display:block; font-size:11px; font-weight:600; margin-top:2px;}
+  .diff-btn.on{border-color:var(--green); color:#fff; background:var(--green-soft);}
+  .code-row{display:flex; gap:8px; margin:8px 0;}
+  .code-row input{flex:1; min-width:0; padding:12px; font-size:19px; letter-spacing:3px; text-align:center;
+                  border:2px solid var(--line); border-radius:11px; background:var(--bg2); color:var(--ink);}
+  .code-row .btn{width:auto; margin:0; padding:12px 16px;}
+  .big-code{font-size:42px; font-weight:900; letter-spacing:9px; text-align:center; margin:4px 0; color:var(--green);}
+  .invite-row{display:flex; gap:8px; margin-top:8px;}
+  .invite-row input{flex:1; min-width:0; padding:11px; font-size:13px; border:1px solid var(--line);
+                    border-radius:11px; background:var(--bg2); color:var(--muted);}
+  .invite-row .btn{width:auto; margin:0; padding:11px 15px; font-size:14px;}
+  .stat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; text-align:center;}
+  .stat-grid .n{font-size:24px; font-weight:900;}
+  .stat-grid .l{font-size:12px; color:var(--muted);}
+  .recent{list-style:none; margin:12px 0 0; padding:0; font-size:14px;}
+  .recent li{display:flex; justify-content:space-between; gap:8px; padding:7px 2px; border-top:1px solid var(--line);}
+  .recent .w{color:var(--green); font-weight:800;} .recent .l2{color:var(--red); font-weight:800;}
+  .recent .d{color:var(--muted); font-weight:800;}
+  .empty-note{color:var(--muted); font-size:14px; text-align:center; padding:10px 0 2px;}
+
+  /* ===== 게임 레이아웃 ===== */
   #game{display:none;}
+  .game-grid{display:grid; grid-template-columns:1fr; gap:14px; align-items:start;}
+  @media(min-width:900px){ .game-grid{grid-template-columns:minmax(0,620px) 1fr;} }
+  .player-bar{display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:11px;
+              background:var(--panel); border:1px solid var(--line); margin-bottom:8px;}
+  .player-bar .avatar{width:36px; height:36px; border-radius:9px; display:flex; align-items:center;
+                      justify-content:center; font-size:18px; color:#fff; flex:none;}
+  .player-bar.p0 .avatar{background:var(--blue);} .player-bar.p1 .avatar{background:var(--red);}
+  .player-bar .who{font-weight:800; font-size:15px;}
+  .player-bar .who small{display:block; color:var(--muted); font-weight:600; font-size:12px;}
+  .player-bar .clock{margin-left:auto; font-variant-numeric:tabular-nums; font-weight:900; font-size:19px;
+                     background:var(--bg2); border:1px solid var(--line); border-radius:9px; padding:5px 12px;}
+  .player-bar.turn{border-color:var(--green); box-shadow:0 0 0 1px var(--green) inset;}
+  .player-bar .clock.low{color:var(--red);}
   .banner{border-radius:12px; padding:11px 12px; text-align:center; font-weight:800; font-size:17px; margin-bottom:8px;}
-  .banner.p0{background:var(--blue-soft); color:#1e40af;}
-  .banner.p1{background:var(--red-soft); color:#991b1b;}
-  .banner.done{background:#fef3c7; color:#92400e;}
+  .banner.p0{background:var(--blue-soft); color:#c7dbff;}
+  .banner.p1{background:var(--red-soft); color:#ffd2cc;}
+  .banner.done{background:var(--green-soft); color:#d9efc2;}
   .scores{display:flex; gap:8px; margin-bottom:8px;}
-  .score{flex:1; border-radius:11px; padding:8px; text-align:center; font-size:14px; background:#fff; border:1px solid var(--line);}
-  .score b{font-size:20px;}
+  .score{flex:1; border-radius:11px; padding:8px; text-align:center; font-size:13px;
+         background:var(--panel); border:1px solid var(--line); color:var(--muted);}
+  .score b{font-size:21px; color:var(--ink);}
   .score.p0 b{color:var(--blue);} .score.p1 b{color:var(--red);}
   .board-outer{display:grid; grid-template-columns:20px 1fr; grid-template-rows:20px 1fr; gap:2px;}
   .col-labels{display:grid; grid-template-columns:repeat(7,1fr); text-align:center; font-size:12px; color:var(--muted); align-items:end;}
   .row-labels{display:grid; grid-template-rows:repeat(7,1fr); text-align:center; font-size:12px; color:var(--muted); align-items:center;}
   #board{position:relative; display:grid; grid-template-columns:repeat(7,1fr); grid-template-rows:repeat(7,1fr);
-         aspect-ratio:1/1; background:#e9e2d0; border:5px solid var(--wall); border-radius:6px; overflow:hidden;}
-  .cell{position:relative; border-right:1px solid #cfc6ae; border-bottom:1px solid #cfc6ae;
+         aspect-ratio:1/1; background:var(--board); border:6px solid var(--wall); border-radius:8px; overflow:hidden;}
+  .cell{position:relative; border-right:1px solid var(--board-line); border-bottom:1px solid var(--board-line);
         display:flex; align-items:center; justify-content:center; user-select:none;}
-  .cell.wall-r{border-right:5px solid var(--wall);}
-  .cell.wall-b{border-bottom:5px solid var(--wall);}
+  .cell:nth-child(odd){background:rgba(129,182,76,.07);}
+  .cell.wall-r{border-right:6px solid var(--wall);}
+  .cell.wall-b{border-bottom:6px solid var(--wall);}
   .cell.dest{cursor:pointer;}
   .cell.dest::after{content:""; position:absolute; width:34%; height:34%; border-radius:50%;
-                    background:rgba(245,158,11,.55); border:2px solid var(--hl); pointer-events:none;}
+                    background:rgba(240,192,64,.6); border:2px solid var(--hl); pointer-events:none;}
   .cell.placeable{cursor:pointer;}
-  .cell.placeable:hover{background:rgba(245,158,11,.25);}
+  .cell.placeable:hover{background:rgba(240,192,64,.3);}
   .piece{width:72%; height:72%; display:flex; align-items:center; justify-content:center;
          color:#fff; font-weight:800; font-size:clamp(13px,4vw,20px); z-index:2;
-         box-shadow:0 2px 5px rgba(0,0,0,.35); cursor:pointer; position:relative;}
-  .piece.square{border-radius:18%;}
-  .piece.circle{border-radius:50%;}
+         box-shadow:0 3px 6px rgba(0,0,0,.4); cursor:pointer; position:relative;}
+  .piece.square{border-radius:18%;} .piece.circle{border-radius:50%;}
   .piece.p0{background:var(--blue);} .piece.p1{background:var(--red);}
   .piece.selected{outline:4px solid var(--hl); outline-offset:1px;}
-  .piece.pending{outline:4px solid #16a34a; outline-offset:1px;}
-  .wall-btn{position:absolute; z-index:5; border:0; background:#16a34a; color:#fff; font-weight:800;
-            font-size:12px; padding:5px 7px; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,.4);
+  .piece.pending{outline:4px solid var(--green); outline-offset:1px;}
+  .wall-btn{position:absolute; z-index:5; border:0; background:var(--green); color:#fff; font-weight:800;
+            font-size:12px; padding:6px 8px; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,.45);
             transform:translate(-50%,-50%); white-space:nowrap;}
-  .wall-btn:active{background:#14532d;}
-  .hint{text-align:center; font-size:14px; color:var(--muted); min-height:20px; margin:8px 0;}
-  .row-btns{display:flex; gap:8px;}
-  .row-btns .btn{flex:1;}
-  details{font-size:14px; line-height:1.65;}
-  summary{font-weight:800; cursor:pointer; font-size:15px;}
-  .hidden{display:none !important;}
+  .hint{text-align:center; font-size:14px; color:var(--muted); min-height:20px; margin:9px 0;}
+  .row-btns{display:flex; gap:8px;} .row-btns .btn{flex:1;}
+
+  /* 수순 기록 패널 */
+  .side h3{margin:2px 0 10px; font-size:16px;}
+  .moves{max-height:300px; overflow:auto; font-size:14px; font-variant-numeric:tabular-nums;}
+  .moves table{width:100%; border-collapse:collapse;}
+  .moves td{padding:5px 6px; border-radius:6px;}
+  .moves td.no{color:var(--muted); width:34px; text-align:right;}
+  .moves tr:nth-child(odd) td{background:rgba(255,255,255,.03);}
+  .moves .cur{background:var(--green-soft) !important; font-weight:800;}
+  .opt-row{display:flex; align-items:center; gap:9px; font-size:14px; color:var(--muted); margin:10px 0 2px;}
+  .opt-row input{width:18px; height:18px; accent-color:var(--green);}
+
+  /* ===== 광고 슬롯 (placeholder) ===== */
+  .ad-slot{margin:14px 0; border:1px dashed var(--line); border-radius:11px; min-height:90px;
+           display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+           color:var(--muted); font-size:12px; background:rgba(255,255,255,.02); text-align:center; padding:10px;}
+  .ad-slot .ad-label{font-size:10px; letter-spacing:2px; text-transform:uppercase; opacity:.7;}
+
+  /* ===== 파트너스 상품 카드 (placeholder) ===== */
+  .partner-card{display:flex; gap:14px; align-items:center; text-decoration:none; color:var(--ink);}
+  .partner-thumb{width:92px; height:92px; flex:none; border-radius:12px; background:var(--panel2);
+                 border:1px dashed var(--line); display:flex; align-items:center; justify-content:center;
+                 font-size:34px;}
+  .partner-card .p-name{font-weight:800; font-size:16px; line-height:1.4;}
+  .partner-card .p-price{color:var(--green); font-weight:900; font-size:18px; margin:3px 0;}
+  .partner-card .p-btn{display:inline-block; background:var(--green); color:#fff; font-weight:800;
+                       font-size:13px; padding:7px 14px; border-radius:8px;}
+  .partner-note{font-size:11px; color:var(--muted); margin-top:8px;}
+
+  /* ===== 종료 모달 ===== */
+  .modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.68); z-index:50;
+            display:none; align-items:center; justify-content:center; padding:16px;}
+  .modal-bg.show{display:flex;}
+  .modal{background:var(--panel); border:1px solid var(--line); border-radius:18px;
+         max-width:430px; width:100%; padding:24px 20px; text-align:center;
+         box-shadow:0 24px 60px rgba(0,0,0,.55);}
+  .modal .trophy{font-size:52px;}
+  .modal h2{margin:6px 0 4px; font-size:27px;}
+  .modal .final-score{font-size:19px; font-weight:800; color:var(--muted); margin:4px 0;}
+  .modal .rating-delta{font-size:17px; font-weight:900; margin:8px 0 2px;}
+  .modal .rating-delta.up{color:var(--green);} .modal .rating-delta.down{color:var(--red);}
+
+  details{font-size:14px; line-height:1.7; color:#d8d3c8;}
+  summary{font-weight:800; cursor:pointer; font-size:15px; color:var(--ink);}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:8px 16px 30px; line-height:1.7;}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>벽바둑2</h1>
-  <p class="sub">7×7 보드 · 1:1 온라인 · 코드번호로 연결</p>
 
-  <!-- ===== 시작 화면 ===== -->
-  <div id="menu" class="card">
-    <button class="btn" id="btn-host">방 만들기 (내가 선공 · 파랑)</button>
-    <div class="code-row">
-      <input id="join-code" inputmode="numeric" maxlength="6" placeholder="6자리 코드" autocomplete="off">
-      <button class="btn red" id="btn-join">참가 (후공 · 빨강)</button>
+<header class="topbar">
+  <div class="logo"><span class="mark">🧱</span>벽바둑<span style="color:var(--green)">2</span><small>ONLINE</small></div>
+  <div class="spacer"></div>
+  <div class="rating-chip" title="내 레이팅 (이 기기에 저장)"><span class="star">★</span><span id="top-rating">1200</span></div>
+  <button class="icon-btn" id="btn-sound" title="소리 켜기/끄기" aria-label="소리 켜기/끄기">🔊</button>
+</header>
+
+<div class="wrap">
+  <!-- ===== 홈 ===== -->
+  <div id="home">
+    <div class="hero">
+      <h1>말을 움직이고, <span class="g">벽을 세워</span><br>가장 넓은 땅을 차지하세요</h1>
+      <p>설치 없이 브라우저에서 바로 두는 벽바둑2 온라인.<br>AI와 한 판, 또는 초대 링크로 친구와 1:1 대국.</p>
     </div>
-    <button class="btn secondary" id="btn-solo">혼자 테스트 (양쪽 조작)</button>
-    <div class="status" id="menu-status"></div>
-    <div id="host-code-box" class="hidden">
-      <p class="status">상대에게 이 코드를 알려주세요</p>
-      <div class="big-code" id="host-code"></div>
+
+    <div class="home-grid">
+      <div>
+        <div class="card">
+          <button class="btn big" id="btn-ai">🤖 AI와 대국</button>
+          <div class="diff-row" id="diff-row">
+            <button class="diff-btn" data-diff="easy">쉬움<small>레이팅 800</small></button>
+            <button class="diff-btn on" data-diff="medium">보통<small>레이팅 1200</small></button>
+            <button class="diff-btn" data-diff="hard">어려움<small>레이팅 1600</small></button>
+          </div>
+          <p class="status">혼자 와도 바로 시작할 수 있어요. 승패는 레이팅에 반영됩니다.</p>
+        </div>
+
+        <div class="card">
+          <button class="btn blue" id="btn-host">👥 친구와 대국 — 방 만들기 (선공 · 파랑)</button>
+          <div class="code-row">
+            <input id="join-code" inputmode="numeric" maxlength="6" placeholder="6자리 코드" autocomplete="off">
+            <button class="btn red" id="btn-join">참가 (후공)</button>
+          </div>
+          <button class="btn secondary" id="btn-solo">혼자 테스트 (양쪽 조작)</button>
+          <div class="status" id="menu-status"></div>
+          <div id="host-code-box" class="hidden">
+            <p class="status">상대에게 코드나 초대 링크를 보내주세요</p>
+            <div class="big-code" id="host-code"></div>
+            <div class="invite-row">
+              <input id="invite-link" readonly>
+              <button class="btn" id="btn-copy-link">링크 복사</button>
+              <button class="btn secondary" id="btn-share-link">공유</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h3 style="margin:2px 0 12px;">내 기록</h3>
+          <div class="stat-grid">
+            <div><div class="n" id="stat-rating">1200</div><div class="l">레이팅</div></div>
+            <div><div class="n" id="stat-w">0</div><div class="l">승</div></div>
+            <div><div class="n" id="stat-d">0</div><div class="l">무</div></div>
+            <div><div class="n" id="stat-l">0</div><div class="l">패</div></div>
+          </div>
+          <ul class="recent" id="recent-list"></ul>
+          <p class="empty-note" id="recent-empty">아직 대국 기록이 없어요. 첫 판을 시작해보세요.</p>
+        </div>
+
+        <!-- ============================================================
+             파트너스 상품 슬롯 (쿠팡 파트너스 등 제휴 링크)
+             교체 방법: 아래 <a>의 href="#"를 발급받은 파트너스 링크로 바꾸고,
+             .partner-thumb 안의 이모지를 <img src="상품이미지URL" ...>로,
+             상품명·가격 텍스트를 실제 상품 정보로 교체하세요.
+             rel="nofollow sponsored"와 제휴 고지 문구는 유지하세요.
+             ============================================================ -->
+        <div class="card">
+          <h3 style="margin:2px 0 12px;">추천 상품</h3>
+          <a class="partner-card" href="#" rel="nofollow sponsored" target="_blank">
+            <span class="partner-thumb" aria-hidden="true">🎲</span>
+            <span>
+              <span class="p-name">보드게임 상품명을 여기에 넣으세요</span>
+              <span class="p-price" style="display:block;">가격 표시</span>
+              <span class="p-btn">상품 보러 가기</span>
+            </span>
+          </a>
+          <p class="partner-note">이 링크를 통해 구매하시면 일정액의 수수료를 제공받을 수 있습니다.</p>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- ===== 게임 화면 ===== -->
   <div id="game">
-    <div class="banner p0" id="banner"></div>
-    <div class="scores">
-      <div class="score p0">선공 파랑<br><b id="score0">0</b>칸</div>
-      <div class="score">미확정<br><b id="score-mid">49</b>칸</div>
-      <div class="score p1">후공 빨강<br><b id="score1">0</b>칸</div>
-    </div>
-    <div class="board-outer">
-      <div></div>
-      <div class="col-labels"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span></div>
-      <div class="row-labels"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
-      <div id="board"></div>
-    </div>
-    <p class="hint" id="hint"></p>
-    <div class="status" id="conn-status"></div>
-    <div class="row-btns">
-      <button class="btn secondary hidden" id="btn-cancel-move">이동 취소</button>
-      <button class="btn hidden" id="btn-rematch">재대국</button>
-      <button class="btn secondary" id="btn-restart">다시 시작</button>
-    </div>
-  </div>
+    <div class="game-grid">
+      <div>
+        <div class="player-bar p1" id="bar-top">
+          <div class="avatar" id="avatar-top">●</div>
+          <div class="who"><span id="name-top">후공 빨강</span><small id="sub-top"></small></div>
+          <div class="clock" id="clock-top">--:--</div>
+        </div>
+        <div class="board-outer">
+          <div></div>
+          <div class="col-labels"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span></div>
+          <div class="row-labels"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+          <div id="board"></div>
+        </div>
+        <div class="player-bar p0" id="bar-bottom" style="margin-top:8px;">
+          <div class="avatar" id="avatar-bottom">■</div>
+          <div class="who"><span id="name-bottom">선공 파랑</span><small id="sub-bottom"></small></div>
+          <div class="clock" id="clock-bottom">--:--</div>
+        </div>
+        <div class="banner p0" id="banner"></div>
+        <div class="scores">
+          <div class="score p0">선공 파랑<br><b id="score0">0</b>칸</div>
+          <div class="score">미확정<br><b id="score-mid">49</b>칸</div>
+          <div class="score p1">후공 빨강<br><b id="score1">0</b>칸</div>
+        </div>
+        <p class="hint" id="hint"></p>
+        <div class="status" id="conn-status"></div>
+        <div class="row-btns">
+          <button class="btn secondary hidden" id="btn-cancel-move">이동 취소</button>
+          <button class="btn hidden" id="btn-rematch">재대국</button>
+          <button class="btn secondary" id="btn-restart">다시 시작</button>
+          <button class="btn secondary" id="btn-home">홈으로</button>
+        </div>
 
-  <div class="card">
-    <details>
-      <summary>규칙 요약</summary>
-      <ul>
-        <li>원형 말은 고정 배치로 시작합니다. 선공 B2·F6, 후공 F2·B6.</li>
-        <li>사각 말 2개씩을 선→후→후→선 순서로 빈칸에 놓습니다.</li>
-        <li>자기 차례에는 말 하나를 반드시 움직입니다.
-          <ul>
-            <li>사각 말: 상하좌우 한 방향으로 곧게 1~2칸.</li>
-            <li>원형 말: 상하좌우 1칸, 원하면 좌/우로 꺾어 1칸 더 (직진 불가, 제자리 불가).</li>
-          </ul>
-        </li>
-        <li>다른 말 칸으로 들어가거나 지나갈 수 없고, 벽과 보드 가장자리는 통과할 수 없습니다.</li>
-        <li>움직인 뒤에는 그 말의 네 면 중 벽이 없는 면(가장자리 제외) 하나에 반드시 벽을 세웁니다. 벽을 세울 면이 없는 칸으로는 이동할 수 없습니다.</li>
-        <li>움직일 수 있는 말이 없으면 차례를 넘기고, 둘 다 못 움직이거나 모든 말 영역이 벽으로 분리되면 종료합니다.</li>
-        <li>점수는 자기 말이 있는 구역의 칸 수 합입니다. 동점이면 가장 큰 단일 구역이 큰 쪽이 이기고, 그래도 같으면 무승부입니다.</li>
-      </ul>
-    </details>
+        <!-- ============================================================
+             광고 슬롯 ① 보드 하단 배너
+             여기에 AdSense 코드(발급받은 ca-pub ID와 슬롯 ID)를 넣으세요.
+             예:
+             <ins class="adsbygoogle" style="display:block"
+                  data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                  data-ad-slot="XXXXXXXXXX"
+                  data-ad-format="auto" data-full-width-responsive="true"></ins>
+             플랫폼(CrazyGames/Poki) 제출 빌드에서는 이 슬롯과 파트너스 카드를
+             반드시 제거하세요. 외부 광고·외부 링크 금지 규정 때문입니다.
+             ============================================================ -->
+        <div class="ad-slot" id="ad-slot-board">
+          <span class="ad-label">Advertisement</span>
+          <span>광고</span>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="card">
+          <h3>수순 기록</h3>
+          <div class="moves" id="moves"><p class="empty-note">아직 둔 수가 없어요.</p></div>
+          <label class="opt-row"><input type="checkbox" id="opt-timer"> 차례 타이머 90초 (시간 초과 시 무작위 수)</label>
+          <label class="opt-row"><input type="checkbox" id="opt-sound" checked> 효과음</label>
+        </div>
+        <div class="card">
+          <details>
+            <summary>규칙 요약</summary>
+            <ul>
+              <li>원형 말은 고정 배치로 시작합니다. 선공 B2·F6, 후공 F2·B6.</li>
+              <li>사각 말 2개씩을 선→후→후→선 순서로 빈칸에 놓습니다.</li>
+              <li>자기 차례에는 말 하나를 반드시 움직입니다.
+                <ul>
+                  <li>사각 말: 상하좌우 한 방향으로 곧게 1~2칸.</li>
+                  <li>원형 말: 상하좌우 1칸, 원하면 좌/우로 꺾어 1칸 더 (직진 불가, 제자리 불가).</li>
+                </ul>
+              </li>
+              <li>다른 말 칸으로 들어가거나 지나갈 수 없고, 벽과 보드 가장자리는 통과할 수 없습니다.</li>
+              <li>움직인 뒤에는 그 말의 네 면 중 벽이 없는 면(가장자리 제외) 하나에 반드시 벽을 세웁니다. 벽을 세울 면이 없는 칸으로는 이동할 수 없습니다.</li>
+              <li>움직일 수 있는 말이 없으면 차례를 넘기고, 둘 다 못 움직이거나 모든 말 영역이 벽으로 분리되면 종료합니다.</li>
+              <li>점수는 자기 말이 있는 구역의 칸 수 합입니다. 동점이면 가장 큰 단일 구역이 큰 쪽이 이기고, 그래도 같으면 무승부입니다.</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
+
+<!-- ===== 대국 종료 모달 ===== -->
+<div class="modal-bg" id="end-modal">
+  <div class="modal">
+    <div class="trophy" id="modal-trophy">🏆</div>
+    <h2 id="modal-title">승리!</h2>
+    <p class="final-score" id="modal-score"></p>
+    <p class="rating-delta" id="modal-rating"></p>
+    <!-- ============================================================
+         광고 슬롯 ② 대국 종료 모달
+         여기에 AdSense 코드를 넣으세요. (보드 하단 슬롯과 같은 방식)
+         주의: 종료 모달 광고는 클릭 유도처럼 보이지 않게 버튼과 간격을 두세요.
+         ============================================================ -->
+    <div class="ad-slot" id="ad-slot-modal" style="min-height:70px;">
+      <span class="ad-label">Advertisement</span>
+      <span>광고</span>
+    </div>
+    <button class="btn big" id="btn-modal-rematch">재대국</button>
+    <button class="btn secondary" id="btn-modal-close">보드 보기</button>
+  </div>
+</div>
+
+<footer>
+  벽바둑2 온라인 — 브라우저에서 바로 즐기는 무료 보드게임<br>
+  레이팅과 전적은 이 기기의 브라우저에만 저장됩니다.
+</footer>
 
 <!-- ===== 순수 게임 로직 (DOM 없음, 테스트 추출 대상) ===== -->
 <script id="game-logic">
@@ -145,9 +390,11 @@ const WallGo = (() => {
   const SIZE = 7;
   const DIRS = { N:{dx:0,dy:-1}, S:{dx:0,dy:1}, W:{dx:-1,dy:0}, E:{dx:1,dy:0} };
   const DIR_NAMES = Object.keys(DIRS);
+  const DIR_KO = { N:'북', S:'남', W:'서', E:'동' };
   const PLACEMENT_ORDER = [0,1,1,0]; // 선→후→후→선
   const inBoard = (x,y) => x>=0 && x<SIZE && y>=0 && y<SIZE;
   const key = (x,y) => x+','+y;
+  const coord = (x,y) => 'ABCDEFG'[x] + (y+1);
 
   // 벽 키: v:x,y = (x,y)-(x+1,y) 사이, h:x,y = (x,y)-(x,y+1) 사이
   function wallKeyBetween(x,y,nx,ny){
@@ -190,6 +437,8 @@ const WallGo = (() => {
       placementIndex: 0,
       pendingPieceId: null,     // 이동 후 벽 설치 대기 중인 말
       moveFrom: null,           // 이동 취소용 원래 위치
+      pendingNotation: null,    // 벽 설치 시 완성되는 기보 조각
+      history: [],              // [{actor, text}] 기보
       message: '',
       result: null,             // {scores:[a,b], largest:[a,b], winner:0|1|null}
       moveCount: 0,
@@ -296,7 +545,7 @@ const WallGo = (() => {
     let winner = null;
     if (scores[0]!==scores[1]) winner = scores[0]>scores[1] ? 0 : 1;
     else if (largest[0]!==largest[1]) winner = largest[0]>largest[1] ? 0 : 1;
-    state.phase='gameover'; state.pendingPieceId=null; state.moveFrom=null;
+    state.phase='gameover'; state.pendingPieceId=null; state.moveFrom=null; state.pendingNotation=null;
     state.result={scores, largest, winner};
     state.message = winner===null ? '무승부입니다.'
       : (winner===0?'선공 파랑':'후공 빨강')+' 승리! ('+scores[0]+' : '+scores[1]+')';
@@ -310,6 +559,7 @@ const WallGo = (() => {
     if (allLegalMoves(state,next).length===0){
       if (allLegalMoves(state,1-next).length===0){ finishGame(state); return; }
       state.message = (next===0?'선공 파랑':'후공 빨강')+'은 움직일 수 없어 차례를 넘깁니다.';
+      state.history.push({actor:next, text:'패스'});
       state.turn = 1-next;
     }
   }
@@ -325,6 +575,7 @@ const WallGo = (() => {
       const piece = state.pieces.find(p=>p.owner===actor && p.type==='square' && p.x===null);
       if (!piece) return false;
       piece.x=action.x; piece.y=action.y;
+      state.history.push({actor, text:'배치 '+coord(action.x,action.y)});
       state.placementIndex++;
       if (state.placementIndex>=PLACEMENT_ORDER.length){
         state.phase='move'; state.turn=0; state.message='';
@@ -341,6 +592,7 @@ const WallGo = (() => {
       const ok = legalMovesForPiece(state,piece).some(d=>d.x===action.x && d.y===action.y);
       if (!ok) return false;
       state.moveFrom={x:piece.x,y:piece.y};
+      state.pendingNotation={actor, text:(piece.type==='square'?'■ ':'● ')+coord(piece.x,piece.y)+'→'+coord(action.x,action.y)};
       piece.x=action.x; piece.y=action.y;
       state.pendingPieceId=piece.id; state.phase='wall'; state.message='';
       return true;
@@ -350,7 +602,7 @@ const WallGo = (() => {
       const piece = state.pieces.find(p=>p.id===state.pendingPieceId);
       if (!piece) return false;
       piece.x=state.moveFrom.x; piece.y=state.moveFrom.y;
-      state.pendingPieceId=null; state.moveFrom=null; state.phase='move';
+      state.pendingPieceId=null; state.moveFrom=null; state.pendingNotation=null; state.phase='move';
       return true;
     }
     if (action.kind==='wall'){
@@ -360,7 +612,9 @@ const WallGo = (() => {
       if (!wallSides(state,piece.x,piece.y).includes(action.dir)) return false;
       const nx=piece.x+DIRS[action.dir].dx, ny=piece.y+DIRS[action.dir].dy;
       state.walls.push(wallKeyBetween(piece.x,piece.y,nx,ny));
-      state.pendingPieceId=null; state.moveFrom=null; state.moveCount++;
+      if (state.pendingNotation)
+        state.history.push({actor, text:state.pendingNotation.text+' + 벽 '+DIR_KO[action.dir]});
+      state.pendingPieceId=null; state.moveFrom=null; state.pendingNotation=null; state.moveCount++;
       advanceTurn(state);
       return true;
     }
@@ -372,22 +626,221 @@ const WallGo = (() => {
     advanceTurn(state);
   }
 
-  return {SIZE, DIRS, PLACEMENT_ORDER, createState, legalMovesForPiece, allLegalMoves,
+  return {SIZE, DIRS, DIR_KO, PLACEMENT_ORDER, coord, createState, legalMovesForPiece, allLegalMoves,
           regions, isSeparated, computeScores, wallSides, hasWall, pieceAt, applyAction};
 })();
+</script>
+
+<!-- ===== AI 봇 (DOM 없음, 테스트 추출 대상) ===== -->
+<script id="ai-logic">
+const WallGoAI = (() => {
+  const clone = s => JSON.parse(JSON.stringify(s));
+  const rand = arr => arr[Math.floor(Math.random()*arr.length)];
+
+  // 한 차례 전체(배치 1액션, 또는 이동+벽 2액션) 후보 목록
+  function allTurns(state, owner){
+    const turns = [];
+    if (state.phase==='placement'){
+      for (let y=0;y<7;y++) for (let x=0;x<7;x++)
+        if (!WallGo.pieceAt(state,x,y)) turns.push([{kind:'place',x,y}]);
+      return turns;
+    }
+    if (state.phase!=='move') return turns;
+    for (const m of WallGo.allLegalMoves(state, owner)){
+      const s1 = clone(state);
+      if (!WallGo.applyAction(s1, {kind:'move',pieceId:m.pieceId,x:m.x,y:m.y}, owner)) continue;
+      const piece = s1.pieces.find(p=>p.id===m.pieceId);
+      for (const dir of WallGo.wallSides(s1, piece.x, piece.y))
+        turns.push([{kind:'move',pieceId:m.pieceId,x:m.x,y:m.y}, {kind:'wall',dir}]);
+    }
+    return turns;
+  }
+
+  function applyTurn(state, turn, owner){
+    const s = clone(state);
+    for (const a of turn) if (!WallGo.applyAction(s, a, owner)) return null;
+    return s;
+  }
+
+  // owner 관점 평가: 확정 점수 차 + 미확정 구역 기대 몫 + 기동성
+  function evaluate(state, owner){
+    const opp = 1-owner;
+    if (state.phase==='gameover' && state.result){
+      const diff = state.result.scores[owner]-state.result.scores[opp];
+      if (state.result.winner===owner) return 1000+diff;
+      if (state.result.winner===opp) return -1000+diff;
+      return diff;
+    }
+    const {scores, largest} = WallGo.computeScores(state);
+    let v = (scores[owner]-scores[opp])*12 + (largest[owner]-largest[opp])*2;
+    // 미확정 구역: 내 말이 더 많으면 그만큼 기대치 반영
+    for (const r of WallGo.regions(state)){
+      if (r.owners.size!==2) continue;
+      let mine=0, theirs=0;
+      for (const c of r.cells){
+        const p = WallGo.pieceAt(state,c.x,c.y);
+        if (p) (p.owner===owner ? mine++ : theirs++);
+      }
+      v += r.cells.length * (mine-theirs) / Math.max(1,mine+theirs) * 3;
+    }
+    v += (WallGo.allLegalMoves(state,owner).length - WallGo.allLegalMoves(state,opp).length) * 0.25;
+    // 배치 단계에서는 중앙 선호
+    if (state.phase==='placement'){
+      for (const p of state.pieces.filter(p=>p.owner===owner && p.x!==null))
+        v += 3 - (Math.abs(p.x-3)+Math.abs(p.y-3)) * 0.4;
+    }
+    return v;
+  }
+
+  // level: 'easy'(랜덤) | 'medium'(탐욕 1수) | 'hard'(2수 탐색)
+  function chooseTurn(state, owner, level){
+    const turns = allTurns(state, owner);
+    if (!turns.length) return null;
+    if (level==='easy') return rand(turns);
+    // 어려움: 1수 평가 상위 12개만 상대 응수까지 탐색 (속도 확보)
+    let candidates = turns;
+    if (level==='hard' && turns.length>12){
+      candidates = turns
+        .map(turn=>{ const s1=applyTurn(state,turn,owner);
+                     return {turn, v:s1?evaluate(s1,owner):-Infinity}; })
+        .sort((a,b)=>b.v-a.v).slice(0,12).map(c=>c.turn);
+    }
+    let best=-Infinity, bestTurns=[];
+    for (const turn of candidates){
+      const s1 = applyTurn(state, turn, owner);
+      if (!s1) continue;
+      let v;
+      if (level==='hard' && s1.phase!=='gameover' && s1.turn!==owner){
+        // 상대의 최선 응수(내 평가 최소화)까지 보고 판단
+        const replies = allTurns(s1, 1-owner);
+        if (!replies.length) v = evaluate(s1, owner);
+        else {
+          v = Infinity;
+          for (const r of replies){
+            const s2 = applyTurn(s1, r, 1-owner);
+            if (s2) v = Math.min(v, evaluate(s2, owner));
+          }
+        }
+      } else {
+        v = evaluate(s1, owner);
+      }
+      v += Math.random()*0.01; // 동점 무작위화
+      if (v>best){ best=v; bestTurns=[turn]; }
+      else if (v===best) bestTurns.push(turn);
+    }
+    return rand(bestTurns);
+  }
+
+  return {allTurns, applyTurn, evaluate, chooseTurn};
+})();
+</script>
+
+<!-- ===== 플랫폼 SDK 연동 훅 =====
+     CrazyGames/Poki 제출 시 이 훅에 각 SDK 호출을 연결하세요. (PLATFORM.md 참조)
+     예) CrazyGames: onGameStart -> SDK.game.gameplayStart(), onGameEnd -> gameplayStop()
+         Poki: onGameStart -> PokiSDK.gameplayStart(), onGameEnd -> gameplayStop() 후 commercialBreak()
+     기본값은 아무 동작도 하지 않습니다. -->
+<script>
+window.WallgoHooks = window.WallgoHooks || {
+  onGameStart: function(mode){},
+  onGameEnd: function(result){},
+  onMove: function(notation){}
+};
 </script>
 
 <!-- ===== UI + PeerJS 연결 ===== -->
 <script>
 (function(){
   const $ = id => document.getElementById(id);
-  let mode = null;          // 'host' | 'guest' | 'solo'
-  let myOwner = null;       // host=0, guest=1, solo=null
+  let mode = null;          // 'ai' | 'host' | 'guest' | 'solo'
+  let myOwner = null;       // ai/host=0, guest=1, solo=null
+  let difficulty = 'medium';
+  const AI_RATING = {easy:800, medium:1200, hard:1600};
+  const AI_NAME = {easy:'AI 쉬움', medium:'AI 보통', hard:'AI 어려움'};
   let state = WallGo.createState();
   let selectedId = null;
   let peer = null, conn = null, connected = false;
+  let gameSeq = 0;              // 대국 일련번호 (기록 중복 방지)
+  let recordedSeq = -1;
+  let modalShownSeq = -1;
+  let aiTimer = null;
+  let queuedWallDir = null;     // 게스트 타이머 자동수용
 
   const nameOf = o => o===0 ? '선공 파랑' : '후공 빨강';
+
+  // ---------- 프로필 (레이팅/전적, localStorage) ----------
+  const store = {
+    get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+    set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  };
+  let profile = {rating:1200, w:0, d:0, l:0, games:[]};
+  try{
+    const raw = store.get('wallgo2_profile');
+    if (raw) profile = Object.assign(profile, JSON.parse(raw));
+  }catch(e){}
+  function saveProfile(){ store.set('wallgo2_profile', JSON.stringify(profile)); }
+  function renderProfile(){
+    $('top-rating').textContent = profile.rating;
+    $('stat-rating').textContent = profile.rating;
+    $('stat-w').textContent = profile.w;
+    $('stat-d').textContent = profile.d;
+    $('stat-l').textContent = profile.l;
+    const ul = $('recent-list'); ul.innerHTML='';
+    $('recent-empty').style.display = profile.games.length ? 'none' : 'block';
+    for (const g of profile.games.slice(0,8)){
+      const li=document.createElement('li');
+      const cls = g.result==='승'?'w':(g.result==='패'?'l2':'d');
+      li.innerHTML = '<span><span class="'+cls+'">'+g.result+'</span> '+g.label+'</span>'
+        + '<span>'+g.score+' · '+(g.delta>=0?'+':'')+g.delta+'</span>';
+      ul.appendChild(li);
+    }
+  }
+  // 대국 종료 시 1회만 기록. 반환: 레이팅 변동(기록 안 하면 null)
+  function recordResult(){
+    if (recordedSeq===gameSeq) return null;
+    if (mode!=='ai' && mode!=='host' && mode!=='guest') return null;
+    if (state.phase!=='gameover' || !state.result) return null;
+    recordedSeq = gameSeq;
+    const oppRating = mode==='ai' ? AI_RATING[difficulty] : 1200;
+    const myScore = state.result.winner===null ? 0.5 : (state.result.winner===myOwner ? 1 : 0);
+    const expected = 1/(1+Math.pow(10,(oppRating-profile.rating)/400));
+    const delta = Math.round(32*(myScore-expected));
+    profile.rating = Math.max(100, profile.rating+delta);
+    if (myScore===1) profile.w++; else if (myScore===0) profile.l++; else profile.d++;
+    profile.games.unshift({
+      date:new Date().toISOString().slice(0,10),
+      label: mode==='ai' ? AI_NAME[difficulty] : '온라인 대전',
+      result: myScore===1?'승':(myScore===0?'패':'무'),
+      score: state.result.scores[myOwner]+':'+state.result.scores[1-myOwner],
+      delta
+    });
+    profile.games = profile.games.slice(0,30);
+    saveProfile(); renderProfile();
+    return delta;
+  }
+
+  // ---------- 효과음 (WebAudio) ----------
+  let soundOn = store.get('wallgo2_sound') !== 'off';
+  let audioCtx = null;
+  function beep(freq, dur, type){
+    if (!soundOn) return;
+    try{
+      audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+      const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type=type||'sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+(dur||0.12));
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime+(dur||0.12));
+    }catch(e){}
+  }
+  function syncSoundUI(){
+    $('btn-sound').textContent = soundOn ? '🔊' : '🔇';
+    $('opt-sound').checked = soundOn;
+  }
+  function setSound(on){ soundOn=on; store.set('wallgo2_sound', on?'on':'off'); syncSoundUI(); }
+  $('btn-sound').addEventListener('click', ()=>setSound(!soundOn));
+  $('opt-sound').addEventListener('change', e=>setSound(e.target.checked));
 
   function setMenuStatus(text, cls){
     const el=$('menu-status'); el.textContent=text||''; el.className='status '+(cls||'');
@@ -399,38 +852,147 @@ const WallGo = (() => {
   function canAct(){
     if (state.phase==='gameover') return false;
     if (mode==='solo') return true;
+    if (mode==='ai') return state.turn===myOwner;
     return connected && state.turn===myOwner;
   }
 
-  // 액션 실행: 솔로/방장은 로컬 적용 후 (방장은) 전송, 게스트는 방장에게 전송만
+  // 액션 실행: 솔로/AI/방장은 로컬 적용 후 (방장은) 전송, 게스트는 방장에게 전송만
   function doAction(action){
     if (mode==='guest'){
       if (conn && connected) conn.send({type:'action', action});
-      return;
+      return true;
     }
     const actor = mode==='solo' ? state.turn : myOwner;
-    if (WallGo.applyAction(state, action, actor)){
-      selectedId=null;
-      render();
-      broadcast();
-    }
+    return applyLocal(action, actor);
+  }
+  function applyLocal(action, actor){
+    const before = state.history.length;
+    if (!WallGo.applyAction(state, action, actor)) return false;
+    selectedId=null;
+    if (state.history.length>before)
+      try{ window.WallgoHooks.onMove(state.history[state.history.length-1]); }catch(e){}
+    beep(action.kind==='wall'?220:(action.kind==='place'?520:440), action.kind==='wall'?0.16:0.1,
+         action.kind==='wall'?'triangle':'sine');
+    render();
+    broadcast();
+    afterStateChange();
+    return true;
   }
   function broadcast(){
-    if (mode==='host' && conn && connected) conn.send({type:'state', state});
+    if (mode==='host' && conn && connected) conn.send({type:'state', state, gameSeq});
   }
   function resetGame(){
-    state = WallGo.createState(); selectedId=null; render(); broadcast();
+    gameSeq++;
+    state = WallGo.createState(); selectedId=null; queuedWallDir=null;
+    hideModal(); render(); broadcast();
+    try{ window.WallgoHooks.onGameStart(mode); }catch(e){}
+    afterStateChange();
+  }
+  function startGame(newMode){
+    mode = newMode;
+    gameSeq++;
+    state = WallGo.createState(); selectedId=null;
+    $('home').classList.add('hidden');
+    hideModal(); render();
+    try{ window.WallgoHooks.onGameStart(mode); }catch(e){}
+    afterStateChange();
   }
 
+  // 상태 변경 후 공통 처리: 종료 기록/모달, AI 차례, 타이머 리셋
+  function afterStateChange(){
+    resetClockIfTurnChanged();
+    if (state.phase==='gameover'){
+      const delta = recordResult();
+      if (modalShownSeq!==gameSeq){
+        modalShownSeq = gameSeq;
+        showEndModal(delta);
+        beep(state.result && state.result.winner===myOwner ? 784 : 330, 0.35, 'triangle');
+        try{ window.WallgoHooks.onGameEnd(state.result); }catch(e){}
+      }
+      return;
+    }
+    maybeAiMove();
+  }
+
+  // ---------- AI ----------
+  function maybeAiMove(){
+    if (mode!=='ai' || state.phase==='gameover' || state.turn!==1) return;
+    clearTimeout(aiTimer);
+    aiTimer = setTimeout(()=>{
+      if (mode!=='ai' || state.turn!==1 || state.phase==='gameover') return;
+      const turn = WallGoAI.chooseTurn(state, 1, difficulty);
+      if (!turn) return;
+      // 이동과 벽을 나눠 보여줘서 따라가기 쉽게
+      applyLocal(turn[0], 1);
+      if (turn[1]) aiTimer = setTimeout(()=>{ if (mode==='ai') applyLocal(turn[1], 1); }, 420);
+    }, 550);
+  }
+
+  // ---------- 타이머 (선택, 90초) ----------
+  let clockLeft = 90, clockKey = '', clockInt = null;
+  function clockEnabled(){ return $('opt-timer').checked; }
+  function resetClockIfTurnChanged(){
+    const k = gameSeq+':'+state.turn+':'+state.placementIndex+':'+state.moveCount;
+    if (k!==clockKey){ clockKey=k; clockLeft=90; }
+    drawClocks();
+  }
+  function fmtClock(s){ return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+  function drawClocks(){
+    const on = clockEnabled() && state.phase!=='gameover';
+    for (const o of [0,1]){
+      const el = $(o===0?'clock-bottom':'clock-top');
+      const mine = state.turn===o;
+      el.textContent = on ? (mine ? fmtClock(Math.max(0,clockLeft)) : '1:30') : '--:--';
+      el.classList.toggle('low', on && mine && clockLeft<=10);
+    }
+  }
+  clockInt = setInterval(()=>{
+    if (!clockEnabled() || state.phase==='gameover' || !$('game').offsetParent) { drawClocks(); return; }
+    clockLeft--; drawClocks();
+    if (clockLeft===10) beep(880,0.08);
+    if (clockLeft<=0){
+      clockLeft = 90;
+      // 내 차례면 무작위 수 자동 진행 (상대/AI 차례는 건드리지 않음)
+      if (canAct()){
+        const turn = WallGoAI.chooseTurn(state, state.turn, 'easy');
+        if (turn){
+          if (mode==='guest'){
+            doAction(turn[0]);
+            queuedWallDir = turn[1] ? turn[1].dir : null;
+          } else {
+            const actor = state.turn;
+            applyLocal(turn[0], actor);
+            if (turn[1]) setTimeout(()=>applyLocal(turn[1], actor), 300);
+          }
+        }
+      }
+    }
+  },1000);
+  $('opt-timer').addEventListener('change', ()=>{ clockLeft=90; drawClocks(); });
+
   // ---------- 렌더링 ----------
+  function playerLabels(){
+    // [선공 라벨, 후공 라벨, 선공 부제, 후공 부제]
+    if (mode==='ai') return ['나 (선공 파랑)', AI_NAME[difficulty]+' (후공 빨강)',
+                             '레이팅 '+profile.rating, '레이팅 '+AI_RATING[difficulty]];
+    if (mode==='host') return ['나 (선공 파랑)','상대 (후공 빨강)','레이팅 '+profile.rating,'온라인'];
+    if (mode==='guest') return ['상대 (선공 파랑)','나 (후공 빨강)','온라인','레이팅 '+profile.rating];
+    return ['선공 파랑','후공 빨강','혼자 테스트','혼자 테스트'];
+  }
   function render(){
-    $('menu').classList.add('hidden');
     $('game').style.display='block';
     const banner=$('banner'), hint=$('hint');
     const {scores, contested} = WallGo.computeScores(state);
     $('score0').textContent=scores[0];
     $('score1').textContent=scores[1];
     $('score-mid').textContent=contested;
+
+    const [n0,n1,s0,s1] = playerLabels();
+    $('name-bottom').textContent=n0; $('sub-bottom').textContent=s0;
+    $('name-top').textContent=n1; $('sub-top').textContent=s1;
+    $('bar-bottom').classList.toggle('turn', state.phase!=='gameover' && state.turn===0);
+    $('bar-top').classList.toggle('turn', state.phase!=='gameover' && state.turn===1);
+    drawClocks();
 
     if (state.phase==='gameover'){
       banner.className='banner done';
@@ -445,6 +1007,7 @@ const WallGo = (() => {
       else if (state.phase==='wall') what='벽 설치';
       banner.textContent=nameOf(state.turn)+' 차례 · '+what+mine;
       if (state.message) hint.textContent=state.message;
+      else if (mode==='ai' && state.turn===1) hint.textContent='AI가 생각 중이에요…';
       else if (!canAct() && mode!=='solo') hint.textContent=connected?'상대가 두는 중이에요.':'연결을 기다리는 중이에요.';
       else if (state.phase==='placement') hint.textContent='빈칸을 눌러 사각 말을 놓으세요. (선→후→후→선)';
       else if (state.phase==='move') hint.textContent=selectedId?'주황 점 칸으로 이동하세요.':'움직일 말을 고르세요.';
@@ -452,6 +1015,25 @@ const WallGo = (() => {
     }
     $('btn-cancel-move').classList.toggle('hidden', !(state.phase==='wall' && canAct()));
     $('btn-rematch').classList.toggle('hidden', state.phase!=='gameover');
+
+    // 수순 기록: 배치 4수는 그대로, 이후는 선공/후공 한 쌍씩
+    const movesEl=$('moves');
+    if (!state.history.length){
+      movesEl.innerHTML='<p class="empty-note">아직 둔 수가 없어요.</p>';
+    } else {
+      let html='<table>';
+      state.history.forEach((h,i)=>{
+        const last = i===state.history.length-1 ? ' class="cur"' : '';
+        if (h.actor===0) html+='<tr><td class="no">'+(Math.floor(i/2)+1)+'.</td><td'+last+'>'+h.text+'</td>';
+        else {
+          if (i===0 || state.history[i-1].actor!==0) html+='<tr><td class="no">'+(Math.floor(i/2)+1)+'.</td><td></td>';
+          html+='<td'+last+'>'+h.text+'</td></tr>';
+        }
+        if (h.actor===0 && i===state.history.length-1) html+='<td></td></tr>';
+      });
+      movesEl.innerHTML=html+'</table>';
+      movesEl.scrollTop=movesEl.scrollHeight;
+    }
 
     const board=$('board'); board.innerHTML='';
     const dests = (selectedId && state.phase==='move' && canAct())
@@ -502,14 +1084,36 @@ const WallGo = (() => {
     }
     if (piece && piece.owner===state.turn){
       selectedId = piece.id===selectedId ? null : piece.id;
+      beep(660,0.05);
       render();
     }
   }
 
+  // ---------- 종료 모달 ----------
+  function showEndModal(delta){
+    const r=state.result;
+    const iWon = r.winner!==null && r.winner===myOwner;
+    $('modal-trophy').textContent = r.winner===null ? '🤝' : (mode==='solo' ? '🏆' : (iWon ? '🏆' : '💪'));
+    $('modal-title').textContent = r.winner===null ? '무승부'
+      : mode==='solo' ? nameOf(r.winner)+' 승리!' : (iWon ? '승리!' : '패배');
+    $('modal-score').textContent = '최종 영역  선공 '+r.scores[0]+'칸 : 후공 '+r.scores[1]+'칸';
+    const rd=$('modal-rating');
+    if (delta===null || delta===undefined){
+      rd.textContent=''; rd.className='rating-delta';
+    } else {
+      rd.textContent='레이팅 '+profile.rating+' ('+(delta>=0?'+':'')+delta+')';
+      rd.className='rating-delta '+(delta>=0?'up':'down');
+    }
+    $('end-modal').classList.add('show');
+  }
+  function hideModal(){ $('end-modal').classList.remove('show'); }
+  $('btn-modal-close').addEventListener('click', hideModal);
+  $('btn-modal-rematch').addEventListener('click', ()=>{ hideModal(); $('btn-rematch').click(); });
+
   // ---------- 연결 ----------
   function peerAvailable(){
     if (typeof Peer==='undefined'){
-      setMenuStatus('PeerJS를 불러오지 못했어요. 인터넷 연결을 확인해주세요. (혼자 테스트는 가능)','err');
+      setMenuStatus('PeerJS를 불러오지 못했어요. 인터넷 연결을 확인해주세요. (AI 대전은 가능)','err');
       return false;
     }
     return true;
@@ -530,26 +1134,50 @@ const WallGo = (() => {
           if (state.phase==='gameover') resetGame();
           return;
         }
-        if (WallGo.applyAction(state, msg.action, 1)){ selectedId=null; render(); broadcast(); }
+        applyLocal(msg.action, 1);
       } else if (mode==='guest' && msg.type==='state'){
-        state=msg.state; selectedId=null; render();
+        const newGame = msg.gameSeq!==undefined && msg.gameSeq!==gameSeq;
+        if (msg.gameSeq!==undefined) gameSeq=msg.gameSeq;
+        state=msg.state; selectedId=null;
+        if (newGame) hideModal();
+        render();
+        // 타이머 자동수의 벽 설치 이어서 전송
+        if (queuedWallDir && state.phase==='wall' && state.turn===myOwner){
+          const dir=queuedWallDir; queuedWallDir=null;
+          doAction({kind:'wall',dir});
+        }
+        afterStateChange();
       }
     });
     c.on('close', ()=>{ connected=false; setConnStatus('상대와 연결이 끊겼어요.','err'); render(); });
     c.on('error', ()=>{ setConnStatus('연결 오류가 발생했어요.','err'); });
   }
 
+  // 난이도 선택
+  $('diff-row').addEventListener('click', e=>{
+    const btn=e.target.closest('.diff-btn'); if (!btn) return;
+    difficulty=btn.dataset.diff;
+    document.querySelectorAll('.diff-btn').forEach(b=>b.classList.toggle('on', b===btn));
+  });
+
+  $('btn-ai').addEventListener('click', ()=>{
+    myOwner=0; connected=true;
+    startGame('ai');
+    setConnStatus(AI_NAME[difficulty]+'와 대국 중 · 내가 선공이에요.');
+  });
+
   $('btn-host').addEventListener('click', ()=>{
     if (!peerAvailable()) return;
-    mode='host'; myOwner=0;
+    myOwner=0;
     const code=String(Math.floor(100000+Math.random()*900000));
     setMenuStatus('방을 만드는 중…');
     peer=new Peer('wallgo2-'+code);
     peer.on('open', ()=>{
       $('host-code').textContent=code;
+      $('invite-link').value=location.origin+location.pathname+'?code='+code;
       $('host-code-box').classList.remove('hidden');
-      setMenuStatus('상대가 코드로 참가하길 기다리는 중이에요.');
-      state=WallGo.createState(); render();
+      setMenuStatus('상대가 코드나 초대 링크로 참가하길 기다리는 중이에요.');
+      startGame('host');
       setConnStatus('코드 '+code+' · 상대 접속 대기 중');
     });
     peer.on('connection', c=>{ if (!connected) setupConn(c); });
@@ -559,16 +1187,15 @@ const WallGo = (() => {
     });
   });
 
-  $('btn-join').addEventListener('click', ()=>{
+  function joinWithCode(code){
     if (!peerAvailable()) return;
-    const code=$('join-code').value.trim();
     if (!/^\d{6}$/.test(code)){ setMenuStatus('6자리 숫자 코드를 입력해주세요.','err'); return; }
-    mode='guest'; myOwner=1;
+    myOwner=1;
     setMenuStatus('연결 중…');
     peer=new Peer();
     peer.on('open', ()=>{
       setupConn(peer.connect('wallgo2-'+code, {reliable:true}));
-      state=WallGo.createState(); render();
+      startGame('guest');
       setConnStatus('방장에게 연결 중…');
       setTimeout(()=>{ if(!connected) setConnStatus('연결이 안 돼요. 코드를 확인하고 다시 시도해주세요.','err'); }, 8000);
     });
@@ -576,11 +1203,25 @@ const WallGo = (() => {
       if (err.type==='peer-unavailable') setMenuStatus('그 코드의 방을 찾을 수 없어요.','err');
       else setMenuStatus('연결 오류: '+err.type,'err');
     });
+  }
+  $('btn-join').addEventListener('click', ()=>joinWithCode($('join-code').value.trim()));
+
+  // 초대 링크 복사/공유
+  $('btn-copy-link').addEventListener('click', async ()=>{
+    const link=$('invite-link').value;
+    try{ await navigator.clipboard.writeText(link); setMenuStatus('초대 링크를 복사했어요.','ok'); }
+    catch(e){ $('invite-link').select(); document.execCommand('copy'); setMenuStatus('초대 링크를 복사했어요.','ok'); }
+  });
+  $('btn-share-link').addEventListener('click', async ()=>{
+    const link=$('invite-link').value;
+    if (navigator.share){
+      try{ await navigator.share({title:'벽바둑2 온라인', text:'벽바둑2 한 판 어때요?', url:link}); }catch(e){}
+    } else $('btn-copy-link').click();
   });
 
   $('btn-solo').addEventListener('click', ()=>{
-    mode='solo'; myOwner=null; connected=true;
-    state=WallGo.createState(); render();
+    myOwner=null; connected=true;
+    startGame('solo');
     setConnStatus('혼자 테스트 모드 (양쪽 모두 조작)');
   });
 
@@ -593,6 +1234,28 @@ const WallGo = (() => {
     if (mode==='guest'){ setConnStatus('다시 시작은 방장이 할 수 있어요. 종료 후 재대국을 눌러주세요.','err'); return; }
     if (state.phase==='gameover' || confirm('처음부터 다시 시작할까요?')) resetGame();
   });
+  $('btn-home').addEventListener('click', ()=>{
+    clearTimeout(aiTimer);
+    if (peer) try{ peer.destroy(); }catch(e){}
+    peer=null; conn=null; connected=false; mode=null;
+    $('game').style.display='none';
+    $('home').classList.remove('hidden');
+    $('host-code-box').classList.add('hidden');
+    setMenuStatus('');
+    renderProfile();
+    history.replaceState(null,'',location.pathname);
+  });
+
+  // 초기화: 프로필 표시 + 초대 링크(?code=) 자동 접속
+  syncSoundUI();
+  renderProfile();
+  const params=new URLSearchParams(location.search);
+  const inviteCode=params.get('code');
+  if (inviteCode && /^\d{6}$/.test(inviteCode)){
+    $('join-code').value=inviteCode;
+    setMenuStatus('초대 링크로 접속 중이에요…');
+    setTimeout(()=>joinWithCode(inviteCode), 400);
+  }
 })();
 </script>
 </body>
