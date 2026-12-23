@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>벽바둑2 온라인</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root{
+    --blue:#2563eb; --blue-soft:#dbeafe; --red:#dc2626; --red-soft:#fee2e2;
+    --ink:#1f2937; --muted:#6b7280; --line:#d1d5db; --bg:#f6f3ec; --card:#fffdf8;
+    --wall:#374151; --hl:#f59e0b;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;
+       background:var(--bg); color:var(--ink);}
+  .wrap{max-width:560px; margin:0 auto; padding:14px 12px 40px;}
+  h1{font-size:26px; margin:6px 0 2px; text-align:center;}
+  .sub{text-align:center; color:var(--muted); font-size:13px; margin:0 0 14px;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px;}
+  button{font:inherit; cursor:pointer;}
+  .btn{display:block; width:100%; padding:13px; margin:8px 0; border:0; border-radius:11px;
+       background:var(--blue); color:#fff; font-weight:700; font-size:16px;}
+  .btn.secondary{background:#e5e7eb; color:var(--ink);}
+  .btn.red{background:var(--red);}
+  .btn:disabled{opacity:.45; cursor:default;}
+  .code-row{display:flex; gap:8px; margin:8px 0;}
+  .code-row input{flex:1; min-width:0; padding:12px; font-size:20px; letter-spacing:4px; text-align:center;
+                  border:2px solid var(--line); border-radius:11px; background:#fff;}
+  .code-row .btn{width:auto; margin:0; padding:12px 18px;}
+  .big-code{font-size:40px; font-weight:800; letter-spacing:8px; text-align:center; margin:6px 0;}
+  .status{text-align:center; font-size:14px; color:var(--muted); min-height:20px;}
+  .status.ok{color:#15803d; font-weight:700;}
+  .status.err{color:var(--red); font-weight:700;}
+  #game{display:none;}
+  .banner{border-radius:12px; padding:11px 12px; text-align:center; font-weight:800; font-size:17px; margin-bottom:8px;}
+  .banner.p0{background:var(--blue-soft); color:#1e40af;}
+  .banner.p1{background:var(--red-soft); color:#991b1b;}
+  .banner.done{background:#fef3c7; color:#92400e;}
+  .scores{display:flex; gap:8px; margin-bottom:8px;}
+  .score{flex:1; border-radius:11px; padding:8px; text-align:center; font-size:14px; background:#fff; border:1px solid var(--line);}
+  .score b{font-size:20px;}
+  .score.p0 b{color:var(--blue);} .score.p1 b{color:var(--red);}
+  .board-outer{display:grid; grid-template-columns:20px 1fr; grid-template-rows:20px 1fr; gap:2px;}
+  .col-labels{display:grid; grid-template-columns:repeat(7,1fr); text-align:center; font-size:12px; color:var(--muted); align-items:end;}
+  .row-labels{display:grid; grid-template-rows:repeat(7,1fr); text-align:center; font-size:12px; color:var(--muted); align-items:center;}
+  #board{position:relative; display:grid; grid-template-columns:repeat(7,1fr); grid-template-rows:repeat(7,1fr);
+         aspect-ratio:1/1; background:#e9e2d0; border:5px solid var(--wall); border-radius:6px; overflow:hidden;}
+  .cell{position:relative; border-right:1px solid #cfc6ae; border-bottom:1px solid #cfc6ae;
+        display:flex; align-items:center; justify-content:center; user-select:none;}
+  .cell.wall-r{border-right:5px solid var(--wall);}
+  .cell.wall-b{border-bottom:5px solid var(--wall);}
+  .cell.dest{cursor:pointer;}
+  .cell.dest::after{content:""; position:absolute; width:34%; height:34%; border-radius:50%;
+                    background:rgba(245,158,11,.55); border:2px solid var(--hl); pointer-events:none;}
+  .cell.placeable{cursor:pointer;}
+  .cell.placeable:hover{background:rgba(245,158,11,.25);}
+  .piece{width:72%; height:72%; display:flex; align-items:center; justify-content:center;
+         color:#fff; font-weight:800; font-size:clamp(13px,4vw,20px); z-index:2;
+         box-shadow:0 2px 5px rgba(0,0,0,.35); cursor:pointer; position:relative;}
+  .piece.square{border-radius:18%;}
+  .piece.circle{border-radius:50%;}
+  .piece.p0{background:var(--blue);} .piece.p1{background:var(--red);}
+  .piece.selected{outline:4px solid var(--hl); outline-offset:1px;}
+  .piece.pending{outline:4px solid #16a34a; outline-offset:1px;}
+  .wall-btn{position:absolute; z-index:5; border:0; background:#16a34a; color:#fff; font-weight:800;
+            font-size:12px; padding:5px 7px; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,.4);
+            transform:translate(-50%,-50%); white-space:nowrap;}
+  .wall-btn:active{background:#14532d;}
+  .hint{text-align:center; font-size:14px; color:var(--muted); min-height:20px; margin:8px 0;}
+  .row-btns{display:flex; gap:8px;}
+  .row-btns .btn{flex:1;}
+  details{font-size:14px; line-height:1.65;}
+  summary{font-weight:800; cursor:pointer; font-size:15px;}
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>벽바둑2</h1>
+  <p class="sub">7×7 보드 · 1:1 온라인 · 코드번호로 연결</p>
+
+  <!-- ===== 시작 화면 ===== -->
+  <div id="menu" class="card">
+    <button class="btn" id="btn-host">방 만들기 (내가 선공 · 파랑)</button>
+    <div class="code-row">
+      <input id="join-code" inputmode="numeric" maxlength="6" placeholder="6자리 코드" autocomplete="off">
+      <button class="btn red" id="btn-join">참가 (후공 · 빨강)</button>
+    </div>
+    <button class="btn secondary" id="btn-solo">혼자 테스트 (양쪽 조작)</button>
+    <div class="status" id="menu-status"></div>
+    <div id="host-code-box" class="hidden">
+      <p class="status">상대에게 이 코드를 알려주세요</p>
+      <div class="big-code" id="host-code"></div>
+    </div>
+  </div>
+
+  <!-- ===== 게임 화면 ===== -->
+  <div id="game">
+    <div class="banner p0" id="banner"></div>
+    <div class="scores">
+      <div class="score p0">선공 파랑<br><b id="score0">0</b>칸</div>
+      <div class="score">미확정<br><b id="score-mid">49</b>칸</div>
+      <div class="score p1">후공 빨강<br><b id="score1">0</b>칸</div>
+    </div>
+    <div class="board-outer">
+      <div></div>
+      <div class="col-labels"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span></div>
+      <div class="row-labels"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+      <div id="board"></div>
+    </div>
+    <p class="hint" id="hint"></p>
+    <div class="status" id="conn-status"></div>
+    <div class="row-btns">
+      <button class="btn secondary hidden" id="btn-cancel-move">이동 취소</button>
+      <button class="btn hidden" id="btn-rematch">재대국</button>
+      <button class="btn secondary" id="btn-restart">다시 시작</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>규칙 요약</summary>
+      <ul>
+        <li>원형 말은 고정 배치로 시작합니다. 선공 B2·F6, 후공 F2·B6.</li>
+        <li>사각 말 2개씩을 선→후→후→선 순서로 빈칸에 놓습니다.</li>
+        <li>자기 차례에는 말 하나를 반드시 움직입니다.
+          <ul>
+            <li>사각 말: 상하좌우 한 방향으로 곧게 1~2칸.</li>
+            <li>원형 말: 상하좌우 1칸, 원하면 좌/우로 꺾어 1칸 더 (직진 불가, 제자리 불가).</li>
+          </ul>
+        </li>
+        <li>다른 말 칸으로 들어가거나 지나갈 수 없고, 벽과 보드 가장자리는 통과할 수 없습니다.</li>
+        <li>움직인 뒤에는 그 말의 네 면 중 벽이 없는 면(가장자리 제외) 하나에 반드시 벽을 세웁니다. 벽을 세울 면이 없는 칸으로는 이동할 수 없습니다.</li>
+        <li>움직일 수 있는 말이 없으면 차례를 넘기고, 둘 다 못 움직이거나 모든 말 영역이 벽으로 분리되면 종료합니다.</li>
+        <li>점수는 자기 말이 있는 구역의 칸 수 합입니다. 동점이면 가장 큰 단일 구역이 큰 쪽이 이기고, 그래도 같으면 무승부입니다.</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<!-- ===== 순수 게임 로직 (DOM 없음, 테스트 추출 대상) ===== -->
+<script id="game-logic">
+const WallGo = (() => {
+  const SIZE = 7;
+  const DIRS = { N:{dx:0,dy:-1}, S:{dx:0,dy:1}, W:{dx:-1,dy:0}, E:{dx:1,dy:0} };
+  const DIR_NAMES = Object.keys(DIRS);
+  const PLACEMENT_ORDER = [0,1,1,0]; // 선→후→후→선
+  const inBoard = (x,y) => x>=0 && x<SIZE && y>=0 && y<SIZE;
+  const key = (x,y) => x+','+y;
+
+  // 벽 키: v:x,y = (x,y)-(x+1,y) 사이, h:x,y = (x,y)-(x,y+1) 사이
+  function wallKeyBetween(x,y,nx,ny){
+    if (ny===y && nx===x+1) return 'v:'+x+','+y;
+    if (ny===y && nx===x-1) return 'v:'+nx+','+y;
+    if (nx===x && ny===y+1) return 'h:'+x+','+y;
+    if (nx===x && ny===y-1) return 'h:'+x+','+ny;
+    return null;
+  }
+  function hasWall(state,x,y,nx,ny){
+    const k = wallKeyBetween(x,y,nx,ny);
+    return k !== null && state.walls.includes(k);
+  }
+  function pieceAt(state,x,y){
+    return state.pieces.find(p => p.x===x && p.y===y) || null;
+  }
+  // (x,y)에 있는 말이 벽을 세울 수 있는 방향들 (가장자리·기존 벽 제외)
+  function wallSides(state,x,y){
+    return DIR_NAMES.filter(d => {
+      const nx=x+DIRS[d].dx, ny=y+DIRS[d].dy;
+      return inBoard(nx,ny) && !hasWall(state,x,y,nx,ny);
+    });
+  }
+
+  function createState(){
+    return {
+      pieces: [
+        {id:'c0a', owner:0, type:'circle', x:1, y:1}, // 선공 B2
+        {id:'c0b', owner:0, type:'circle', x:5, y:5}, // 선공 F6
+        {id:'c1a', owner:1, type:'circle', x:5, y:1}, // 후공 F2
+        {id:'c1b', owner:1, type:'circle', x:1, y:5}, // 후공 B6
+        {id:'s0a', owner:0, type:'square', x:null, y:null},
+        {id:'s0b', owner:0, type:'square', x:null, y:null},
+        {id:'s1a', owner:1, type:'square', x:null, y:null},
+        {id:'s1b', owner:1, type:'square', x:null, y:null},
+      ],
+      walls: [],
+      phase: 'placement',       // placement | move | wall | gameover
+      turn: 0,
+      placementIndex: 0,
+      pendingPieceId: null,     // 이동 후 벽 설치 대기 중인 말
+      moveFrom: null,           // 이동 취소용 원래 위치
+      message: '',
+      result: null,             // {scores:[a,b], largest:[a,b], winner:0|1|null}
+      moveCount: 0,
+    };
+  }
+
+  // 말 하나의 합법 이동 목적지 목록 [{x,y}]
+  function legalMovesForPiece(state, piece){
+    if (piece.x === null) return [];
+    const dests = new Map();
+    const tryAdd = (x,y) => {
+      if (x===piece.x && y===piece.y) return;
+      // 벽을 세울 면이 없는 칸으로는 이동 불가
+      if (wallSides(state,x,y).length === 0) return;
+      dests.set(key(x,y), {x,y});
+    };
+    const stepOk = (x,y,d) => {
+      const nx=x+DIRS[d].dx, ny=y+DIRS[d].dy;
+      if (!inBoard(nx,ny)) return null;
+      if (hasWall(state,x,y,nx,ny)) return null;
+      if (pieceAt(state,nx,ny)) return null;
+      return {x:nx,y:ny};
+    };
+    if (piece.type === 'square'){
+      for (const d of DIR_NAMES){
+        let cur = {x:piece.x, y:piece.y};
+        for (let s=0; s<2; s++){
+          const nxt = stepOk(cur.x, cur.y, d);
+          if (!nxt) break;
+          tryAdd(nxt.x, nxt.y);
+          cur = nxt;
+        }
+      }
+    } else { // circle: 1칸 + 선택적으로 좌/우 꺾어 1칸
+      const turns = { N:['W','E'], S:['E','W'], W:['S','N'], E:['N','S'] };
+      for (const d of DIR_NAMES){
+        const first = stepOk(piece.x, piece.y, d);
+        if (!first) continue;
+        tryAdd(first.x, first.y);
+        for (const td of turns[d]){
+          const second = stepOk(first.x, first.y, td);
+          if (second) tryAdd(second.x, second.y);
+        }
+      }
+    }
+    return [...dests.values()];
+  }
+
+  function allLegalMoves(state, owner){
+    const out = [];
+    for (const p of state.pieces.filter(p=>p.owner===owner)){
+      for (const d of legalMovesForPiece(state,p)) out.push({pieceId:p.id, x:d.x, y:d.y});
+    }
+    return out;
+  }
+
+  // 벽으로 나뉜 구역들: [{cells:[{x,y}], owners:Set}]
+  function regions(state){
+    const seen = new Set(); const regs = [];
+    for (let y=0;y<SIZE;y++) for (let x=0;x<SIZE;x++){
+      if (seen.has(key(x,y))) continue;
+      const cells=[]; const stack=[{x,y}]; seen.add(key(x,y));
+      while (stack.length){
+        const c = stack.pop(); cells.push(c);
+        for (const d of DIR_NAMES){
+          const nx=c.x+DIRS[d].dx, ny=c.y+DIRS[d].dy;
+          if (!inBoard(nx,ny) || seen.has(key(nx,ny))) continue;
+          if (hasWall(state,c.x,c.y,nx,ny)) continue;
+          seen.add(key(nx,ny)); stack.push({x:nx,y:ny});
+        }
+      }
+      const owners = new Set();
+      for (const c of cells){
+        const p = pieceAt(state,c.x,c.y);
+        if (p) owners.add(p.owner);
+      }
+      regs.push({cells, owners});
+    }
+    return regs;
+  }
+
+  // 모든 말 구역이 한쪽 소유로만 이뤄졌는가 (빈 구역은 무시)
+  function isSeparated(state){
+    return regions(state).every(r => r.owners.size <= 1);
+  }
+
+  // 확정 점수(단독 구역 합), 최대 단일 구역, 미확정(양쪽 말 공존) 칸 수
+  function computeScores(state){
+    const scores=[0,0], largest=[0,0]; let contested=0;
+    for (const r of regions(state)){
+      if (r.owners.size===1){
+        const o=[...r.owners][0];
+        scores[o]+=r.cells.length;
+        largest[o]=Math.max(largest[o], r.cells.length);
+      } else if (r.owners.size>1){
+        contested+=r.cells.length;
+      }
+    }
+    return {scores, largest, contested};
+  }
+
+  function finishGame(state){
+    const {scores, largest} = computeScores(state);
+    let winner = null;
+    if (scores[0]!==scores[1]) winner = scores[0]>scores[1] ? 0 : 1;
+    else if (largest[0]!==largest[1]) winner = largest[0]>largest[1] ? 0 : 1;
+    state.phase='gameover'; state.pendingPieceId=null; state.moveFrom=null;
+    state.result={scores, largest, winner};
+    state.message = winner===null ? '무승부입니다.'
+      : (winner===0?'선공 파랑':'후공 빨강')+' 승리! ('+scores[0]+' : '+scores[1]+')';
+  }
+
+  // 벽 설치 후 차례 넘기기: 분리 종료 / 패스 / 양쪽 불가 종료 처리
+  function advanceTurn(state){
+    if (isSeparated(state)){ finishGame(state); return; }
+    const next = 1-state.turn;
+    state.turn = next; state.phase='move'; state.message='';
+    if (allLegalMoves(state,next).length===0){
+      if (allLegalMoves(state,1-next).length===0){ finishGame(state); return; }
+      state.message = (next===0?'선공 파랑':'후공 빨강')+'은 움직일 수 없어 차례를 넘깁니다.';
+      state.turn = 1-next;
+    }
+  }
+
+  // 액션 적용. actor: 행동하는 플레이어(0|1). 성공 시 true.
+  // action: {kind:'place',x,y} | {kind:'move',pieceId,x,y} | {kind:'wall',dir} | {kind:'cancelMove'}
+  function applyAction(state, action, actor){
+    if (!action || actor!==state.turn) return false;
+    if (action.kind==='place'){
+      if (state.phase!=='placement') return false;
+      if (PLACEMENT_ORDER[state.placementIndex]!==actor) return false;
+      if (!inBoard(action.x,action.y) || pieceAt(state,action.x,action.y)) return false;
+      const piece = state.pieces.find(p=>p.owner===actor && p.type==='square' && p.x===null);
+      if (!piece) return false;
+      piece.x=action.x; piece.y=action.y;
+      state.placementIndex++;
+      if (state.placementIndex>=PLACEMENT_ORDER.length){
+        state.phase='move'; state.turn=0; state.message='';
+        if (allLegalMoves(state,0).length===0) advanceTurnFrom(state,1);
+      } else {
+        state.turn = PLACEMENT_ORDER[state.placementIndex];
+      }
+      return true;
+    }
+    if (action.kind==='move'){
+      if (state.phase!=='move') return false;
+      const piece = state.pieces.find(p=>p.id===action.pieceId && p.owner===actor);
+      if (!piece) return false;
+      const ok = legalMovesForPiece(state,piece).some(d=>d.x===action.x && d.y===action.y);
+      if (!ok) return false;
+      state.moveFrom={x:piece.x,y:piece.y};
+      piece.x=action.x; piece.y=action.y;
+      state.pendingPieceId=piece.id; state.phase='wall'; state.message='';
+      return true;
+    }
+    if (action.kind==='cancelMove'){
+      if (state.phase!=='wall' || !state.moveFrom) return false;
+      const piece = state.pieces.find(p=>p.id===state.pendingPieceId);
+      if (!piece) return false;
+      piece.x=state.moveFrom.x; piece.y=state.moveFrom.y;
+      state.pendingPieceId=null; state.moveFrom=null; state.phase='move';
+      return true;
+    }
+    if (action.kind==='wall'){
+      if (state.phase!=='wall') return false;
+      const piece = state.pieces.find(p=>p.id===state.pendingPieceId && p.owner===actor);
+      if (!piece || !DIRS[action.dir]) return false;
+      if (!wallSides(state,piece.x,piece.y).includes(action.dir)) return false;
+      const nx=piece.x+DIRS[action.dir].dx, ny=piece.y+DIRS[action.dir].dy;
+      state.walls.push(wallKeyBetween(piece.x,piece.y,nx,ny));
+      state.pendingPieceId=null; state.moveFrom=null; state.moveCount++;
+      advanceTurn(state);
+      return true;
+    }
+    return false;
+  }
+  // 배치 직후 선공이 못 움직이는 극단 케이스용: turn을 next로 보고 advanceTurn 규칙 적용
+  function advanceTurnFrom(state, next){
+    state.turn = 1-next; // advanceTurn이 1-turn으로 넘기므로 역산
+    advanceTurn(state);
+  }
+
+  return {SIZE, DIRS, PLACEMENT_ORDER, createState, legalMovesForPiece, allLegalMoves,
+          regions, isSeparated, computeScores, wallSides, hasWall, pieceAt, applyAction};
+})();
+</script>
+
+<!-- ===== UI + PeerJS 연결 ===== -->
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  let mode = null;          // 'host' | 'guest' | 'solo'
+  let myOwner = null;       // host=0, guest=1, solo=null
+  let state = WallGo.createState();
+  let selectedId = null;
+  let peer = null, conn = null, connected = false;
+
+  const nameOf = o => o===0 ? '선공 파랑' : '후공 빨강';
+
+  function setMenuStatus(text, cls){
+    const el=$('menu-status'); el.textContent=text||''; el.className='status '+(cls||'');
+  }
+  function setConnStatus(text, cls){
+    const el=$('conn-status'); el.textContent=text||''; el.className='status '+(cls||'');
+  }
+
+  function canAct(){
+    if (state.phase==='gameover') return false;
+    if (mode==='solo') return true;
+    return connected && state.turn===myOwner;
+  }
+
+  // 액션 실행: 솔로/방장은 로컬 적용 후 (방장은) 전송, 게스트는 방장에게 전송만
+  function doAction(action){
+    if (mode==='guest'){
+      if (conn && connected) conn.send({type:'action', action});
+      return;
+    }
+    const actor = mode==='solo' ? state.turn : myOwner;
+    if (WallGo.applyAction(state, action, actor)){
+      selectedId=null;
+      render();
+      broadcast();
+    }
+  }
+  function broadcast(){
+    if (mode==='host' && conn && connected) conn.send({type:'state', state});
+  }
+  function resetGame(){
+    state = WallGo.createState(); selectedId=null; render(); broadcast();
+  }
+
+  // ---------- 렌더링 ----------
+  function render(){
+    $('menu').classList.add('hidden');
+    $('game').style.display='block';
+    const banner=$('banner'), hint=$('hint');
+    const {scores, contested} = WallGo.computeScores(state);
+    $('score0').textContent=scores[0];
+    $('score1').textContent=scores[1];
+    $('score-mid').textContent=contested;
+
+    if (state.phase==='gameover'){
+      banner.className='banner done';
+      banner.textContent='게임 종료 — '+state.message;
+      hint.textContent='재대국 버튼으로 다시 시작할 수 있어요.';
+    } else {
+      banner.className='banner p'+state.turn;
+      const mine = mode==='solo' ? '' : (state.turn===myOwner ? ' (내 차례)' : ' (상대 차례)');
+      let what='';
+      if (state.phase==='placement') what='사각 말 배치';
+      else if (state.phase==='move') what='말 이동';
+      else if (state.phase==='wall') what='벽 설치';
+      banner.textContent=nameOf(state.turn)+' 차례 · '+what+mine;
+      if (state.message) hint.textContent=state.message;
+      else if (!canAct() && mode!=='solo') hint.textContent=connected?'상대가 두는 중이에요.':'연결을 기다리는 중이에요.';
+      else if (state.phase==='placement') hint.textContent='빈칸을 눌러 사각 말을 놓으세요. (선→후→후→선)';
+      else if (state.phase==='move') hint.textContent=selectedId?'주황 점 칸으로 이동하세요.':'움직일 말을 고르세요.';
+      else if (state.phase==='wall') hint.textContent='말 주변 초록 버튼을 눌러 벽을 세우세요.';
+    }
+    $('btn-cancel-move').classList.toggle('hidden', !(state.phase==='wall' && canAct()));
+    $('btn-rematch').classList.toggle('hidden', state.phase!=='gameover');
+
+    const board=$('board'); board.innerHTML='';
+    const dests = (selectedId && state.phase==='move' && canAct())
+      ? WallGo.legalMovesForPiece(state, state.pieces.find(p=>p.id===selectedId)) : [];
+    const destSet = new Set(dests.map(d=>d.x+','+d.y));
+
+    for (let y=0;y<7;y++) for (let x=0;x<7;x++){
+      const cell=document.createElement('div');
+      cell.className='cell';
+      if (x<6 && WallGo.hasWall(state,x,y,x+1,y)) cell.classList.add('wall-r');
+      if (y<6 && WallGo.hasWall(state,x,y,x,y+1)) cell.classList.add('wall-b');
+      const piece=WallGo.pieceAt(state,x,y);
+      if (destSet.has(x+','+y)) cell.classList.add('dest');
+      if (state.phase==='placement' && !piece && canAct()) cell.classList.add('placeable');
+      cell.addEventListener('click', ()=>onCellClick(x,y));
+      if (piece){
+        const el=document.createElement('div');
+        el.className='piece '+piece.type+' p'+piece.owner
+          +(piece.id===selectedId?' selected':'')
+          +(piece.id===state.pendingPieceId?' pending':'');
+        el.textContent=piece.type==='square'?'■':'●';
+        cell.appendChild(el);
+      }
+      // 벽 설치 버튼: 대기 중인 말의 네 면
+      if (state.phase==='wall' && canAct() && piece && piece.id===state.pendingPieceId){
+        const pos={N:['50%','0%'],S:['50%','100%'],W:['0%','50%'],E:['100%','50%']};
+        for (const dir of WallGo.wallSides(state,x,y)){
+          const b=document.createElement('button');
+          b.className='wall-btn'; b.textContent='벽';
+          b.style.left=pos[dir][0]; b.style.top=pos[dir][1];
+          b.addEventListener('click', ev=>{ ev.stopPropagation(); doAction({kind:'wall',dir}); });
+          cell.appendChild(b);
+        }
+      }
+      board.appendChild(cell);
+    }
+  }
+
+  function onCellClick(x,y){
+    if (!canAct()) return;
+    if (state.phase==='placement'){ doAction({kind:'place',x,y}); return; }
+    if (state.phase!=='move') return;
+    const piece=WallGo.pieceAt(state,x,y);
+    if (selectedId){
+      const sel=state.pieces.find(p=>p.id===selectedId);
+      const ok=WallGo.legalMovesForPiece(state,sel).some(d=>d.x===x&&d.y===y);
+      if (ok){ doAction({kind:'move',pieceId:selectedId,x,y}); return; }
+    }
+    if (piece && piece.owner===state.turn){
+      selectedId = piece.id===selectedId ? null : piece.id;
+      render();
+    }
+  }
+
+  // ---------- 연결 ----------
+  function peerAvailable(){
+    if (typeof Peer==='undefined'){
+      setMenuStatus('PeerJS를 불러오지 못했어요. 인터넷 연결을 확인해주세요. (혼자 테스트는 가능)','err');
+      return false;
+    }
+    return true;
+  }
+  function setupConn(c){
+    conn=c;
+    c.on('open', ()=>{
+      connected=true;
+      setConnStatus('상대와 연결됐어요.','ok');
+      if (mode==='host') broadcast();
+      render();
+    });
+    c.on('data', msg=>{
+      if (!msg) return;
+      if (mode==='host' && msg.type==='action'){
+        // 게스트 액션 검증 후 적용·브로드캐스트 (방장이 권위)
+        if (msg.action && msg.action.kind==='rematch'){
+          if (state.phase==='gameover') resetGame();
+          return;
+        }
+        if (WallGo.applyAction(state, msg.action, 1)){ selectedId=null; render(); broadcast(); }
+      } else if (mode==='guest' && msg.type==='state'){
+        state=msg.state; selectedId=null; render();
+      }
+    });
+    c.on('close', ()=>{ connected=false; setConnStatus('상대와 연결이 끊겼어요.','err'); render(); });
+    c.on('error', ()=>{ setConnStatus('연결 오류가 발생했어요.','err'); });
+  }
+
+  $('btn-host').addEventListener('click', ()=>{
+    if (!peerAvailable()) return;
+    mode='host'; myOwner=0;
+    const code=String(Math.floor(100000+Math.random()*900000));
+    setMenuStatus('방을 만드는 중…');
+    peer=new Peer('wallgo2-'+code);
+    peer.on('open', ()=>{
+      $('host-code').textContent=code;
+      $('host-code-box').classList.remove('hidden');
+      setMenuStatus('상대가 코드로 참가하길 기다리는 중이에요.');
+      state=WallGo.createState(); render();
+      setConnStatus('코드 '+code+' · 상대 접속 대기 중');
+    });
+    peer.on('connection', c=>{ if (!connected) setupConn(c); });
+    peer.on('error', err=>{
+      if (err.type==='unavailable-id') setMenuStatus('코드가 겹쳤어요. 방 만들기를 다시 눌러주세요.','err');
+      else setMenuStatus('연결 오류: '+err.type,'err');
+    });
+  });
+
+  $('btn-join').addEventListener('click', ()=>{
+    if (!peerAvailable()) return;
+    const code=$('join-code').value.trim();
+    if (!/^\d{6}$/.test(code)){ setMenuStatus('6자리 숫자 코드를 입력해주세요.','err'); return; }
+    mode='guest'; myOwner=1;
+    setMenuStatus('연결 중…');
+    peer=new Peer();
+    peer.on('open', ()=>{
+      setupConn(peer.connect('wallgo2-'+code, {reliable:true}));
+      state=WallGo.createState(); render();
+      setConnStatus('방장에게 연결 중…');
+      setTimeout(()=>{ if(!connected) setConnStatus('연결이 안 돼요. 코드를 확인하고 다시 시도해주세요.','err'); }, 8000);
+    });
+    peer.on('error', err=>{
+      if (err.type==='peer-unavailable') setMenuStatus('그 코드의 방을 찾을 수 없어요.','err');
+      else setMenuStatus('연결 오류: '+err.type,'err');
+    });
+  });
+
+  $('btn-solo').addEventListener('click', ()=>{
+    mode='solo'; myOwner=null; connected=true;
+    state=WallGo.createState(); render();
+    setConnStatus('혼자 테스트 모드 (양쪽 모두 조작)');
+  });
+
+  $('btn-cancel-move').addEventListener('click', ()=>doAction({kind:'cancelMove'}));
+  $('btn-rematch').addEventListener('click', ()=>{
+    if (mode==='guest'){ if (conn&&connected) conn.send({type:'action',action:{kind:'rematch'}}); }
+    else resetGame();
+  });
+  $('btn-restart').addEventListener('click', ()=>{
+    if (mode==='guest'){ setConnStatus('다시 시작은 방장이 할 수 있어요. 종료 후 재대국을 눌러주세요.','err'); return; }
+    if (state.phase==='gameover' || confirm('처음부터 다시 시작할까요?')) resetGame();
+  });
+})();
+</script>
+</body>
+</html>
